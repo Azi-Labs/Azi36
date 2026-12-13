@@ -32,6 +32,7 @@ const PAGES = [
   ['games/aim/index.html', '../../', '/games/aim/'],
   ['games/ddz/index.html', '../../', '/games/ddz/'],
   ['games/tgf/index.html', '../../', '/games/tgf/'],
+  ['games/ghost/index.html', '../../', '/games/ghost/'],
   ['music/index.html', '../', '/music/'],
   ['fable/index.html', '../', '/fable/'],
   ['products/az-im.html', '../', '/products/az-im.html'],

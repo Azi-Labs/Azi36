@@ -1,369 +1,153 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>游戏 · Azi36</title>
-  <meta name="description" content="Azi36 的游戏频道：三款自己写的网页小游戏，外加最近在玩的别人家的。">
+  <meta name="description" content="在线玩幽灵靶场、斗地主、地摊经济大亨和抓幽灵，看看 Azi36 最近在玩什么。">
   <link rel="canonical" href="https://azi36.com/games/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azi36">
   <meta property="og:title" content="游戏 · Azi36">
-  <meta property="og:description" content="Azi36 的游戏频道：三款自己写的网页小游戏，外加最近在玩的别人家的。">
+  <meta property="og:description" content="在线玩幽灵靶场、斗地主、地摊经济大亨和抓幽灵，看看 Azi36 最近在玩什么。">
   <meta property="og:url" content="https://azi36.com/games/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=38">
+  <link rel="stylesheet" href="../assets/style.css?v=46">
+  <link rel="stylesheet" href="arcade.css?v=4">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../assets/site.js?v=17" defer></script>
-  <script src="../assets/player.js?v=2" defer></script>
+  <script src="../assets/site.js?v=22" defer></script>
+  <script src="../assets/models.js?v=7" defer></script>
+  <script src="../assets/player.js?v=5" defer></script>
   <link rel="icon" href="../assets/favicon.svg">
 </head>
-<body class="ch-purple">
+<body class="ch-purple game-hall">
 
-  <!-- 极光装饰背景 -->
-  <div class="bg-decor">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="dots"></div>
-  </div>
-
+  <div class="game-sky" aria-hidden="true"><div class="game-floor"></div></div>
+  <script src="skyline.js?v=1"></script>
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
         <a href="../">首页</a>
         <a href="../blog/">博客</a>
         <a href="../products/">产品</a>
-        <a href="./" class="active">游戏</a>
+        <a href="./" class="active" aria-current="page">游戏</a>
         <a href="../music/">音乐</a>
       </nav>
       <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../assets/img/avatar.png" alt="Azi36"></a>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../assets/img/avatar.png" width="34" height="34" alt=""></button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="kicker">Play Alone</div>
-    <h1>游戏</h1>
-    <p class="page-desc">一个人玩也很好玩，打游戏也是正经事。</p>
-
-    <!-- ===== 自家游戏厅：Azi36 出品 ===== -->
-    <div class="section-title"><svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 17a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2Z"/><path d="M6 15v-2"/><path d="M12 15V9"/><circle cx="12" cy="6" r="3"/></svg>自家游戏厅 <span class="count">4</span><span class="hint">★ 上头指数</span></div>
-    <div class="card-grid">
-
-      <a class="card" href="aim/">
-        <div class="card-demo">
-          <svg viewBox="0 0 460 215" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">
-            <rect width="460" height="215" fill="#251f33"/>
-            <circle cx="230" cy="98" r="60" fill="none" stroke="#463a66" stroke-width="10"/>
-            <circle cx="230" cy="98" r="40" fill="none" stroke="#7c5ce0" stroke-width="9" opacity=".75"/>
-            <circle cx="230" cy="98" r="21" fill="none" stroke="#463a66" stroke-width="9"/>
-            <circle cx="230" cy="98" r="7" fill="#ff5470"/>
-            <line x1="230" y1="18" x2="230" y2="60" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round"/>
-            <line x1="230" y1="136" x2="230" y2="178" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round"/>
-            <line x1="150" y1="98" x2="192" y2="98" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round"/>
-            <line x1="268" y1="98" x2="310" y2="98" stroke="#b9a5ff" stroke-width="4" stroke-linecap="round"/>
-            <g transform="translate(338,52) scale(2.6) translate(-12,-11)">
-              <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" fill="#a7b3ff"/>
-              <circle cx="9.5" cy="10" r="1.2" fill="#251f33"/><circle cx="14.5" cy="10" r="1.2" fill="#251f33"/>
-            </g>
-            <text x="230" y="200" text-anchor="middle" font-family="-apple-system,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#b9a5ff">GHOST RANGE</text>
-          </svg>
-        </div>
-        <div class="card-head">
-          <h3>幽灵靶场</h3>
-          <span class="en">№ 003 · Aim Trainer</span>
-        </div>
-        <div class="card-tagline">网页版 Aim Lab：五张靶皮练甩枪跟枪速射，支持各游戏灵敏度换算。</div>
-        <div class="card-meta"><span class="tag tag-purple">定位练习</span><span class="plat beta">测试中</span><span class="date">★★★★☆</span></div>
+  <main class="container directory arcade">
+    <section class="arcade-stage" aria-labelledby="arcadeTitle">
+      <div class="arcade-light" aria-hidden="true"></div>
+      <div class="arcade-intro">
+        <p class="arcade-kicker"><i></i> AZI36 ARCADE</p>
+        <h1 id="arcadeTitle">游戏厅</h1>
+        <button type="button" class="quick-play" id="quickPlay">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m6 3 15 9-15 9z"/></svg>
+          随机开玩
+        </button>
+      </div>
+      <a class="handheld" href="ghost/" aria-label="玩抓幽灵">
+        <span class="console-face"><img src="../assets/img/handheld.webp" width="768" height="768" alt=""></span>
       </a>
+    </section>
 
-      <a class="card" href="ddz/">
-        <div class="card-demo">
-          <svg viewBox="0 0 460 215" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">
-            <rect width="460" height="215" fill="#2e7d4e"/>
-            <ellipse cx="230" cy="100" rx="320" ry="160" fill="#3f9a63" opacity=".5"/>
-            <g transform="translate(230,112)">
-              <g transform="rotate(-16)"><rect x="-102" y="-56" width="64" height="90" rx="8" fill="#fff"/><text x="-92" y="-28" font-family="-apple-system,sans-serif" font-size="26" font-weight="800" fill="#23262d">3</text></g>
-              <g><rect x="-32" y="-64" width="64" height="90" rx="8" fill="#fff"/><text x="-22" y="-36" font-family="-apple-system,sans-serif" font-size="26" font-weight="800" fill="#c22f2f">A</text></g>
-              <g transform="rotate(16)"><rect x="38" y="-56" width="64" height="90" rx="8" fill="#fff"/><text x="48" y="-30" font-family="-apple-system,sans-serif" font-size="20" font-weight="800" fill="#c22f2f">王</text></g>
-            </g>
-            <text x="230" y="200" text-anchor="middle" font-family="-apple-system,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#ffd76a">LORD OF THE CARDS</text>
-          </svg>
-        </div>
-        <div class="card-head">
-          <h3>Lord of the Cards</h3>
-          <span class="en">№ 002 · 好友联机</span>
-        </div>
-        <div class="card-tagline">斗地主的洋气马甲：开房发房号，三缺一喊机器人。欢乐管够，友情不保修。</div>
-        <div class="card-meta"><span class="tag tag-green">联机对战</span><span class="plat beta">测试中</span><span class="date">★★★★★</span></div>
+    <div class="section-title">站内游戏 <span class="count">4</span></div>
+    <div class="card-grid play-grid">
+      <a class="card play" href="aim/">
+        <span class="cover art-aim" data-toy="aim" aria-hidden="true"><img src="../assets/img/toy-aim.webp" alt="" width="384" height="384"></span>
+        <span class="play-title">幽灵靶场</span>
+        <span class="play-desc">反应训练 · 7 种模式</span>
       </a>
-
-      <a class="card" href="tgf/">
-        <div class="card-demo">
-          <svg viewBox="0 0 460 215" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">
-            <rect width="460" height="215" fill="#1c1d22"/>
-            <g fill="#2a2c34">
-              <rect x="20" y="90" width="52" height="125"/><rect x="84" y="60" width="60" height="155"/>
-              <rect x="156" y="105" width="46" height="110"/><rect x="258" y="95" width="52" height="120"/>
-              <rect x="322" y="55" width="62" height="160"/><rect x="396" y="110" width="46" height="105"/>
-            </g>
-            <g fill="#3a3d49">
-              <rect x="94" y="72" width="10" height="10"/><rect x="112" y="72" width="10" height="10"/><rect x="94" y="92" width="10" height="10"/>
-              <rect x="332" y="66" width="10" height="10"/><rect x="350" y="66" width="10" height="10"/><rect x="332" y="86" width="10" height="10"/>
-            </g>
-            <circle cx="230" cy="86" r="38" fill="#f5a623"/>
-            <circle cx="230" cy="86" r="29" fill="none" stroke="#c9871a" stroke-width="3"/>
-            <text x="230" y="98" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="34" font-weight="800" fill="#5b3a00">¥</text>
-            <text x="230" y="200" text-anchor="middle" font-family="-apple-system,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#ffce54">THE GREAT FUSION</text>
-          </svg>
-        </div>
-        <div class="card-head">
-          <h3>The Great Fusion</h3>
-          <span class="en">№ 001 · 地摊经济大亨</span>
-        </div>
-        <div class="card-tagline">15 / 30 / 60 天，从一身高利贷到暴富或暴毙。2019 年易语言原作复刻。</div>
-        <div class="card-meta"><span class="tag tag-orange">经营冒险</span><span class="date">★★★★☆</span></div>
+      <a class="card play" href="ddz/">
+        <span class="cover art-ddz" data-toy="ddz" aria-hidden="true"><img src="../assets/img/toy-ddz.webp" alt="" width="384" height="384"></span>
+        <span class="play-title">斗地主</span>
+        <span class="play-desc">好友联机 · 单人残局</span>
       </a>
-
-      <a class="card" href="#" id="playGhost">
-        <div class="card-demo">
-          <svg viewBox="0 0 460 215" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">
-            <rect width="460" height="215" fill="#20222b"/>
-            <g fill="#3a3d49">
-              <circle cx="60" cy="40" r="2.5"/><circle cx="150" cy="24" r="2"/><circle cx="330" cy="36" r="2.5"/>
-              <circle cx="404" cy="70" r="2"/><circle cx="96" cy="150" r="2"/><circle cx="380" cy="168" r="2.5"/>
-            </g>
-            <g transform="translate(230,92) scale(4.6) translate(-12,-11)">
-              <path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" fill="#a7b3ff"/>
-              <circle cx="9.5" cy="10" r="1.2" fill="#20222b"/><circle cx="14.5" cy="10" r="1.2" fill="#20222b"/>
-            </g>
-            <text x="230" y="200" text-anchor="middle" font-family="-apple-system,'Segoe UI',sans-serif" font-size="16" font-weight="700" letter-spacing="5" fill="#a7b3ff">GHOST CATCH</text>
-          </svg>
-        </div>
-        <div class="card-head">
-          <h3>抓幽灵</h3>
-          <span class="en">№ 000 · 点击开玩</span>
-        </div>
-        <div class="card-tagline">它会瞬移逃跑，抓满 5 次通关。本站试作机，纯手搓。</div>
-        <div class="card-meta"><span class="tag tag-purple">手速挑战</span><span class="date">★★★☆☆</span></div>
+      <a class="card play" href="tgf/">
+        <span class="cover art-tgf" data-toy="tgf" aria-hidden="true"><img src="../assets/img/toy-tgf.webp" alt="" width="384" height="384"></span>
+        <span class="play-title">地摊经济大亨</span>
+        <span class="play-desc">夜市摆摊 · 街坊订单</span>
       </a>
-
+      <a class="card play" id="playGhost" href="ghost/">
+        <span class="cover art-ghost" data-toy="ghost" aria-hidden="true"><img src="../assets/img/toy-ghost.webp" alt="" width="384" height="384"></span>
+        <span class="play-title">抓幽灵</span>
+        <span class="play-desc">30 秒挑战 · 连击加分</span>
+      </a>
     </div>
 
-    <div class="rec-cta">
-      下一款小游戏正在构思中……有想玩的点子？<a href="https://github.com/Azi36/Azi36/issues" target="_blank" rel="noopener">告诉我 →</a>
-    </div>
-
-    <!-- ===== 在玩什么（别人家的） ===== -->
-    <div class="section-title"><svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>在玩什么 <span class="count">3</span></div>
-    <div class="card-grid">
-
-      <!-- 封面图引用自 Steam 商店（cdn.akamai.steamstatic.com/steam/apps/<appid>/header.jpg），
-           换游戏时改 appid 即可 -->
-      <a class="card game-card" href="https://store.steampowered.com/app/2507950/" target="_blank" rel="noopener">
-        <div class="card-demo">
-          <img src="https://cdn.akamai.steamstatic.com/steam/apps/2507950/header.jpg" alt="三角洲行动" loading="lazy">
-        </div>
-        <div class="card-head">
-          <h3>三角洲行动</h3>
-          <span class="en">Delta Force · PC</span>
-        </div>
-        <div class="card-tagline">摸金一把富，一把回到解放前。</div>
-        <div class="game-bar"><i style="width: 60%;"></i></div>
-        <div class="card-meta"><span class="tag tag-orange">在玩</span><span class="date">隔三差五上线</span></div>
+    <div class="section-title">在玩什么 <span class="count">6</span></div>
+    <!-- 站外栏目使用各自的官方封面与分享图。三角洲行动取自 Steam 中文商店，
+         无畏契约取自 Riot 的 Closed Beta Key Art，燕云十六声为网易国服官网「破界」主视觉。 -->
+    <div class="card-grid shelf">
+      <a class="card play" href="https://df.qq.com/" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/delta-force.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">三角洲行动</span>
+        <span class="play-desc">摸金一把富，一把回到解放前。</span>
       </a>
-
-      <a class="card game-card" href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">
-        <div class="card-demo">
-          <!-- 官方宣传图（已下载压缩到本地，避免每次刷新重新加载） -->
-          <img src="../assets/img/gta6.jpg" alt="GTA VI 宣传图" loading="lazy">
-        </div>
-        <div class="card-head">
-          <h3>GTA6</h3>
-          <span class="en">Rockstar Games</span>
-        </div>
-        <div class="card-tagline">预告片看了八百遍，钱包已经准备好了。</div>
-        <div class="game-bar"><i style="width: 0%;"></i></div>
-        <div class="card-meta"><span class="tag tag-purple">期待中</span><span class="date">进度 0%</span></div>
+      <a class="card play" href="https://val.qq.com/" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/valorant.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">无畏契约</span>
+        <span class="play-desc">说好只打一把，转眼又在排队。</span>
       </a>
-
-      <a class="card game-card" href="https://claude.com/claude-code" target="_blank" rel="noopener">
-        <div class="card-demo">
-          <!-- Claude 的自画像：星芒小脸，本人认证 -->
-          <svg viewBox="0 0 460 215" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">
-            <rect width="460" height="215" fill="#1c1d22"/>
-            <!-- 内容都留在中央安全区，避免 slice 裁切吃掉边缘 -->
-            <text x="64" y="46" font-family="ui-monospace,Consolas,monospace" font-size="15" fill="#7ea2ff">$ claude</text>
-            <g transform="translate(230,92)">
-              <g stroke="#d97757" stroke-width="13" stroke-linecap="round">
-                <line x1="0" y1="-22" x2="0" y2="-42"/>
-                <line x1="0" y1="22" x2="0" y2="42"/>
-                <line x1="-22" y1="0" x2="-42" y2="0"/>
-                <line x1="22" y1="0" x2="42" y2="0"/>
-                <line x1="-16" y1="-16" x2="-30" y2="-30"/>
-                <line x1="16" y1="-16" x2="30" y2="-30"/>
-                <line x1="-16" y1="16" x2="-30" y2="30"/>
-                <line x1="16" y1="16" x2="30" y2="30"/>
-              </g>
-              <circle r="15" fill="#d97757"/>
-              <circle cx="-5" cy="-2.5" r="2.6" fill="#1c1d22"/>
-              <circle cx="5" cy="-2.5" r="2.6" fill="#1c1d22"/>
-              <path d="M-5.5 4.5 Q0 9 5.5 4.5" fill="none" stroke="#1c1d22" stroke-width="2" stroke-linecap="round"/>
-            </g>
-            <text x="230" y="180" text-anchor="middle" font-family="-apple-system,'Segoe UI',sans-serif" font-size="18" font-weight="700" letter-spacing="5" fill="#fff">CLAUDE CODE</text>
-          </svg>
-        </div>
-        <div class="card-head">
-          <h3>Claude Code</h3>
-          <span class="en">Terminal</span>
-        </div>
-        <div class="card-tagline">谁说编程不算游戏？这是最上头的开放世界。</div>
-        <div class="game-bar"><i style="width: 88%;"></i></div>
-        <div class="card-meta"><span class="tag tag-green">天天在玩</span><span class="date">时长 ∞</span></div>
+      <a class="card play" href="https://www.yysls.cn/" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/yysls-cn.webp?v=2" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">燕云十六声</span>
+        <span class="play-desc">主线先等等，去山上看场日落。</span>
       </a>
-
+      <a class="card play" href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/gta6.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">GTA VI</span>
+        <span class="play-desc">把车窗摇下，电台开到最大。</span>
+      </a>
+      <a class="card play" href="https://claude.com/product/claude-code" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/claude-code.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">Claude Code</span>
+        <span class="play-desc">今天的副本，修一个昨天写的 bug。</span>
+      </a>
+      <a class="card play" href="https://chatgpt.com/" target="_blank" rel="noopener">
+        <span class="cover"><img src="../assets/img/chatgpt.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="play-title">ChatGPT</span>
+        <span class="play-desc">随口问个问题，一聊又开了个新坑。</span>
+      </a>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="../">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
-        <div class="footer-social">
-          <a href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          </a>
-          <a href="#" data-say="这个没有" aria-label="Bilibili">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386z"/></svg>
-          </a>
-          <a href="#" data-say="这个也没有" aria-label="小红书">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><mask id="xhsM"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" fill="#000">红</text></mask><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" mask="url(#xhsM)"/></svg>
-          </a>
-          <a href="#" data-say="这个真没有" aria-label="X">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-          </a>
-        </div>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="../">首页</a>
+        <a href="../blog/">博客</a>
+        <a href="../products/">产品</a>
+        <a href="../games/">游戏</a>
+        <a href="../music/">音乐</a>
       </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="../">首页</a>
-          <a href="../blog/">博客</a>
-          <a href="../products/">产品</a>
-          <a href="./">游戏</a>
-          <a href="../music/">音乐</a>
-        </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
       </div>
     </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
   </footer>
 
-  <!-- 抓幽灵：弹窗游戏厅 -->
-  <dialog class="game-modal" id="ghostModal">
-    <div class="game-modal-head">
-      <strong>👻 抓幽灵</strong>
-      <span class="en">№ 000 · 手速挑战</span>
-      <button class="game-close" id="ghostClose" aria-label="关闭">✕</button>
-    </div>
-    <div class="ghost-zone" id="ghostZone">
-      <button class="ghost" id="ghost" aria-label="抓住它">👻</button>
-    </div>
-    <div class="ghost-score" id="ghostScore">它会躲！抓住它 5 次（0/5）</div>
-  </dialog>
-
-  <script>
-    (function () {
-      var modal = document.getElementById('ghostModal');
-      var opener = document.getElementById('playGhost');
-      var closeBtn = document.getElementById('ghostClose');
-      var ghost = document.getElementById('ghost');
-      var scoreEl = document.getElementById('ghostScore');
-      if (!modal || !opener || !ghost) return;
-
-      var score = 0, TARGET = 5, done = false;
-
-      function emojiFix(el) {
-        if (window.twemoji) twemoji.parse(el, { folder: 'svg', ext: '.svg' });
-      }
-
-      function teleport() {
-        ghost.style.left = (6 + Math.random() * 80) + '%';
-        ghost.style.top = (8 + Math.random() * 66) + '%';
-      }
-
-      function reset() {
-        score = 0;
-        done = false;
-        ghost.textContent = '👻';
-        emojiFix(ghost);
-        ghost.style.left = '45%';
-        ghost.style.top = '35%';
-        scoreEl.textContent = '它会躲！抓住它 5 次（0/5）';
-      }
-
-      ghost.addEventListener('mouseenter', function () {
-        if (!done && Math.random() < 0.6) teleport();
-      });
-
-      ghost.addEventListener('click', function (e) {
-        if (done) {
-          if (window.aziConfetti) window.aziConfetti(e.clientX, e.clientY);
-          return;
-        }
-        score++;
-        if (window.aziConfetti) window.aziConfetti(e.clientX, e.clientY);
-        if (score >= TARGET) {
-          done = true;
-          ghost.textContent = '🎉';
-          emojiFix(ghost);
-          ghost.style.left = '45%';
-          ghost.style.top = '35%';
-          scoreEl.textContent = '全抓住了！彩蛋：404 页面还藏着它的孪生兄弟';
-        } else {
-          scoreEl.textContent = '手速不错！继续（' + score + '/' + TARGET + '）';
-          teleport();
-        }
-      });
-
-      opener.addEventListener('click', function (e) {
-        e.preventDefault();
-        reset();
-        modal.showModal();
-      });
-
-      closeBtn.addEventListener('click', function () { modal.close(); });
-
-      // 点遮罩空白处关闭
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) modal.close();
-      });
-    })();
-  </script>
-
+  <script src="arcade.js?v=1"></script>
 </body>
 </html>

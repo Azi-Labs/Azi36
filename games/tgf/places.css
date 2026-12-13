@@ -1,0 +1,547 @@
+/* 灯河夜市各处共用的木质按键、纸签和人物。 */
+.game-tgf {
+  --trim: color-mix(in srgb,var(--beam) 55%,var(--wood));
+  --stroke: color-mix(in srgb,var(--wood) 32%,transparent);
+  --mahogany: linear-gradient(var(--wood),var(--ink) 95%);
+  --brass: linear-gradient(var(--paper),var(--beam) 72%);
+  --lift: 0 3px 0 var(--ink),0 6px 14px var(--shade);
+}
+.game-tgf .actor {
+  background:url(../../assets/img/market-hero.webp) center bottom/contain no-repeat;
+  filter:drop-shadow(0 5px 14px var(--shade)); pointer-events:none;
+}
+.game-tgf[data-role=heroine] .actor { background-image:url(../../assets/img/market-heroine.webp); }
+.coin-actions,#bargain,#stockDesk,#gamesAtHall { display:flex; justify-content:center; align-items:center; gap:10px; }
+.market-board :is(.side-street,.trade-desk,.inline-guest) button:not(.merch,.storehouse,[data-site],[data-stock]),
+#rankModal .rank-tabs button,.game-tgf #rankModal .tgf-close {
+  cursor:pointer; display:inline-flex; justify-content:center; align-items:center;
+  background:var(--mahogany); color:var(--paper); border:1px solid var(--trim);
+  text-shadow:var(--letter-shadow); box-shadow:var(--lift);
+  font-family:inherit; font-weight:700; font-size:14px; line-height:1.25;
+  border-radius:var(--radius); min-height:36px; padding:8px 15px;
+  transition:filter .2s,translate .2s var(--ease);
+}
+.market-board :is(.side-street,.trade-desk,.inline-guest) button:is(.primary,[aria-pressed=true]:not(.merch,[data-stock]),#greet,#stockAtDock,[data-reply=accept],.gate-btn,#popOk):enabled,
+#rankModal .rank-tabs button.on {
+  color:var(--ink); background:var(--brass); text-shadow:none; border-color:var(--paper); font-weight:800;
+}
+.game-tgf :is(.side-street,.trade-desk,.inline-guest) button:enabled:hover { filter:brightness(1.15); translate:0 -1px; }
+.market-board :is(.side-street,.trade-desk,.inline-guest) button:not(.merch,.storehouse):disabled {
+  background:var(--ink); border:1px dashed var(--edge); text-shadow:none; color:var(--paper);
+  box-shadow:none; cursor:not-allowed;
+}
+.market-board :is(.side-street,.trade-desk,.inline-guest) input:not([type=radio],[type=checkbox]) {
+  background:var(--paper); color:var(--ink); border:1px solid var(--trim); font:inherit; font-size:16px;
+  border-radius:var(--radius); box-shadow:inset 0 2px 5px var(--stroke); min-width:0;
+  padding:7px 10px;
+}
+.market-board input::placeholder { color:var(--wood); }
+.market-board input:focus-visible { outline:3px solid var(--beam); outline-offset:1px; }
+.market-board :is(.trade-desk,#outgoing) .quantity { gap:4px; }
+.market-board :is(.trade-desk,#outgoing) .quantity button:not(.merch) { padding:6px 8px; min-width:34px; }
+.market-board :is(.trade-desk,#outgoing) .quantity input { text-align:center; height:36px; width:3.6em; padding:4px; }
+.trade-terms { display:grid; justify-items:center; align-content:center; gap:2px; }
+#listChoice { font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer; line-height:1.35; }
+#listOnBuy { width:16px; height:16px; margin:0; accent-color:var(--beam); cursor:pointer; }
+#unitCost { color:var(--beam); white-space:nowrap; text-align:center; }
+#dealNote { grid-column:1/-2; min-height:36px; display:flex; align-items:center; }
+:is(#counter,#shopSupply) #popOk.buy-only:enabled { background:var(--mahogany); color:var(--paper); text-shadow:var(--letter-shadow); }
+:is(#toStock,#counterAction) { grid-column:-2; }
+#popOk { min-height:41px; }
+.market-board #popOk:enabled { font-size:16px; }
+#rankModal {
+  --bg:var(--ink); --text:var(--paper); --text-2:var(--paper); --text-3:var(--paper);
+  --bg-soft:var(--wood); --game-line:var(--trim); --brand:var(--beam); --border-light:var(--trim);
+  background:var(--ink); color:var(--paper); border:1px solid var(--beam);
+  padding:20px; box-shadow:var(--carve);
+}
+#rankModal :is(h3,th) { color:var(--beam); }
+#rankModal .rank-tabs { gap:5px; border:0; padding:5px 3px 9px; }
+#rankModal .rank-tabs button { font-size:13px; padding:6px; }
+#rankModal .up { color:var(--dk-game-red); }
+#rankModal .down { color:var(--dk-game-green); }
+
+/* 独立场景占满视口。仅内容在矮屏滚动，返回和现金固定。 */
+.side-street {
+  position:absolute; inset:0; z-index:2; background:var(--night) center/cover no-repeat;
+}
+.side-street::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(var(--veil),transparent 32%,transparent 66%,var(--shade));
+}
+.market-board[data-place=inventory] .side-street { background-image:url(../../assets/img/market-room.webp); }
+.market-board[data-place=warehouse] .side-street { background-image:url(../../assets/img/market-dock.webp); }
+.market-board[data-place=ledger] .side-street { background-image:url(../../assets/img/market-ledger.webp); }
+.market-board[data-place=bank] .side-street { background-image:url(../../assets/img/market-bank.webp); }
+.market-board[data-place=service] .side-street { background:transparent; }
+.market-board[data-place=casino] .side-street { background-image:url(../../assets/img/market-casino.webp); }
+.market-board[data-place=own] .side-street { background-image:url(../../assets/img/market-room.webp); }
+.market-board[data-place=own][data-shopfront=pier] .side-street { background-image:url(../../assets/img/market-pier.webp); }
+.market-board[data-place=own][data-shopfront=peak] .side-street { background-image:url(../../assets/img/market-peak.webp); }
+.night-book { position:absolute; inset:var(--top) 0 0; color:var(--paper); display:flex; flex-direction:column; }
+.night-book header {
+  position:relative; min-height:46px; display:flex; align-items:center; justify-content:center;
+  padding-inline:var(--inset); flex:none;
+}
+.market-board .night-book header h2 {
+  padding:10px 26px; background:var(--mahogany); border-radius:var(--radius-lg);
+  border:1px solid var(--beam); color:var(--beam); box-shadow:var(--carve);
+  font:900 clamp(20px,2.8dvh,32px)/1.15 var(--night-type); letter-spacing:.08em;
+}
+.book-pages {
+  flex:1; min-height:0; padding:22px var(--inset) max(28px,5dvh,env(safe-area-inset-bottom)); overflow:auto;
+  overscroll-behavior:contain; scrollbar-width:thin; display:flex; flex-direction:column;
+}
+.book-pages > .tgf-panel { flex:none; margin:auto; min-width:0; }
+#tab-inventory,#tab-warehouse:has(#stockRoom:not([hidden])) { width:min(100%,930px); }
+#stockRoom,#tab-bank,#tab-casino #casinoFloor,.visits {
+  padding:clamp(16px,2vw,28px); background:var(--mahogany); border-radius:var(--radius-panel); box-shadow:var(--carve);
+  color:var(--paper); border:1px solid var(--beam);
+}
+#stockRoom { text-align:center; padding:14px clamp(8px,1.5vw,24px) 22px; }
+.capacity,.store-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.capacity strong { color:var(--paper); font-size:clamp(14px,1.2vw,19px); }
+#sellingNote { font-size:14px; text-align:left; margin:10px 0; }
+#cabinet {
+  display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:0; background:var(--wood);
+  padding:7px; border:1px solid var(--trim); border-radius:var(--radius);
+}
+.cubicle,.vacant {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:8px 6px 13px;
+  min-height:clamp(112px,17dvh,202px); border-radius:var(--radius);
+  background:var(--ink) url(../../assets/img/market-cubby.webp) center/100% 100%;
+  text-shadow:var(--letter-shadow);
+}
+.cubicle [data-stock] {
+  border:0; background:none; width:100%; color:var(--paper); text-shadow:var(--letter-shadow); padding:0; margin-bottom:5px;
+  display:grid; justify-items:center; font:inherit; font-size:14px; line-height:1.4;
+}
+.cubicle .ware { width:min(80%,10dvh,98px); margin:auto; }
+.cubicle [aria-pressed=true] .ware { filter:drop-shadow(0 0 8px var(--beam)); }
+.cubicle:has([data-stock][aria-pressed=true]) { box-shadow:inset 0 0 16px var(--beam); }
+.cubicle em,.cubicle span { position:absolute; right:3px; top:4px; font:700 13px var(--mono); background:var(--ink); padding:3px 5px; border-radius:var(--radius); color:var(--beam); }
+.cubicle span { left:3px; right:auto; background:var(--beam); color:var(--ink); text-shadow:none; }
+.cubicle small { font-size:12px; color:var(--paper); }
+#cabinet .cubicle button[data-list] { font-size:13px; min-height:30px; padding:4px 8px; }
+#stockRoom #emptyStock { margin:16px auto 0; }
+#outgoing {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  background:var(--ink); border-radius:var(--radius); margin-bottom:12px; gap:8px; padding:11px; text-align:left;
+}
+#outgoing b { color:var(--beam); }
+#sellValue { font-size:13px; }
+#tab-warehouse { width:min(100%,1210px); text-align:center; }
+#warehouseHint,.store-head,#sites p,#sites h3 {
+  width:fit-content; margin:0 auto; padding:8px 16px; border-radius:var(--radius); line-height:1.6;
+  color:var(--paper); background:var(--ink); text-shadow:var(--letter-shadow);
+}
+#whList { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:3dvh auto; }
+#whList .storehouse {
+  border:0; display:flex; flex-direction:column; align-items:center; background:none; color:var(--paper);
+  font:inherit; box-shadow:none; padding:0 0 6px; text-shadow:var(--letter-shadow);
+}
+.storehouse i {
+  width:min(100%,32dvh); aspect-ratio:1; display:block; filter:drop-shadow(0 12px 9px var(--shade));
+  background:url(../../assets/img/market-depots.webp) 0 0/200% 200% no-repeat;
+  transition:translate .26s var(--ease);
+}
+.storehouse:enabled:hover i { translate:0 -8px; }
+.storehouse span {
+  min-width:84%; display:grid; justify-items:center; gap:4px; padding:12px 10px; background:var(--mahogany);
+  border:1px solid var(--gilt); border-radius:var(--radius-lg); box-shadow:var(--carve);
+}
+.storehouse strong { font:900 clamp(19px,2vw,24px) var(--night-type); color:var(--beam); }
+.storehouse small,.storehouse em { font-style:normal; font-size:14px; }
+.storehouse em { padding:4px 18px; color:var(--beam); font-weight:700; }
+.storehouse[aria-current=true] em { border-radius:var(--radius); color:var(--ink); background:var(--brass); text-shadow:none; }
+
+/* 账本摊开为两页，街坊的买卖逐笔入账。 */
+#tab-ledger {
+  width:min(100%,880px); display:grid; grid-template-columns:1fr 1.1fr; align-items:stretch;
+  color:var(--ink); background:linear-gradient(90deg,var(--paper) 43%,var(--trim) 47.6%,var(--paper) 51%);
+  border:8px solid var(--wood); border-radius:var(--radius-lg); box-shadow:var(--carve);
+}
+#tab-ledger > div { padding:clamp(16px,2.3vw,36px); min-width:0; }
+.book-line { display:flex; align-items:center; min-height:52px; gap:12px; border-bottom:1px dashed var(--stroke); }
+.book-line b { margin-left:auto; font-size:18px; }
+#noticeBar { margin-top:15px; font-size:14px; }
+.ledger-entries h3 { font:900 23px var(--night-type); margin:0 0 10px; color:var(--wood); }
+#gameLog { max-height:clamp(232px,44dvh,490px); overflow:auto; scrollbar-width:thin; font-size:15px; }
+#gameLog div { line-height:1.65; padding:9px 0; border-bottom:1px dashed var(--stroke); }
+#gameLog div:first-child { font-weight:700; }
+#tab-bank { width:min(100%,460px); margin-left:auto; margin-right:10%; }
+#tab-bank .book-line { border-color:var(--gilt); }
+#tab-bank .book-line b { color:var(--beam); }
+#amountRow { margin:12px 0; gap:6px; }
+#bankAmount { width:0; flex:2 1 90px; }
+#bankRates,#bankPreview,#closePreview { line-height:1.6; margin:12px 0; font-size:14px; }
+#bankPreview { color:var(--beam); font-weight:700; }
+#bankConfirm { width:100%; }
+#cashHelp,#cancelSite { margin-top:12px; }
+#offerValue { display:block; font-size:.94em; color:var(--wood); font-weight:750; margin-top:4px; line-height:1.3; }
+#bankActions button { flex:1; }
+#tab-ledger .book-line,#tab-bank .book-line { font-variant-numeric:tabular-nums; }
+#stockRoom #outgoing:has(#stockAction:not([hidden])) .quantity { margin-left:auto; }
+.coin-actions { flex-wrap:wrap; }
+.coin-actions button { flex:auto; }
+#tab-service,#tab-casino { width:min(100%,580px); margin:auto auto 0; }
+#tab-service .visits,#casinoFloor .casino-card { padding:0; }
+#tab-service .visits { padding:4px 22px; }
+.night-book .casino-grid { display:block; padding:0; }
+.night-book .casino-card {
+  display:flex; flex-direction:column; padding:16px 0; border:0; background:none; color:var(--paper);
+  box-shadow:none; transform:none;
+}
+.visits .c-lotto { border-top:1px dashed var(--trim); }
+.night-book .casino-card h4 { display:flex; align-items:center; gap:7px; font:800 21px/1.2 var(--night-type); color:var(--beam); }
+.night-book .casino-card .pay { background:none; margin-left:auto; color:var(--beam); font:700 16px/1.3 var(--night-type); }
+.night-book .casino-card :is(p,.dim),.night-book .casino-strip :is(.strip-note,.dim) { color:var(--paper); font-size:15px; margin-bottom:8px; line-height:1.65; }
+.night-book .casino-card h4 i { display:none; }
+.night-book .bet-row { justify-content:flex-end; }
+.night-book :is(.horse i,.horse em) { color:var(--beam); }
+.gate-msg:empty { min-height:0; }
+#casinoFloor .casino-strip { background:transparent; color:var(--paper); border-bottom:1px solid var(--trim); font-size:16px; padding:0 4px 8px; }
+#casinoFloor .casino-strip .strip-note { margin-bottom:0; }
+#tab-casino .casino-grid[data-game=race] > :not(.c-race),
+#tab-casino .casino-grid[data-game=dice] > :not(.c-dice),
+#tab-casino .casino-grid[data-game=num] > :not(.c-num) { display:none; }
+#gamesAtHall { padding:14px 0; gap:6px; }
+#gamesAtHall button { flex:1; padding-inline:6px; }
+#casinoFloor .horse { font-size:14px; }
+#casinoFloor .horse:hover,#casinoFloor .horse:has(:checked) { background:var(--ink); }
+#casinoFloor .bead { background:var(--paper); color:var(--ink); }
+#casinoFloor :is(.up,.down) { color:var(--beam); }
+
+/* 玩家自己的柜台，两个选址和来客议价。 */
+#tab-own { width:min(100%,1060px); }
+#sites { text-align:center; }
+#sites h3 { color:var(--beam); font:900 clamp(23px,3vw,32px) var(--night-type); }
+#sites p { font-size:15px; }
+#siteChoices { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:22px; }
+#siteChoices button {
+  position:relative; overflow:hidden; color:var(--paper); border-radius:var(--radius-panel); padding:0;
+  border:2px solid var(--beam); font:inherit; font-size:15px; box-shadow:var(--carve);
+  background:url(../../assets/img/market-pier.webp) center/cover; min-height:min(45dvh,390px);
+  display:flex; align-items:end;
+}
+#siteChoices button:last-child { background-image:url(../../assets/img/market-peak.webp); }
+#siteChoices span {
+  width:100%; padding:30px 12px 20px; text-shadow:var(--letter-shadow);
+  background:linear-gradient(transparent,var(--veil) 35%,var(--ink));
+}
+#siteChoices strong { display:block; color:var(--beam); font:900 27px var(--night-type); margin-bottom:6px; }
+.book-pages #tab-own:has(#myStore:not([hidden])) { margin:auto auto 0; }
+.store-head { padding:6px 10px; gap:14px; }
+#myStore { position:relative; }
+.store-stage { display:flex; align-items:end; justify-content:center; height:clamp(190px,31dvh,380px); }
+.store-stage .actor,#visitor {
+  position:absolute; bottom:68px; left:-2%; width:36%; height:min(35vw,56dvh,416px);
+  transform:scaleX(-1); background-size:auto 185%; background-position:center top;
+}
+.store-stage .actor { background-size:auto 172%; }
+.store-stage .talk { flex-direction:column; align-items:stretch; justify-content:center; min-width:0; width:40%; margin:0 0 20px; }
+.store-stage:has(#visitor[hidden]) { justify-content:center; }
+.store-stage:has(#visitor[hidden]) .talk { margin-left:6%; }
+#speaker { max-width:96%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#visitor {
+  left:auto; right:-2%; height:auto; width:min(36%,50dvh); aspect-ratio:1;
+  background:url(../../assets/img/market-guests.webp) 0 0/200% 200%;
+}
+#storeShelf {
+  margin-top:6px; padding:0;
+}
+#stockDisplay {
+  width:100%; display:flex; justify-content:safe center; overflow-x:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+#storeShelf .merch {
+  flex:0 0 clamp(100px,20%,188px); min-width:0; background:none; color:var(--paper);
+  cursor:pointer; border:0; box-shadow:none; text-shadow:var(--letter-shadow);
+}
+#storeShelf .merch:disabled { cursor:default; }
+#storeShelf .ware { width:min(12dvh,86%); }
+#storeShelf::before { min-width:100%; }
+#storeShelf:has(#stockDisplay[hidden]) { min-height:134px; }
+#bargain,#stockDesk { position:relative; z-index:1; flex-wrap:wrap; padding-bottom:6px; }
+@media (prefers-reduced-motion:no-preference) {
+  .game-tgf .actor,#visitor { animation:enter-role .42s var(--ease) backwards; }
+  .cubicle .ware { transition:translate .2s var(--ease); }
+  .cubicle:hover .ware { translate:0 -4px; }
+  @keyframes enter-role { from {opacity:0;translate:0 13px;} }
+}
+
+@media (max-width:1080px) {
+  #whList { grid-template-columns:1fr 1fr; margin:12px 0; }
+  .storehouse i { width:min(90%,19dvh); }
+  .storehouse span { gap:2px; padding:8px 6px; }
+  .storehouse em,.storehouse small { font-size:13px; padding-block:1px; }
+  #tab-bank { margin-right:2%; width:min(460px,52%); }
+}
+@media (max-width:800px) {
+  .night-book header { justify-content:flex-end; }
+  .market-board .night-book header h2 { font-size:18px; padding:8px 12px; }
+  #tab-ledger { grid-template-columns:1fr; background:var(--paper); }
+  .book-line { min-height:44px; font-size:14px; }
+  .book-line b { font-size:16px; }
+  #tab-ledger .ledger-entries { padding-top:0; }
+  #gameLog { font-size:14px; }
+  #tab-bank { margin:auto auto 0; width:min(100%,460px); }
+  .market-board[data-place=bank] .side-street { background-position:23% center; }
+  .store-head { font-size:14px; }
+  #cabinet { padding:2px; }
+  .cubicle [data-stock] { font-size:13px; }
+  .cubicle small { font-size:11px; }
+  .cubicle .ware { margin-top:9px; width:min(80%,88px); }
+  .cubicle span,.cubicle em { font-size:11px; padding:2px; }
+}
+@media (max-width:740px) {
+  .market-board.in-room .wallet .moon,.market-board.in-room .wallet button::before { display:none; }
+  .market-board.in-room .wallet { position:absolute; top:5px; left:0; }
+  .market-board.in-room .wallet button { font-size:12px; }
+  .market-board.in-room .wallet svg { height:15px; width:15px; }
+  .market-board .night-book header h2 { max-width:58%; font-size:18px; white-space:normal; text-align:center; }
+
+  .book-pages { padding:12px 9px max(20px,env(safe-area-inset-bottom)); }
+  .night-book .casino-card :is(p,.dim),.night-book .casino-strip :is(.strip-note,.dim) { font-size:14px; }
+  .market-board :is(.side-street,.trade-desk,.inline-guest) button:not(.storehouse,.merch,[data-site],[data-stock]) { font-size:13px; padding:7px 9px; }
+  #tab-service .visits { padding:0 14px; }
+  #outgoing > div:first-child { width:100%; }
+  #outgoing { padding:8px; gap:5px; }
+  #stockRoom #outgoing .quantity { width:100%; margin:3px auto; }
+  #stockRoom #outgoing .quantity input { flex:1; }
+  #outgoing > button { flex:auto; }
+  #bankActions { gap:4px; }
+  #tab-bank .coin-actions button { padding-inline:7px; }
+  #bankRates,#bankPreview { font-size:13px; }
+  #sellingNote { font-size:12px; }
+  #whList { gap:8px; }
+  .capacity strong { font-size:13px; }
+  #warehouseHint,#sites p { font-size:13px; }
+  #siteChoices { grid-template-columns:1fr; gap:10px; margin-top:10px; }
+  #siteChoices button { min-height:26dvh; }
+  #siteChoices span { padding:24px 6px 12px; font-size:13px; }
+  #siteChoices strong { font-size:20px; }
+  .store-stage { position:relative; height:calc(25dvh + 112px); align-items:flex-start; justify-content:space-between; }
+  .store-stage .actor,#visitor { height:25dvh; bottom:112px; left:0; top:auto; width:50%; }
+  #visitor { height:auto; width:min(50%,23dvh); left:auto; right:0; }
+  .store-stage .talk,.store-stage:has(#visitor[hidden]) .talk { position:absolute; left:3%; width:94%; bottom:10px; margin:0; min-height:66px; font-size:14px; }
+  .store-head { padding:4px 8px; gap:6px; font-size:13px; }
+  #storeShelf .merch { flex-basis:max(24%,86px); }
+  #bargain { gap:5px; }
+  #unitCost { font-size:13px; }
+  .trade-desk .price-info { grid-column:1; }
+  .trade-desk #itemStock { width:100%; }
+  :is(#counter,#shopSupply) .trade-desk #popOk { padding-inline:3px; font-size:14px; }
+  .market-board .trade-desk .quantity button:not(.merch) { min-width:28px; padding:5px; }
+  :is(#counter,#shopSupply) .trade-desk .quantity input { width:3em; }
+}
+@media (max-width:375px) {
+  #unitCost { font-size:12px; }
+  #rankModal .rank-tabs button { padding:5px 3px; font-size:12px; }
+  .night-book .casino-strip .strip-note { display:none; }
+  #cabinet .cubicle button[data-list] { padding:3px; font-size:12px; }
+  :is(#counter,#shopSupply) .trade-desk { grid-template-columns:minmax(0,1.52fr) minmax(0,1fr); }
+  :is(#counter,#shopSupply) .trade-desk .quantity button:not(.merch) { padding:5px 3px; min-width:24px; }
+  :is(#counter,#shopSupply) .trade-desk .quantity input { min-width:38px; }
+  #outgoing .quantity { width:100%; }
+
+}
+@media (max-height:660px) and (orientation:portrait) {
+  #myStore .store-stage { height:calc(19dvh + 106px); }
+  #myStore .store-stage .actor { height:19dvh; }
+  #myStore #visitor { width:18dvh; }
+  #myStore .store-stage .talk { font-size:12px; line-height:1.4; }
+  #myStore #storeShelf .ware { width:8.5dvh; }
+  #myStore #storeShelf:has(#stockDisplay[hidden]) { min-height:85px; }
+  #myStore .store-head { gap:4px; padding:3px 6px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  :is(#counter,#shopSupply) .trade-desk { grid-template-columns:1fr auto auto; }
+  :is(#counter,#shopSupply) .quantity button:not(.merch) { font-size:12px; padding:4px; min-height:26px; min-width:22px; }
+  :is(#counter,#shopSupply) .quantity input { height:26px; width:34px; font-size:12px; }
+  :is(#counter,#shopSupply) #popOk:enabled,:is(#counter,#shopSupply) #popOk,:is(#counter,#shopSupply) :is(#toStock,#counterAction) { font-size:12px; padding:5px; min-height:28px; }
+  :is(#counter,#shopSupply) #unitCost { display:none; }
+  :is(#counter,#shopSupply) .quantity { grid-column:3/4; }
+  :is(#counter,#shopSupply) .trade-terms { grid-column:2; grid-row:1; }
+  :is(#counter,#shopSupply) .trade-terms:has(#listChoice[hidden]) { display:none; }
+  :is(#counter,#shopSupply) #listChoice { font-size:11px; white-space:nowrap; gap:3px; }
+  :is(#counter,#shopSupply) #listOnBuy { width:14px; height:14px; }
+  :is(#counter,#shopSupply) #dealNote { grid-column:1; min-height:28px; font-size:11px; line-height:1.3; }
+  :is(#counter,#shopSupply) :is(#toStock,#counterAction) { grid-area:2/2; }
+  .night-book header { min-height:32px; }
+  .market-board[data-place=own] .book-pages { padding-block:2px max(5px,env(safe-area-inset-bottom)); }
+  #myStore .store-head { padding:3px 8px; line-height:1.2; gap:8px; font-size:12px; }
+  #myStore .store-head button,#myStore :is(#bargain,#stockDesk) button {
+    font-size:12px; min-height:28px; padding:5px 8px;
+  }
+  #myStore .store-stage {
+    position:relative; justify-content:center; align-items:center; height:clamp(65px,calc(100dvh - 292px),154px);
+  }
+  #myStore .store-stage .actor,#myStore #visitor {
+    width:23%; height:calc(100% + 18px); left:0; top:auto; bottom:-8px;
+    background-size:auto 164%;
+  }
+  #myStore #visitor { left:auto; right:0; background-size:200% 200%; width:auto; }
+  #myStore:not(.buying) .store-stage .talk {
+    position:relative; inset:auto; margin:0; flex:0 0 52%; min-height:46px; font-size:12px;
+    line-height:1.35; padding:11px 10px 6px;
+  }
+  #myStore .talk strong { font-size:12px; padding:1px 8px; }
+  #myStore #offerValue { font-size:11px; margin:1px 0 0; }
+  #myStore #stockDesk, #myStore #bargain { padding-block:0; }
+  #myStore #storeShelf { --timber:42px; padding-top:0; margin:0; min-height:0; }
+  #myStore #storeShelf::before { height:62px; }
+  #storeShelf .merch { padding-top:4px; }
+  #storeShelf .ware { width:min(10dvh,48px); }
+  #stockDisplay[hidden] { height:40px; }
+  #whList { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #siteChoices { grid-template-columns:1fr 1fr; }
+}
+
+@media (min-width:741px) and (max-width:1024px) {
+  .store-stage .talk { width:46%; }
+  .store-stage .actor,#visitor { bottom:64px; }
+}
+
+/* 供货、货架与来客共用同一处柜台。 */
+#shopSupply { --ledge:10px; position:relative; }
+#shopSupply .display-stand { margin:auto; }
+#shopSupply .merch { font-family:inherit; }
+#shopSupply .ware { width:min(74%,11dvh,110px); }
+#myStore .store-head { position:relative; z-index:1; }
+#myStore.buying .store-stage { height:clamp(116px,23dvh,290px); position:relative; align-items:center; }
+#myStore.buying .store-stage .actor { left:7%; height:115%; bottom:0; background-size:auto 167%; }
+#myStore.buying .talk { margin-bottom:0; }
+#supplyNav {
+  display:inline-flex; align-items:center; background:var(--ink); color:var(--beam);
+  border-radius:var(--radius-lg); border:1px solid var(--trim); box-shadow:var(--lift);
+}
+#supplier {
+  background:var(--ink); color:var(--beam); border:none; font:800 17px/1.3 var(--night-type);
+  min-height:35px; text-align:center; cursor:pointer; padding:0 4px;
+}
+#supplier:focus-visible { outline:2px solid var(--beam); }
+#myStore #supplyNav button {
+  background:none; color:var(--beam); border:0; box-shadow:none; font-size:21px; line-height:1; padding:0 9px;
+}
+#myStore #finishShop { color:var(--beam); }
+#stockDisplay .rack-item { flex:0 0 clamp(107px,20%,182px); position:relative; text-align:center; }
+#stockDisplay .merch { width:100%; padding-top:32px; }
+#stockDisplay .merch em { top:6px; }
+#stockDisplay .kept .ware { opacity:.6; }
+#stockDisplay .kept .merch b { color:var(--paper); }
+#stockDisplay .rack-item [data-list] {
+  position:absolute; z-index:1; left:5%; top:1px; padding:4px 9px; font-size:13px; min-height:29px;
+}
+#stockDisplay .kept [data-list]:enabled { background:var(--brass); color:var(--ink); text-shadow:none; }
+.inline-guest {
+  position:relative; padding:10px; background:var(--mahogany); border:1px solid var(--trim);
+  border-radius:var(--radius-lg); box-shadow:var(--carve); text-align:left;
+}
+#stockReply { margin:0 0 10px; }
+.inline-guest #guestPanel { display:flex; align-items:center; justify-content:center; gap:12px; }
+.inline-guest .store-stage { display:flex; align-items:center; height:auto; flex:1; gap:10px; }
+.inline-guest #visitor {
+  position:static; order:-1; flex:0 0 auto; width:clamp(59px,10dvh,104px); background-size:200% 200%;
+}
+.inline-guest .actor { display:none; }
+.inline-guest .store-stage .talk {
+  position:static; width:auto; margin:0; flex:1; min-height:0; box-shadow:none;
+  background:none; padding:0; color:var(--paper); font-size:14px; line-height:1.5;
+}
+.inline-guest .talk strong { position:static; transform:none; padding:0; border:0; font-size:18px; background:none; }
+.inline-guest #offerValue { color:var(--beam); font-size:13px; margin-top:2px; }
+.inline-guest #bargain { padding:0; gap:6px; }
+.market-board .inline-guest #bargain button { padding:8px 10px; font-size:14px; min-height:36px; cursor:pointer; }
+@media (min-width:741px) and (min-height:561px) {
+  .market-board[data-place=own] .book-pages { padding-block:8px max(13px,env(safe-area-inset-bottom)); }
+  #shopSupply #tradeDesk { grid-template-columns:minmax(0,1.25fr) auto auto minmax(124px,1fr); gap:6px 9px; }
+  #shopSupply .merch { padding-top:12px; }
+  #myStore.buying .store-stage .actor { height:calc(100% + 110px); bottom:-100px; left:0; width:29%; }
+  #myStore:not(.buying) .store-stage { height:clamp(122px,calc(100dvh - 460px),340px); }
+  #myStore #visitor { right:0; }
+}
+@media (min-width:741px) and (max-height:760px) {
+  #myStore.buying .store-stage { height:clamp(103px,18dvh,144px); }
+  #shopSupply { --ledge:7px; }
+}
+@media (min-width:741px) and (min-height:561px) and (max-height:620px) {
+  #myStore.buying .store-stage { height:92px; }
+  #myStore.buying .store-stage .talk { min-height:55px; padding-block:14px 8px; font-size:14px; }
+  #shopSupply .ware { width:8.5dvh; }
+  #shopSupply .merch { padding-top:7px; }
+  #shopSupply .shelf { --timber:56px; }
+}
+@media (max-width:1140px) {
+  .inline-guest #guestPanel { display:block; }
+  .inline-guest #bargain { margin-top:7px; }
+  .inline-guest .store-stage { justify-content:center; }
+  .inline-guest .store-stage .talk { flex:0 1 auto; }
+}
+@media (max-width:740px) {
+  #myStore .store-head { gap:5px; padding:5px; }
+  #myStore .store-head button { padding-inline:7px; }
+  #myStore.buying .store-stage { height:clamp(104px,22dvh,220px); justify-content:flex-end; }
+  #myStore.buying .store-stage .actor { left:0; bottom:0; width:37%; height:98%; background-size:auto 170%; }
+  #myStore.buying .store-stage .talk { position:relative; inset:auto; flex:0 0 64%; margin:12px 0 0; }
+  #shopSupply { --ledge:6px; }
+  #stockDesk { gap:6px; padding:6px 0 0; }
+  #myStore #stockDesk button { padding:6px; font-size:13px; }
+  #myStore #supplyNav button { font-size:18px; padding:3px 7px; min-height:34px; }
+  #supplier { font-size:15px; padding-inline:0; min-height:32px; }
+  #stockDisplay .rack-item { flex-basis:max(26%,92px); }
+  #stockDisplay .rack-item [data-list] { padding:4px 6px; font-size:12px; }
+  .inline-guest { padding:8px; }
+  .inline-guest .store-stage .talk { font-size:13px; }
+  .market-board .inline-guest #bargain button { font-size:13px; padding:6px 8px; }
+  .inline-guest .talk strong { font-size:16px; }
+}
+@media (max-width:600px) {
+  #shopOrder span { display:none; }
+}
+@media (max-width:375px) {
+  #stockDesk { gap:4px; }
+  #myStore #stockDesk button { padding-inline:4px; font-size:12px; }
+  #supplier { font-size:14px; }
+  #myStore .store-head { gap:3px; font-size:12px; }
+  #myStore .store-head button { font-size:12px; padding:5px; min-height:32px; }
+  .market-board .inline-guest #bargain button { padding-inline:5px; font-size:12px; }
+  .inline-guest #bargain { gap:4px; }
+}
+@media (max-height:680px) and (orientation:portrait) {
+  .market-board[data-place=own] .book-pages { padding-block:4px max(9px,env(safe-area-inset-bottom)); }
+  #myStore:not(.buying) .store-stage { height:calc(16dvh + 92px); }
+  #myStore:not(.buying) .store-stage .actor { height:16dvh; bottom:96px; }
+  #myStore:not(.buying) #visitor { width:16dvh; bottom:96px; }
+  #myStore.buying .store-stage { height:clamp(74px,15dvh,105px); }
+  #myStore.buying .store-stage .talk { font-size:12px; padding:11px 9px 6px; line-height:1.4; min-height:50px; }
+  #myStore.buying .store-stage .talk strong { padding:2px 8px; font-size:14px; }
+  #shopSupply .merch { padding-top:7px; }
+  #shopSupply .ware { width:8dvh; }
+  #shopSupply .shelf { --timber:56px; }
+  #shopSupply #tradeDesk { padding:4px; gap:3px; }
+  #shopSupply .merch span { margin-top:4px; }
+  #shopSupply #tradeDesk button { min-height:31px; }
+  #shopSupply #dealNote { min-height:30px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  #myStore.buying .store-stage { display:none; }
+  #myStore.buying .store-head { margin:0; }
+  #myStore.buying #stockDesk { position:absolute; right:0; top:0; padding:0; gap:3px; }
+  #myStore.buying #supplier { font-size:14px; min-height:27px; }
+  #myStore.buying #stockDesk button { font-size:12px; padding:4px; min-height:27px; }
+  #myStore.buying #supplyNav button { font-size:17px; padding:0 6px; }
+  #myStore #shopSupply .shelf { --timber:46px; margin-top:4px; }
+  #shopSupply .ware { width:12dvh; }
+  #shopSupply .merch { padding-top:3px; }
+  #shopSupply #tradeDesk { padding:4px; row-gap:2px; }
+  #shopSupply .merch em { padding:1px 3px; }
+  #stockDisplay .merch { padding-top:14px; }
+  #stockDisplay .rack-item [data-list] { font-size:11px; min-height:22px; padding:2px 6px; }
+  .inline-guest .store-stage .talk { font-size:12px; line-height:1.3; }
+  .inline-guest #offerValue { font-size:11px; }
+  .inline-guest #visitor { width:51px; height:51px; }
+  .inline-guest .talk strong { font-size:14px; }
+  .inline-guest { padding:5px; }
+  .inline-guest #bargain { margin-top:4px; }
+  .market-board .inline-guest #bargain button { font-size:12px; min-height:26px; padding:4px 6px; }
+}

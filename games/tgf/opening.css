@@ -1,0 +1,301 @@
+/* 开场是同一片灯市的河岸，角色脚下留出石板路。 */
+@font-face {
+  font-family:"Ma Shan Zheng";
+  src:url(ma-shan-zheng.woff2) format("woff2");
+  font-display:swap;
+}
+body.game-tgf {
+  --night-type:"Ma Shan Zheng","STKaiti","KaiTi","Songti SC",serif;
+  --brush:"STKaiti","KaiTi","Songti SC","Noto Serif SC",serif;
+  --seal:color-mix(in srgb,var(--card-red) 65%,var(--wood));
+  --tool-size:clamp(40px,5.8dvh,56px);
+}
+.game-tgf .world::after {
+  background:linear-gradient(90deg,var(--shade),transparent 58%),linear-gradient(var(--shade),transparent 22%);
+}
+.game-tgf .world-art { object-position:72% 68%; }
+.arena #startPanel {
+  display:flex; align-items:safe center; flex:1; padding:0 0 max(env(safe-area-inset-bottom),3.5dvh) 8vw;
+  overflow:auto; isolation:isolate;
+}
+#startPanel .standing {
+  position:absolute; width:42%; left:52%; height:90%; bottom:6%;
+  isolation:isolate; pointer-events:none;
+}
+#startPanel .standing::before {
+  content:""; position:absolute; left:14%; bottom:-3.3%; width:72%; height:10%;
+  background:radial-gradient(ellipse,var(--night),var(--shade) 30%,transparent 68%); transform:rotate(-4deg);
+}
+#startPanel .standing .actor {
+  position:absolute; inset:0; width:100%; height:100%;
+  filter:drop-shadow(-9px 5px 13px var(--shade)) drop-shadow(0 2px 2px var(--shade));
+}
+#startPanel .launch {
+  position:relative; container-type:inline-size;
+  width:min(43vw,65dvh,690px); padding:0; flex:none;
+}
+.title-mark { position:relative; z-index:1; margin:0 auto -3%; width:98%; filter:drop-shadow(0 5px 6px var(--shade)); }
+.title-mark img { display:block; width:100%; aspect-ratio:3; height:auto; }
+.charter {
+  position:relative; margin:0; padding:9% 9% 10%;
+  background:url(../../assets/img/market-charter.webp) center/100% 100% no-repeat;
+  color:var(--ink); font-family:var(--brush); filter:drop-shadow(0 12px 17px var(--shade));
+}
+#startPanel button { cursor:pointer; }
+#startPanel :is(button,input):focus-visible { outline:3px solid var(--seal); outline-offset:1px; }
+#startPanel .identity { display:flex; align-items:center; gap:4cqw; }
+#startPanel #casting { display:flex; gap:1.6cqw; flex:none; margin:0; }
+#startPanel #casting button {
+  display:block; border-radius:var(--radius-round); width:11.3cqw; height:11.3cqw;
+  min-width:0; min-height:0; margin:0; padding:0; border:2px solid var(--trim);
+  background:radial-gradient(ellipse at bottom,var(--beam),var(--wood));
+  box-shadow:0 2px 0 var(--wood); position:relative; isolation:isolate;
+}
+#casting button::before {
+  content:""; position:absolute; inset:0; border-radius:inherit; background:var(--face) center 0% /auto 345% no-repeat;
+}
+#casting [data-role=hero] { --face:url(../../assets/img/market-hero.webp); }
+#casting [data-role=heroine] { --face:url(../../assets/img/market-heroine.webp); }
+#startPanel #casting button[aria-pressed=true] {
+  border-color:var(--beam); box-shadow:0 0 0 2px var(--seal),0 3px 5px var(--stroke);
+}
+#casting [aria-pressed=true]::after {
+  content:""; position:absolute; width:23%; height:23%; left:38%; bottom:-14%;
+  rotate:45deg; background:var(--beam); border:1px solid var(--seal);
+}
+#casting [aria-pressed=false] { filter:saturate(.55); }
+#startPanel .name-row {
+  max-width:none; margin:0; min-width:0; flex:1; border-bottom:2px solid var(--trim);
+  background:none; padding:0; display:flex; align-items:center; gap:1cqw;
+}
+.arena #startPanel .name-row :is(input,button) {
+  border:0; background:transparent; color:var(--ink); border-radius:0; height:9cqw;
+  padding:0; line-height:1.1; box-shadow:none; font:700 max(17px,4.5cqw)/1.15 var(--brush); text-align:center;
+}
+.arena #startPanel .name-row input { width:0; flex:1; }
+.arena #startPanel input::placeholder { color:var(--wood); }
+#startPanel #randomName { width:10cqw; }
+.miniature {
+  width:8cqw; aspect-ratio:1; flex:none; display:block;
+  background:url(../../assets/img/market-kit.webp) 0 0/300% 200% no-repeat;
+}
+#randomName i { width:100%; background-position:0 100%; }
+#randomName:hover i { transform:rotate(-12deg); }
+#startPanel .mode-grid {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.5cqw;
+  margin:3.5cqw auto 1.6cqw; max-width:none;
+}
+#startPanel .mode-card {
+  position:relative; display:grid; grid-template-columns:1fr; justify-items:center; align-items:center;
+  padding:0 0 1.2cqw; border:0; background:none; color:var(--ink); min-width:0; box-shadow:none;
+  font:inherit; transition:translate .25s var(--ease);
+}
+#startPanel .mode-card + .mode-card::before {
+  content:""; position:absolute; left:-1.25cqw; top:12%; height:76%; width:1px;
+  background:linear-gradient(transparent,var(--trim),transparent);
+}
+.mode-card .miniature { width:18.3cqw; transition:transform .28s var(--ease); filter:drop-shadow(0 3px 2px var(--stroke)); }
+.mode-card[data-mode="30"] .miniature { background-position:50% 0; }
+.mode-card[data-mode="60"] .miniature { background-position:100% 0; }
+.mode-card:is(.on,:hover) .miniature { transform:translateY(-4%) scale(1.08); }
+#startPanel .mode-card b {
+  position:relative; display:block; width:100%; color:var(--ink);
+  font:400 max(17px,4.8cqw)/1.34 var(--night-type); text-align:center; margin:0 0 .6cqw;
+}
+#startPanel .mode-card.on b {
+  background:var(--seal); color:var(--paper); clip-path:polygon(2% 6%,97% 0,94% 29%,100% 88%,12% 100%,0 91%,6% 51%);
+}
+#startPanel .mode-card span { font:700 max(13px,2.95cqw)/1.23 var(--brush); color:var(--wood); }
+.starting-funds {
+  display:flex; justify-content:center; align-items:center; padding-block:.65cqw; gap:3cqw;
+  border-block:1px solid var(--stroke); font-size:max(14px,3.2cqw); font-weight:650; line-height:1.3; white-space:nowrap;
+}
+.starting-funds i { width:6.5cqw; background-position:100% 100%; }
+.starting-funds b { font:750 max(15px,3.4cqw)/1 var(--mono); color:var(--seal); }
+#startPanel .order-option {
+  display:flex; align-items:center; text-align:left; gap:1.3cqw; margin:1.8cqw 0 0; padding:0;
+  border:0; cursor:pointer; background:none; color:var(--ink);
+  font:550 max(12px,2.75cqw)/1.5 var(--brush);
+}
+.order-option i { background-position:50% 100%; width:7.5cqw; }
+#startPanel .order-option b { color:var(--seal); margin-right:1.6cqw; font:400 max(17px,4cqw)/1 var(--night-type); vertical-align:middle; }
+#startPanel .order-option input {
+  appearance:none; display:block; width:max(32px,7.8cqw); height:max(19px,4.5cqw); margin:0 0 0 auto;
+  padding:2px; border:1px solid var(--trim); background:var(--wood);
+  box-shadow:inset 0 2px 4px var(--shade); border-radius:var(--radius-round); cursor:pointer;
+}
+.order-option input::before {
+  content:""; display:block; aspect-ratio:1; height:100%; border-radius:inherit; background:var(--brass);
+  box-shadow:0 1px 3px var(--ink); transition:translate .2s var(--ease);
+}
+#startPanel .order-option input:checked { background:var(--seal); }
+.order-option input:checked::before { translate:calc(max(32px,7.8cqw) - max(19px,4.5cqw)) 0; }
+.arena #startPanel #startBtn {
+  width:74%; margin:2.5cqw auto -.6cqw; background:url(../../assets/img/market-startkey.webp) center/100% 222% no-repeat;
+  border:0; border-radius:var(--radius-round); box-shadow:none; color:var(--paper);
+  text-shadow:0 2px 2px var(--ink); font:400 max(21px,5.8cqw)/1 var(--night-type);
+  padding:0 0 0 .18em; height:max(44px,12cqw); letter-spacing:.18em; display:grid; place-items:center;
+  filter:drop-shadow(0 3px 2px var(--stroke)); transition:transform .2s var(--ease),filter .2s;
+}
+.arena #startPanel #startBtn:hover { filter:brightness(1.15) drop-shadow(0 4px 3px var(--stroke)); transform:translateY(-2px); }
+.arena #startPanel #startBtn:active { transform:translateY(2px); }
+#rankModal .start-stats { margin:8px 0; color:var(--paper); font-size:13px; }
+/* 齿轮和奖杯属于游戏，左边的箭头只在有上一级地点时出现。 */
+.game-tgf .tgf-bar {
+  gap:clamp(7px,1vw,16px); padding:clamp(8px,1.7dvh,18px) var(--gutter);
+  pointer-events:none;
+}
+.game-tgf .tgf-bar button { pointer-events:auto; }
+.game-tgf .tgf-bar :is(#rankBtn,#settingsBtn,#backTo) {
+  color:var(--beam); border:0; padding:0; background:transparent;
+  width:var(--tool-size); height:var(--tool-size); font-size:0; flex:none;
+  border-radius:var(--radius-round); position:relative;
+  filter:drop-shadow(0 3px 3px var(--shade)); transition:filter .2s,translate .2s var(--ease);
+}
+.game-tgf .tgf-bar :is(#rankBtn,#settingsBtn,#backTo):is(:hover,:focus-visible) {
+  filter:brightness(1.16) drop-shadow(0 4px 4px var(--shade)); translate:0 -2px;
+}
+.game-tgf .tgf-bar :is(#rankBtn,#settingsBtn,#backTo):active { translate:0 1px; }
+.tgf-bar :is(#rankBtn,#backTo)::before,.game-tgf .preferences button::before {
+  content:""; display:block; width:var(--tool-size); aspect-ratio:1; flex:none;
+  background:url(../../assets/img/market-controls.webp) var(--tool-x,0) var(--tool-y,0)/300% 300% no-repeat;
+}
+.tgf-bar #rankBtn { --tool-x:50%; }
+.tgf-bar #settingsBtn::before {
+  content:""; position:absolute; inset:4%; border-radius:inherit;
+  background:linear-gradient(var(--paper),var(--sun) 9%,var(--market-sky) 52%,var(--sun) 88%,var(--wood));
+  box-shadow:inset 0 0 0 1px var(--trim),0 1px 0 var(--ink);
+  filter:saturate(1.5);
+}
+.tgf-bar #settingsBtn::after {
+  content:""; position:absolute; inset:10%; border-radius:inherit;
+  background:repeating-linear-gradient(169deg,transparent 0 3%,var(--stroke) 4% 6%),
+    radial-gradient(ellipse at top,var(--wood),var(--ink) 96%);
+  box-shadow:inset 0 1px 4px var(--night);
+  filter:saturate(2.1) sepia(.35);
+}
+.tgf-bar #settingsBtn svg {
+  position:relative; z-index:1; width:60%; height:60%; fill:url(#gearGold) var(--beam);
+  filter:drop-shadow(0 -.5px var(--paper)) drop-shadow(0 1px var(--trim)) drop-shadow(0 1px 1px var(--night)) saturate(1.55);
+}
+.game-tgf .tgf-bar #backTo, .tgf-bar #barName {
+  margin-right:auto; display:flex; align-items:center; gap:5px; width:auto;
+  padding:0 16px 0 0; border-radius:var(--radius-round);
+  box-shadow:inset 0 0 0 1px var(--gilt),var(--lift);
+  background:var(--mahogany); color:var(--paper); font:400 clamp(17px,2.4dvh,24px)/1 var(--night-type);
+  letter-spacing:.04em; text-shadow:var(--letter-shadow);
+}
+.tgf-bar #barName {
+  --face:url(../../assets/img/market-hero.webp);
+  height:var(--tool-size); font-size:clamp(16px,2.2dvh,22px); max-width:min(56vw,19em); gap:9px;
+}
+.tgf-bar #barName span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.game-tgf[data-role=heroine] #barName { --face:url(../../assets/img/market-heroine.webp); }
+.tgf-bar #barName::before {
+  content:""; flex:none; width:var(--tool-size); height:100%; border-radius:inherit;
+  background:var(--face) center top / auto 350% no-repeat, var(--brass);
+  box-shadow:inset 0 0 0 2px var(--trim);
+}
+.tgf-window:is(.pre,.settled) #backTo,.tgf-window #backTo:not([hidden]) + #barName { display:none; }
+
+/* 设置沿用账册的纸面和四角，九宫格缩放保留木框厚度。 */
+.game-tgf .game-settings {
+  --control:var(--seal); --on-control:var(--paper); --panel-text:var(--ink);
+  --rule-line:var(--stroke); --panel-hover:color-mix(in srgb,var(--seal) 9%, transparent);
+  width:min(385px,100vw - var(--right) - max(12px,env(safe-area-inset-left)));
+  padding:6px 8px; border:30px solid transparent; border-radius:var(--radius-lg);
+  background:var(--paper) padding-box;
+  border-image:url(../../assets/img/market-charter.webp) 13% 10% fill stretch;
+  box-shadow:none; filter:drop-shadow(0 12px 15px var(--shade));
+}
+.game-tgf .game-settings h2, .game-tgf .game-settings h3 { font:400 29px/1 var(--night-type); color:var(--ink); letter-spacing:.08em; }
+.game-tgf .game-settings h2 { display:flex; align-items:center; gap:14px; }
+.game-tgf .game-settings h2::before,.game-tgf .game-settings h2::after {
+  content:""; width:7px; height:7px; rotate:45deg; background:var(--seal);
+}
+.game-tgf .game-settings h3 { font-size:19px; margin:10px 0 8px; }
+.game-tgf .game-settings .preferences button { font:400 21px/1 var(--night-type); gap:8px; padding:0 3px; }
+.game-tgf .preferences button svg { display:none; }
+.game-tgf .preferences button::before { width:32px; filter:drop-shadow(0 2px 1px var(--stroke)); }
+.game-tgf .preferences label { padding-left:9px; }
+.game-tgf .preferences #sndBtn { --tool-x:100%; }
+.game-tgf .preferences #sndBtn[aria-pressed=false] { --tool-x:0; --tool-y:50%; }
+.game-tgf .preferences .theme-toggle { --tool-x:50%; --tool-y:50%; }
+.game-tgf .preferences .theme-toggle[aria-pressed=true] { --tool-x:100%; }
+.game-tgf .preferences #fullView { --tool-y:100%; }
+.game-tgf .preferences #fullView[aria-pressed=true] { --tool-x:50%; }
+.game-tgf .preferences button:not([aria-pressed=true])::after {
+  background:radial-gradient(circle at 12px center,var(--paper) 8px,transparent 9px),var(--wood);
+}
+.game-tgf .game-settings .arcade-link {
+  background:url(../../assets/img/market-startkey.webp) center/100% 222% no-repeat;
+  color:var(--paper); font:400 22px/1 var(--night-type); min-height:54px; letter-spacing:.05em;
+  text-shadow:var(--letter-shadow); filter:drop-shadow(0 2px 1px var(--stroke));
+}
+.game-tgf .game-settings .arcade-link:hover { filter:brightness(1.12) drop-shadow(0 2px 2px var(--stroke)); }
+.game-tgf .game-settings .site-nav > a:not(.arcade-link) { font:400 18px/1 var(--night-type); }
+@media (max-width:390px), (max-height:540px) {
+  .game-tgf .game-settings { border-width:23px; padding:3px 5px; }
+  .game-tgf .game-settings .preferences button { font-size:18px; }
+  .game-tgf .game-settings h2 { font-size:24px; }
+  .game-tgf .game-settings .site-nav > a:not(.arcade-link) { font-size:16px; }
+}
+.game-tgf #rankModal { --bg-hover:color-mix(in srgb,var(--ink) 76%,var(--wood)); }
+#rankModal .badge.poor { color:var(--paper); background:var(--seal); }
+#rankModal .rank-tabs button { flex:auto; }
+.game-tgf #endModal { background:var(--ink); box-shadow:var(--carve); }
+.game-tgf #endTitle { font-family:var(--night-type); font-weight:400; }
+@media (prefers-reduced-motion:no-preference) {
+  .pre .title-mark { animation:title-arrive .58s var(--ease) both; }
+  .pre .standing { animation:owner-arrive .6s var(--ease) both; }
+  .pre .charter { animation:owner-arrive .44s var(--ease) .08s backwards; }
+  @keyframes title-arrive { from { opacity:0; translate:0 -24px; scale:.94; } }
+  @keyframes owner-arrive { from { opacity:0; translate:0 20px; } }
+}
+@media (max-width:1000px) {
+  #startPanel .launch { width:min(52vw,65dvh); }
+  .arena #startPanel { padding-left:4%; }
+  #startPanel .standing { left:56%; height:79%; }
+}
+@media (max-width:740px),(max-height:560px) {
+  body.game-tgf { --tool-size:42px; }
+  .game-tgf .tgf-bar { padding:6px 10px; }
+  #rankModal .rank-tabs { flex-wrap:wrap; }
+  #rankModal .rank-tabs button { padding:4px 6px; min-height:30px; }
+}
+/* 竖屏把街景收进账册上方，鞋底和影子留在石板上。 */
+@media (max-aspect-ratio:9/10) {
+  body.game-tgf { --entry-width:min(98vw,60dvh); }
+  .game-tgf:has(.pre) .world-art {
+    height:calc(100% - .88 * var(--entry-width)); object-position:64% 55%;
+  }
+  .arena #startPanel {
+    padding:0 0 max(env(safe-area-inset-bottom),1dvh); flex-direction:column;
+    align-items:center; justify-content:flex-start;
+  }
+  #startPanel .standing { flex:1; min-height:128px; position:relative; top:auto; bottom:auto; width:48%; left:23%; margin-bottom:1.6dvh; }
+  #startPanel .standing::before { bottom:-4%; }
+  #startPanel .launch { width:var(--entry-width); position:static; }
+  .title-mark { position:absolute; width:51%; top:max(4%,calc(42% - .42 * var(--entry-width))); left:3%; rotate:-6deg; }
+  #startPanel .charter { position:relative; z-index:2; }
+}
+@media (max-height:660px) and (orientation:portrait) {
+  #startPanel .charter { padding:8% 8% 9%; }
+  #startPanel .mode-grid { margin-block:1.8cqw; }
+  #startPanel .order-option { margin:1cqw auto; }
+  .arena #startPanel #startBtn { margin-top:1cqw; }
+  .title-mark { top:8%; }
+}
+@media (orientation:landscape) and (max-height:620px) {
+  .arena #startPanel { padding:0 0 2dvh 3vw; }
+  #startPanel .launch { width:min(61vw,99dvh); }
+  #startPanel .standing { width:37%; height:74%; left:62%; }
+  .game-tgf .title-mark { position:absolute; width:48%; top:-1%; left:99%; rotate:-4deg; }
+  #startPanel .charter { padding:7% 9%; }
+  #startPanel #casting button { width:10cqw; height:10cqw; }
+  #startPanel .mode-grid { margin-block:1.5cqw 1cqw; }
+  #startPanel .mode-card i { width:13cqw; }
+  #startPanel .order-option { margin-top:1cqw; font-size:max(11px,2.7cqw); }
+  #startPanel .order-option b { font-size:max(14px,3.6cqw); }
+  .arena #startPanel #startBtn { height:10cqw; margin-top:1cqw; font-size:max(17px,5cqw); }
+}

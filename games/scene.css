@@ -1,0 +1,432 @@
+/* 视口就是游戏舞台，只有局部选项、榜单和交易清单可滚动。 */
+html:has(.in-game) { overflow: hidden; scrollbar-gutter: auto; scroll-padding: 0; }
+body.in-game {
+  --beam: var(--play-accent);
+  --scene-hue: var(--play-blue);
+  --night: color-mix(in srgb,var(--play-bg) 64%,var(--felt-base));
+  --veil: color-mix(in srgb,var(--night) 84%,transparent);
+  --edge: color-mix(in srgb,var(--play-fg) 35%,transparent);
+  --shade: color-mix(in srgb,var(--night) 55%, transparent);
+  --key-shade: color-mix(in srgb,var(--night) 32%,var(--beam));
+  --gutter: clamp(18px,4vw,80px);
+  height: 100vh; height: 100dvh; min-height: 0;
+  overflow: hidden; isolation: isolate;
+  background: var(--night);
+}
+body.in-game::before { content: none; }
+.world, .world-art, .world-fx, .world::after {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.world { z-index: -1; overflow: hidden; }
+.world-art { object-fit: cover; object-position: var(--position, center); }
+.world::after {
+  content: "";
+  background: linear-gradient(to right, var(--veil),var(--shade) 32%,transparent 70%);
+}
+.world-fx { z-index: 1; }
+.in-game:has(.game-start[hidden]) .world::after { background: var(--shade); }
+.arena, .arena > div { width: 100%; height: 100%; min-height: 0; }
+.arena > div {
+  position: relative;
+  display: flex; flex-direction: column;
+  margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  overflow: hidden; background: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.arena .game-bar {
+  position: relative; z-index: 10;
+  display: flex; flex: none; align-items: center; justify-content: flex-end;
+  gap: clamp(6px,1vw,14px);
+  padding: clamp(12px,2.6dvh,28px) var(--gutter);
+  color: var(--play-fg); font-weight: 600;
+  background: linear-gradient(to bottom, var(--shade), transparent);
+  border: 0;
+}
+.game-bar button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.arena .game-bar button {
+  color: var(--text); background: color-mix(in srgb,var(--game-panel) 93%,transparent);
+  height: 38px; padding-inline: 15px;
+  border-radius: var(--radius-round); border: 1px solid var(--edge);
+  text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1;
+  white-space: nowrap; transition: background .18s, color .18s;
+}
+.arena .game-bar button:is(:hover,:focus-visible,.on) {
+  background: var(--beam); color: var(--play-bg); border-color: transparent; transform: none;
+}
+.arena .game-bar #settingsBtn { padding: 0; flex: none; width: 42px; height: 42px; }
+#settingsBtn svg { width: 23px; height: 23px; fill: currentColor; stroke: none; }
+.game-bar #catchBest { margin-right: auto; }
+.game-bar .conn:empty { display: none; }
+.arena .game-bar .conn { margin: 0 auto 0 0; }
+.game-menu {
+  padding: 10px; border: 1px solid var(--game-line);
+  background: var(--bg); color: var(--text);
+  border-radius: var(--radius-panel); box-shadow: var(--shadow-float);
+  position: fixed; z-index: 30; inset: calc(env(safe-area-inset-top) + 68px) var(--gutter) auto auto;
+  max-height: calc(100dvh - 90px); overflow: auto;
+}
+/* 游戏设置和站点去处。弹层之外的第一次点击只负责关闭。 */
+.game-settings {
+  --control: var(--beam);
+  --on-control: var(--night);
+  --panel-text: var(--play-fg);
+  --rule-line: var(--edge);
+  --panel-hover: color-mix(in srgb,var(--beam) 12%,transparent);
+  --pad: max(12px,env(safe-area-inset-top));
+  --right: max(12px,env(safe-area-inset-right));
+  position: fixed; inset: var(--pad) var(--right) auto auto; margin: 0; container-type: inline-size;
+  width: min(362px,100vw - var(--right) - max(12px,env(safe-area-inset-left)));
+  max-width: none; max-height: calc(100dvh - var(--pad) - max(12px,env(safe-area-inset-bottom)));
+  padding: 16px 22px 18px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: linear-gradient(135deg,var(--panel-hover),transparent 50%),var(--night);
+  color: var(--panel-text); border: 1px solid var(--edge);
+  border-radius: var(--radius-panel); box-shadow: var(--shadow-float);
+  line-height: 1.35;
+}
+.game-settings::backdrop { background: var(--shade); }
+.game-settings > header { position: relative; display: flex; align-items: center; justify-content: center; min-height: 42px; }
+.game-settings h2 { color: inherit; margin: 0; font-size: 20px; }
+.game-settings :is(button,a,input) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.game-settings :is(button,a,input):focus-visible { outline: 2px solid var(--control); outline-offset: 1px; }
+.game-settings #closeSettings {
+  position: absolute; right: -6px; top: 0; width: 42px; height: 42px;
+  display: grid; place-items: center; color: inherit; background: none; border: 0; border-radius: var(--radius-round);
+}
+.game-settings #closeSettings:hover { background: var(--panel-hover); }
+.game-settings :is(button,.arcade-link) svg { width: 21px; height: 21px; flex: none; }
+.preferences { display: grid; padding: 6px 0; }
+.preferences button, .preferences label {
+  display: flex; align-items: center; gap: 11px;
+  min-width: 0; width: auto; height: auto; padding: 0 7px; min-height: 48px;
+  font: inherit; font-size: 15px; font-weight: 650; color: var(--panel-text);
+  cursor: pointer; background: transparent; border: none; border-radius: var(--radius);
+}
+.preferences button:hover, .preferences label:hover { background: var(--panel-hover); color: var(--panel-text); }
+.preferences button svg { color: var(--control); }
+.preferences button::after {
+  content: ""; width: 40px; height: 24px; margin-left: auto; border-radius: var(--radius-round);
+  background: radial-gradient(circle at 12px center,var(--panel-text) 8px,transparent 9px),var(--rule-line);
+  box-shadow: inset 0 0 0 1px var(--rule-line);
+}
+.preferences button[aria-pressed=true]::after {
+  background: radial-gradient(circle at 28px center,var(--on-control) 8px,transparent 9px),var(--control);
+  box-shadow: none;
+}
+.preferences [aria-pressed=true] .silent,.preferences [aria-pressed=false] .waves { display: none; }
+.preferences label {
+  font-size: 14px; min-height: 40px; cursor: default;
+  display: grid; grid-template-columns: auto minmax(0,1fr) 3.1em;
+}
+.preferences output { font-variant-numeric: tabular-nums; text-align: right; }
+.preferences input {
+  appearance: none; margin: 0; padding: 0; min-width: 0; width: 100%; height: 34px;
+  border: 0; cursor: pointer; accent-color: var(--control); touch-action: pan-y;
+  background: linear-gradient(to right,var(--control) var(--level),var(--rule-line) var(--level)) center / 100% 5px no-repeat;
+}
+.preferences input::-webkit-slider-thumb {
+  appearance: none; width: 19px; height: 19px; border: 1px solid var(--rule-line);
+  background: var(--control); border-radius: 50%; box-shadow: 0 1px 3px var(--shade);
+}
+.preferences input::-moz-range-thumb {
+  background: var(--control); border: 1px solid var(--rule-line); border-radius: 50%; width: 18px; height: 18px;
+}
+.preferences label + button { margin-top: 6px; }
+.channels h3 {
+  display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600;
+  color: var(--panel-text); margin: 6px 0 14px;
+}
+.channels h3::before,.channels h3::after { content: ""; flex: 1; background: var(--rule-line); height: 1px; }
+.channels .site-nav {
+  gap: 6px 2px; padding: 0; flex-wrap: wrap; background: none; border: none; border-radius: 0;
+}
+.channels .site-nav > a, .game-settings .confirm-leave :is(button,a) {
+  font-size: 15px; flex: 1 1 0; padding: 0; min-height: 42px; width: auto; border: 0;
+  color: var(--panel-text); font-weight: 650; border-radius: var(--radius); text-decoration: none;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.channels .site-nav > a:not(.arcade-link):is(:hover,:focus-visible) {
+  color: var(--control); background: var(--panel-hover);
+}
+.game-settings .channels .arcade-link,.game-settings .confirm-leave button {
+  color: var(--on-control); background: var(--control); font-weight: 750; min-height: 46px;
+}
+.game-settings .channels .arcade-link { flex-basis: 100%; font-size: 17px; }
+.game-settings .arcade-link svg { margin-right: 9px; width: 24px; height: 24px; }
+.game-settings :is(.arcade-link,.confirm-leave button):hover { filter: brightness(1.1); }
+.channels .site-nav .nav-player { padding: 0; margin: 0; }
+.channels .site-nav .np-icon { width: 36px; height: 42px; color: var(--control); }
+.channels .site-nav .np-icon:hover { background: var(--panel-hover); }
+.channels .nav-player .np-pop { top: auto; bottom: 100%; width: min(278px,100vw - 96px); }
+.confirm-leave { padding: 12px 0; }
+.confirm-leave p { color: inherit; font-size: 15px; margin-bottom: 22px; line-height: 1.65; text-wrap: balance; }
+.confirm-leave > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-settings .confirm-leave a { border: 1px solid var(--rule-line); }
+.game-settings .confirm-leave a:hover { background: var(--panel-hover); }
+@media (prefers-reduced-motion:no-preference) {
+  .game-settings[open] { animation: show-settings .19s var(--ease) both; }
+  @keyframes show-settings { from { opacity: 0; translate: 15px 0; } }
+  #settingsBtn svg { transition: transform .26s var(--ease); }
+  #settingsBtn:is(:hover,[aria-expanded=true]) svg { transform: rotate(35deg); }
+}
+@media (min-width:560px) and (max-height:510px) {
+  .game-settings:has(.settings-body:not([hidden])) {
+    width: min(680px,100vw - var(--right) - max(12px,env(safe-area-inset-left)));
+    padding: 2px 12px;
+  }
+}
+@container (min-width:440px) {
+  .settings-body { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 22px; }
+  .preferences { padding: 0; }
+  .preferences button,.preferences label { min-height: 40px; }
+  .preferences label + button { margin-top: 0; }
+}
+
+.arena .game-start, .arena .aim-end {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex; align-items: safe center;
+  overflow: auto; overscroll-behavior: contain;
+  padding: 22px 8vw clamp(40px,10vh,140px);
+  color: var(--play-fg); text-align: left; background: none;
+}
+.launch { min-width: 0; position: relative; z-index: 2; width: min(100%,540px); flex: none; }
+.game-logo { margin-bottom: clamp(20px,4vh,44px); }
+.game-logo p:not(:empty) {
+  display: flex; align-items: center; gap: 14px;
+  letter-spacing: .25em; font: 800 clamp(13px,1.1vw,20px) var(--mono); color: var(--beam);
+}
+.game-logo p:not(:empty)::before { content: ""; width: 44px; height: 3px; background: currentColor; }
+.game-logo h1, .arena .aim-end h3 {
+  font-size: clamp(60px,7.2vw,135px); letter-spacing: -.055em; font-weight: 1000;
+  line-height: 1.15; margin: .11em 0 0;
+  color: var(--play-fg); text-shadow: 0 5px var(--night),0 8px 30px var(--shade);
+}
+.stage-prop { position: absolute; aspect-ratio: 1; z-index: 1; }
+.stage-prop :is(canvas,img) { display: block; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 24px 16px var(--shade)); }
+.arena .game-start .name-row {
+  width: 100%; margin: 0 0 14px; display: flex; align-items: stretch; gap: 8px;
+}
+.arena .game-start .name-row :is(input,button), .tune-key, .game-start .lobby-actions button {
+  border: 1px solid var(--edge); border-radius: var(--radius);
+  background: var(--veil); color: var(--play-fg);
+  padding: 10px 16px; font: inherit;
+}
+.arena .game-start .name-row input { min-width: 0; flex: 1; }
+.arena .game-start .name-row button { display: flex; align-items: center; gap: 6px; flex: none; }
+.arena .game-start .name-row button:hover, .tune-key:hover { color: var(--beam); border-color: var(--beam); }
+.arena .game-start input::placeholder { opacity: .9; color: var(--play-fg); }
+.arena .start-key, .arena .game-start .start-key {
+  background: var(--beam); color: var(--play-bg);
+  border: 0; border-radius: var(--radius); padding: 14px 36px;
+  font: 850 clamp(17px,1.45vw,23px)/1.35 system-ui,sans-serif;
+  box-shadow: 0 4px 0 var(--key-shade),0 8px 24px var(--shade);
+  letter-spacing: .04em;
+  transition: transform .18s var(--ease),filter .18s;
+}
+.arena .start-key:is(:hover,:focus-visible):enabled { transform: translateY(-3px); filter: brightness(1.12); color: var(--play-bg); }
+.arena .start-key:active:enabled { transform: translateY(3px); box-shadow: none; }
+.game-start :focus-visible, .game-bar :focus-visible { outline-color: var(--beam); }
+.arena .start-stats { color: var(--play-fg); margin: 14px 0 0; font-size: 13px; }
+@media (prefers-reduced-motion:no-preference) {
+  .game-start .game-logo, .game-start .launch > :not(.game-logo), .arena .aim-end, .arena .market-end, .solo, .ddz-room {
+    animation: rise .52s var(--ease) both;
+  }
+  .game-start .launch > :not(.game-logo) { animation-delay: .09s; }
+  .game-start .stage-prop :is(canvas,img) { animation: drift 3.8s ease-in-out infinite alternate; }
+  @keyframes rise { from { opacity: 0; transform: translateY(15px); } }
+  @keyframes drift { from { translate: 0 -2%; } to { translate: 0 2%; } }
+}
+@media (max-width: 820px) {
+  .arena .game-start, .arena .aim-end { padding-inline: 6vw; }
+  .arena .game-bar { gap: 6px; padding-inline: 12px; }
+  .arena .game-bar button { padding-inline: 10px; font-size: 13px; height: 36px; }
+  .game-logo h1 { font-size: clamp(42px,9vw,68px); }
+  .game-logo { margin-bottom: 20px; }
+}
+@media (max-width: 580px) {
+  .arena .game-bar { gap: 5px; padding-inline: 9px; }
+  .game-bar .mini-link svg { display: none; }
+  .arena .game-bar button { gap: 3px; font-size: 12px; padding-inline: 8px; height: 34px; }
+  .arena .game-start { padding-bottom: max(28px,env(safe-area-inset-bottom)); }
+  .game-logo h1 { font-size: clamp(40px,12vw,72px); }
+}
+@media (max-height: 560px) {
+  .arena .game-bar { padding-block: 7px; }
+  .arena .game-start { padding-block: 10px 24px; }
+  .game-logo h1 { font-size: 42px; }
+  .game-logo { margin-bottom: 12px; }
+}
+
+/* 模式选择、对话框与操作区。禁用态保留清晰文字，用虚线和中性色区分。 */
+.ch-purple input::placeholder { color: var(--game-dim); opacity: 1; }
+.ch-purple :is(.aim-modal,.ddz-end,.tgf-dialog,.trade-pop) {
+  border: 1px solid var(--game-line);
+  max-height: calc(100dvh - 20px);
+  color: var(--text);
+}
+.ch-purple :is(.aim-opts select,.aim-opts input,
+  .solo-controls button,
+  .aim-end .row button,.tgf-dialog button,.tgf-dialog input,.trade-pop button,.trade-pop input,
+  .bet-row input,.id-import input,.rank-tabs button):where(:not(.on,.primary,:focus,:hover,:disabled,:has(:checked))) {
+  border-color: var(--game-line);
+}
+.ch-purple :is(.arena,.tgf-dialog,.trade-pop) button:disabled {
+  opacity: 1;
+  color: var(--game-dim);
+  background: var(--game-disabled);
+  border: 1px dashed var(--game-line);
+  box-shadow: none;
+  text-shadow: none;
+  cursor: not-allowed;
+}
+.ch-purple :is(.ddz-rank-table,.rank-table) tr.r1 td { background: color-mix(in srgb,var(--sun) 12%,var(--bg)); }
+.ch-purple :is(.ddz-rank-table,.rank-table) tr.r2 td { background: var(--bg-hover); }
+.ch-purple :is(.ddz-rank-table,.rank-table) tr.r3 td { background: color-mix(in srgb,var(--market-sky) 10%,var(--bg)); }
+
+/* 窄屏榜单保留名次、昵称和完整成绩，其他两列移到第二行。 */
+@media (max-width: 560px) {
+  .ch-purple :is(.ddz-wide,.tgf-dialog,.aim-modal) {
+    width: calc(100% - 20px);
+    padding: 16px 12px;
+  }
+  .ch-purple :is(.ddz-rank-table,.rank-table) { display: block; }
+  .ch-purple :is(.ddz-rank-table,.rank-table) thead {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%);
+  }
+  .ch-purple :is(.ddz-rank-table,.rank-table) tbody { display: block; }
+  .ch-purple :is(.ddz-rank-table,.rank-table) tr {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .ch-purple :is(.ddz-rank-table,.rank-table) tr td {
+    display: flex; align-items: center; flex-wrap: wrap;
+    padding: 6px 4px; border: 0; white-space: normal; overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .ch-purple :is(.ddz-rank-table,.rank-table) td.rank-empty { grid-column: 1/-1; justify-content: center; }
+  .ch-purple :is(.ddz-rank-table,.rank-table) td.r-no { grid-row: 1/3; justify-content: center; }
+  .ch-purple :is(.ddz-rank-table,.rank-table) td:nth-child(2) { grid-column: 2/4; font-weight: 600; }
+  .ch-purple :is(.ddz-rank-table,.rank-table) td:nth-child(3) {
+    grid-row: 1/3; grid-column: 4; justify-content: flex-end; gap: 4px; padding-right: 10px;
+  }
+  .ch-purple :is(.ddz-rank-table,.rank-table) td:nth-child(n+4) {
+    padding-top: 0; font-size: 12px; color: var(--text-2);
+  }
+  .ddz-rank-table td:nth-child(3)::before { content: "积分"; }
+  .ddz-rank-table td:nth-child(4)::before { content: "胜率 "; margin-right: 4px; }
+  .ddz-rank-table td:nth-child(5)::before { content: "连胜 "; margin-right: 4px; }
+  .rank-table td:nth-child(3)::before { content: "身家"; }
+  .rank-table td:nth-child(4)::after { content: " 天"; margin-left: 3px; }
+  .ch-purple .rank-dialog .rank-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .ch-purple .rank-dialog .rank-tabs button { padding: 6px 4px; }
+}
+
+
+/* 月夜追逐 */
+body.game-ghost { --beam: var(--play-accent); --scene-hue: var(--play-violet); }
+.game-ghost .world::after {
+  background: radial-gradient(ellipse at 24% 48%,var(--veil),transparent 62%),linear-gradient(transparent 66%,var(--shade));
+}
+.ghost-start .stage-prop { width: min(43vw,66vh,680px); left: 70%; top: 44%; transform: translate(-50%,-50%); }
+.ghost-start .game-logo { transform: rotate(-4deg); transform-origin: left; }
+.ghost-start .game-logo h1 {
+  font-size: clamp(84px,10vw,164px); letter-spacing: -.03em;
+  text-shadow: 0 .036em var(--play-violet),0 .07em var(--play-pink),0 .1em .15em var(--play-bg);
+}
+.ghost-start .game-logo p { letter-spacing: .34em; }
+.ghost-start #catchInfo { max-width: 23em; line-height: 1.9; font-size: clamp(15px,1.3vw,20px); margin-bottom: 28px; text-wrap: pretty; text-shadow: 0 1px 4px var(--night); }
+.ghost-start #catchMessage { font-size: clamp(42px,6vw,90px); font-variant-numeric: tabular-nums; line-height: 1.25; margin-bottom: 15px; }
+.ghost-start:not([data-state="idle"]) .game-logo { display: none; }
+.ghost-start .launch .start-key { border-radius: var(--radius-round); padding-inline: 44px; }
+.ghost-start .launch .start-key::before { content: "▶"; font-size: .78em; margin-right: 10px; }
+.ghost-window .best { background: var(--veil); color: var(--beam); padding: 7px 13px; border-radius: var(--radius-round); font-weight: 750; }
+.ghost-round { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--play-fg); }
+.catch-meter {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: baseline;
+  width: min(94%,800px); margin-inline: auto; text-align: center; font-weight: 700;
+  font-size: clamp(18px,2.3vw,28px); line-height: 1.2; font-variant-numeric: tabular-nums; text-shadow: 0 3px 6px var(--night);
+}
+.catch-meter b { color: var(--beam); font-size: 1.46em; }
+.catch-meter .hot { color: var(--dk-game-red); }
+.catch-track { flex: none; width: min(88%,750px); height: 6px; background: var(--edge); margin: 16px auto 0; border-radius: var(--radius-round); overflow: hidden; }
+.catch-track i { display: block; background: var(--beam); height: 100%; transform-origin: left; }
+.ghost-round:has(.hot) .catch-track i { background: var(--dk-game-red); }
+.catch-field {
+  flex: 1; position: relative; overflow: hidden; min-height: 0;
+  touch-action: manipulation; user-select: none; outline: none;
+}
+#ghostScore { align-self: center; font-size: 14px; padding: 6px 18px; margin-bottom: 16px; background: var(--veil); border-radius: var(--radius-round); }
+@media (max-width: 1120px) and (orientation:landscape) {
+  .ghost-start .launch { width: 46vw; }
+  .ghost-start .stage-prop { left: 74%; width: min(38vw,58vh); }
+}
+@media (max-width: 1120px) and (orientation:portrait) {
+  .game-ghost .world::after { background: linear-gradient(transparent 16%,var(--veil) 76%,var(--shade)); }
+  .arena .ghost-start { flex-direction: column; justify-content: safe center; gap: 12px; padding-top: 0; }
+  .ghost-start .stage-prop { position: relative; width: min(78vw,39dvh); inset: auto; transform: none; flex: none; }
+  .ghost-start .game-logo { transform-origin: center; margin-bottom: 24px; }
+  .ghost-start .game-logo h1 { font-size: clamp(56px,18vw,98px); }
+  .ghost-start .game-logo p { justify-content: center; }
+  .ghost-start .game-logo p::before { display: none; }
+  .ghost-start .launch { text-align: center; }
+  .ghost-start #catchInfo { margin: 0 auto 20px; max-width: 20em; }
+  #ghostScore { font-size: 12px; }
+}
+@media (max-height: 540px) {
+  .catch-meter { font-size: 15px; }
+  .catch-track { margin-top: 6px; }
+  #ghostScore { display: none; }
+  .ghost-start .game-logo h1 { font-size: 54px; }
+  .ghost-start .launch { width: min(48vw,350px); }
+  .ghost-start #catchInfo { font-size: 13px; margin-bottom: 12px; }
+}
+#ghost {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%,-50%);
+  width: clamp(52px,min(12dvh,24vw),124px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  display: grid;
+  place-items: end center;
+}
+#ghost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 0 15px var(--play-violet));
+  background: url(../assets/img/ghost.svg) center / contain no-repeat;
+}
+#ghost:focus-visible { outline-color: var(--play-accent); }
+#ghost span {
+  border-radius: var(--radius-round);
+  background: var(--play-bg);
+  border: 2px solid var(--play-fg);
+  color: var(--play-fg);
+  min-width: 1.55em;
+  font: 800 clamp(15px,2.45vh,22px)/1.32 var(--mono);
+  pointer-events: none;
+}
+#ghost.gold::before { filter: hue-rotate(155deg) saturate(2.4) drop-shadow(0 0 8px var(--sun)); }
+#ghost.gold span { background: var(--sun); border-color: var(--play-fg); color: var(--play-bg); }
+#ghost.gold::after {
+  content: "×2";
+  position: absolute;
+  top: 0; right: -6px;
+  color: var(--play-bg);
+  font: 800 13px/1.6 var(--mono);
+  padding-inline: 5px;
+  border-radius: var(--radius);
+  background: var(--sun);
+  pointer-events: none;
+}
+.catch-pop { position: absolute; pointer-events: none; color: var(--play-accent); font: 800 18px var(--mono); animation: catch-pop .48s var(--ease) both; }
+@keyframes catch-pop {
+  from { transform: translate(-50%,-50%); }
+  to { transform: translate(-50%,-166%); opacity: 0; }
+}

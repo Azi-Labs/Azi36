@@ -23,8 +23,9 @@ const ARCHIVE_RE = /<section class="dl-sec dl-archive">[\s\S]*?<\/section>/;
 
 /* ---------- 参数 ---------- */
 const argv = process.argv.slice(2);
+const syncOnly = argv.length === 1 && argv[0] === '--sync-assets';
 const kinds = argv.includes('all') ? ['ai', 'crypto'] : argv.filter(a => a === 'ai' || a === 'crypto');
-if (!kinds.length) { console.error('用法：node tools/daily.mjs ai | crypto | all [--date YYYY-MM-DD]'); process.exit(2); }
+if (!kinds.length && !syncOnly) { console.error('用法：node tools/daily.mjs ai | crypto | all [--date YYYY-MM-DD] 或 --sync-assets'); process.exit(2); }
 const di = argv.indexOf('--date');
 /* 日期按北京时间：工作流在 UTC 00:30 跑，北京已经是早上 */
 const today = di >= 0 ? argv[di + 1] : new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
@@ -305,8 +306,41 @@ const KIND = {
 
 const NAV = (active) => ['首页', '博客', '产品', '游戏', '音乐'].map((c, i) => {
   const href = ['../../', '../../blog/', '../../products/', '../../games/', '../../music/'][i];
-  return `        <a href="${href}"${c === active ? ' class="active"' : ''}>${c}</a>`;
+  return `        <a href="${href}"${c === active ? ' class="active" aria-current="location"' : ''}>${c}</a>`;
 }).join('\n');
+
+const siteHeader = `  <header class="site-header">
+    <div class="container">
+      <a class="site-logo" href="../../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <nav class="site-nav">
+${NAV('产品')}
+      </nav>
+      <div class="nav-side">
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../../assets/img/avatar.png" width="34" height="34" alt=""></button>
+      </div>
+    </div>
+  </header>`;
+const siteFooter = `  <footer class="site-footer">
+    <div class="container footer-grid">
+      <a class="site-logo" href="../../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="../../">首页</a>
+        <a href="../../blog/">博客</a>
+        <a href="../../products/">产品</a>
+        <a href="../../games/">游戏</a>
+        <a href="../../music/">音乐</a>
+      </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.</span>
+      </div>
+    </div>
+  </footer>`;
 
 function page({ kind, date, secs, briefItems, briefNote, translated, archive, latest }) {
   const k = KIND[kind];
@@ -340,15 +374,16 @@ function page({ kind, date, secs, briefItems, briefNote, translated, archive, la
     </section>`).join('\n\n');
 
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(k.desc)}">
 ${head}
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="stylesheet" href="../../assets/style.css?v=${VER.css}">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -360,25 +395,7 @@ ${head}
 </head>
 <body class="ch-green">
 
-  <header class="site-header">
-    <div class="container">
-      <a class="site-logo" href="../../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
-      <nav class="site-nav">
-${NAV('产品')}
-      </nav>
-      <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
-        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
-          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
-      </div>
-    </div>
-  </header>
+${siteHeader}
 
   <main class="container daily">
     <div class="daily-head">
@@ -412,31 +429,7 @@ ${archive.map(d => `        <a href="${d}.html"${d === date ? ' class="on"' : ''
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="../../">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
-      </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="../../">首页</a>
-          <a href="../../blog/">博客</a>
-          <a href="../../products/">产品</a>
-          <a href="../../games/">游戏</a>
-          <a href="../../music/">音乐</a>
-        </div>
-      </div>
-    </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.</span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
-  </footer>
+${siteFooter}
 
 </body>
 </html>
@@ -449,6 +442,26 @@ const VER = (() => {
   const v = re => (s.match(re) || [])[1];
   return { css: v(/style\.css\?v=(\d+)/), js: v(/site\.js\?v=(\d+)/), player: v(/player\.js\?v=(\d+)/) };
 })();
+
+/* daily-data 的旧归档不会重新生成，主站发布时也可能还没到日报更新时间。
+   只同步公共页头、页脚及共享引用，不动新闻、日期或归档链接。 */
+for (const kind of ['ai', 'crypto']) {
+  const dir = path.join(ROOT, 'daily', kind);
+  if (!fs.existsSync(dir)) continue;
+  for (const file of fs.readdirSync(dir)) {
+    if (!/^(?:index|\d{4}-\d{2}-\d{2})\.html$/.test(file)) continue;
+    const fp = path.join(dir, file);
+    const before = fs.readFileSync(fp, 'utf8');
+    const after = before
+      .replace('<html lang="zh-CN">', '<html lang="zh-CN" data-theme="dark">')
+      .replace(/^  <header class="site-header">[\s\S]*?<\/header>/m, siteHeader)
+      .replace(/^  <footer class="site-footer">[\s\S]*?<\/footer>/m, siteFooter)
+      .replace(/href="\.\.\/\.\.\/assets\/style\.css\?v=\d+"/, `href="../../assets/style.css?v=${VER.css}"`)
+      .replace(/src="\.\.\/\.\.\/assets\/site\.js\?v=\d+"/, `src="../../assets/site.js?v=${VER.js}"`)
+      .replace(/src="\.\.\/\.\.\/assets\/player\.js\?v=\d+"/, `src="../../assets/player.js?v=${VER.player}"`);
+    if (after !== before) fs.writeFileSync(fp, after);
+  }
+}
 
 /* ---------- 主流程 ---------- */
 for (const kind of kinds) {

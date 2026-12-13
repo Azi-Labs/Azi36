@@ -1,427 +1,140 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Azi36</title>
-  <meta name="description" content="Azi36 的个人小站：博客与产品。">
+  <meta name="description" content="Azi36 的个人小站。这里有我做的小工具、开发笔记、游戏、音乐，还有 AI 日报和币圈日报。">
   <link rel="canonical" href="https://azi36.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azi36">
   <meta property="og:title" content="Azi36">
-  <meta property="og:description" content="Azi36 的个人小站：博客与产品。">
+  <meta property="og:description" content="Azi36 的个人小站。这里有我做的小工具、开发笔记、游戏、音乐，还有 AI 日报和币圈日报。">
   <meta property="og:url" content="https://azi36.com/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css?v=38">
-  <!-- Twemoji：把全站 emoji 统一渲染成精美 SVG 图标 -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="assets/style.css?v=46">
+  <link rel="stylesheet" href="assets/home.css?v=5">
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
-  <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="assets/site.js?v=17" defer></script>
-  <script src="assets/player.js?v=2" defer></script>
+  <script src="assets/site.js?v=22" defer></script>
+  <script src="assets/models.js?v=7" defer></script>
+  <script src="assets/player.js?v=5" defer></script>
+  <script src="assets/desk.js?v=5" defer></script>
   <link rel="icon" href="assets/favicon.svg">
 </head>
-<body>
-
-  <!-- 极光装饰背景 -->
-  <div class="bg-decor">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-    <div class="dots"></div>
-  </div>
-
+<body class="home">
+  <a class="skip-link" href="#main">跳到正文</a>
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="./">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="./" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
-        <a href="./" class="active">首页</a>
+        <a href="./" class="active" aria-current="page">首页</a>
         <a href="blog/">博客</a>
         <a href="products/">产品</a>
         <a href="games/">游戏</a>
         <a href="music/">音乐</a>
       </nav>
       <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="assets/img/avatar.png" alt="Azi36"></a>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="assets/img/avatar.png" width="34" height="34" alt=""></button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-
-    <!-- ===== Hero：左文右终端 ===== -->
-    <section class="hero hero-split">
-      <div class="hero-text">
-        <div class="kicker">👋 <button class="welcome-egg" type="button">自己欢迎一下自己</button></div>
-        <h1>
-          <span class="grad-text">Azi36</span>
-          <span class="name-badge">读作「矮子」</span>
-        </h1>
-        <!-- 打字机文案：想改就编辑 data-typer 里的句子 -->
-        <p class="hero-tagline" data-typer='["把脑子里的想法，一点点做出来。","偶尔写点博客，偶尔做点小东西。","欢迎常来逛逛。"]'>
-          <span class="typer-text"></span><span class="caret"></span>
-        </p>
-        <p class="quote-line">
-          这里什么都有，也什么都没有，别催，在睡觉！
-        </p>
-        <div class="hero-links">
-          <a class="btn btn-primary" href="daily/ai/">🤖 AI 日报<span class="btn-arrow">→</span></a>
-          <a class="btn btn-ghost" href="daily/crypto/">🪙 币圈日报</a>
-          <a class="btn btn-ghost" href="https://github.com/Azi36" target="_blank" rel="noopener">
-            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-            GitHub
-          </a>
+  <main class="container" id="main">
+    <section class="desk-intro" aria-labelledby="name">
+      <div class="desk-copy">
+        <p class="greeting"><button class="welcome-egg" type="button" title="打个招呼"><i></i><span>Hello, world</span></button></p>
+        <h1 id="name"><button type="button" title="读作「矮子」" aria-label="Azi36，读作矮子" class="name-badge"><span>A</span><span>z</span><span>i</span><span>3</span><span>6</span><i></i></button></h1>
+        <p class="intro-copy"><span>写代码，做工具，偶尔写写博客。</span><span class="intro-line">把脑子里的想法，一点点做出来。</span></p>
+        <div class="desk-actions">
+          <a class="btn btn-primary" href="#products">浏览作品<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+          <div class="dispatch">
+            <a href="daily/ai/"><svg class="dispatch-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5"/></svg>AI 日报<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+            <a href="daily/crypto/"><svg class="dispatch-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 7.5h5.5a2.25 2.25 0 0 1 0 4.5h-4m-1.5 4.5h6a2.25 2.25 0 0 0 0-4.5h-1M9.5 7.5v9M11 6v1.5m2-1.5v1.5M11 16.5V18m2-1.5V18"/></svg>币圈日报<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          </div>
         </div>
       </div>
 
-      <!-- 伪终端窗口 + 飘浮贴纸 -->
-      <div class="hero-visual">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <span></span><span></span><span></span>
-            <em>azi36 — zsh</em>
-          </div>
-          <div class="terminal-body">
-            <div class="line"><span class="prompt">$</span>whoami</div>
-            <div class="line out">Azi36</div>
-            <div class="line"><span class="prompt">$</span>ls ~/azi36.com</div>
-            <div class="line out">博客/&nbsp;&nbsp;产品/&nbsp;&nbsp;游戏/&nbsp;&nbsp;灵感.md</div>
-            <div class="line"><span class="prompt">$</span>status</div>
-            <div class="line out">● 在线 · 慢慢更新中</div>
-            <div class="line"><span class="prompt">$</span><input class="term-input" type="text" placeholder="输入 help 试试" autocomplete="off" spellcheck="false" aria-label="终端命令输入"></div>
-          </div>
-        </div>
+      <div class="desk-art">
+        <button type="button" class="computer" aria-label="拆解小电脑" aria-pressed="false" disabled>
+          <img class="poster" src="assets/img/desk.webp" width="1200" height="900" alt="" fetchpriority="high" draggable="false">
+          <canvas id="desk" width="1200" height="900" aria-hidden="true" hidden></canvas>
+        </button>
       </div>
     </section>
 
-    <!-- ===== 跑马灯分隔带（单向无限循环，压轴句每圈路过一次；内容重复两遍以无缝衔接） ===== -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>AZI36</span><span>✦</span><span>今日无事</span><span>✦</span>
-        <span>灵感欠费</span><span>✦</span><span>长期施工</span><span>✦</span>
-        <span>摸鱼合法</span><span>✦</span><span>跑马灯也在打工</span><span>✦</span>
-        <span>滚动仅供娱乐</span><span>✦</span><span>你还在看？</span><span>✦</span>
-        <span>来了老弟，看这么久</span><span>✦</span>
-        <span>AZI36</span><span>✦</span><span>今日无事</span><span>✦</span>
-        <span>灵感欠费</span><span>✦</span><span>长期施工</span><span>✦</span>
-        <span>摸鱼合法</span><span>✦</span><span>跑马灯也在打工</span><span>✦</span>
-        <span>滚动仅供娱乐</span><span>✦</span><span>你还在看？</span><span>✦</span>
-        <span>来了老弟，看这么久</span><span>✦</span>
-      </div>
+    <div class="home-section" id="products">
+      <h2>精选产品</h2>
+      <a href="products/">全部产品<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     </div>
-
-    <!-- ===== TODO.md 窗口（三行各藏一个小玩具） ===== -->
-    <div class="todo-window">
-      <div class="todo-bar">
-        <i></i><i></i><i></i>
-        <em>TODO.md — azi36</em>
-      </div>
-      <div class="todo-body">
-        <div class="todo-line done">
-          <span class="ln">1</span><span class="cb">[x]</span>
-          <span class="txt">把网站做上线</span>
-          <span class="todo-meta">done</span>
-        </div>
-        <!-- 玩具一：打磨进度永远到不了 100% -->
-        <div class="todo-line doing">
-          <span class="ln">2</span><span class="cb">[~]</span>
-          <span class="txt">搭建这个网站，打磨进度 <b class="pct" id="polishPct">87.30%</b>（永远差一点）</span>
-          <span class="todo-meta doing"><i></i>进行中</span>
-        </div>
-        <!-- 玩具二：点击灯泡加灵感（顺手切深浅色），长按=隐藏线性充能，>100 松手蹦迪回退到 0 -->
-        <div class="todo-line">
-          <span class="ln">3</span><span class="cb">[ ]</span>
-          <span class="txt">正在构思下一个产品 · 灵感值 <b class="pct" id="sparkCount">0</b>，点击灯泡加灵感 →</span>
-          <button class="bulb-mini" id="bulbBtn" aria-label="点击灯泡加灵感"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></button>
-        </div>
-        <!-- 玩具三：借口生成器 + 废纸篓（hover 现身，销毁后换成撤回·撤不回） -->
-        <div class="todo-line" id="excuseCard" role="button" tabindex="0">
-          <span class="ln">4</span><span class="cb" id="excuseCb">[ ]</span>
-          <span class="txt" id="excuseText">写下一篇博客——题目想好了，正文还在脑子里。（不信点我）</span>
-          <button class="excuse-trash" id="excuseTrash" aria-label="扔进废纸篓"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
-          <button class="excuse-undo" id="excuseUndo" hidden>撤回</button>
-          <span class="todo-meta" id="excuseMeta">草稿</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 产品精选：最新的放大，另外两个靠右叠放；全部清单在 products/ =====
-         每张卡的 .prod-face 各长各的，别套同一个窗；访问量由 site.js 按 data-site 填 -->
-    <div class="md-title"><span>##</span>产品<a class="md-more" href="products/">全部 9 个 →</a></div>
-    <section class="showcase">
-
-      <article class="prod lead" data-p="design">
-        <div class="prod-no" aria-hidden="true">№003</div>
-        <div class="prod-kicker">PRODUCT № 003 · 在线工具 <span class="prod-st live">已上线</span></div>
-        <h2><span class="prod-name">Az-design</span> 设计工具</h2>
-        <p class="prod-tagline">给一个主色，推出整套能用的配色：色阶、状态色、语义色，浅深两套同时校对比度；再顺手查一遍中文排版。每个数都算给你看。</p>
-        <div class="prod-face face-palette">
-          <div class="face-ramp" aria-hidden="true">
-            <i style="background:#f1f9fa"></i><i style="background:#e1f4f5"></i><i style="background:#c5e9ec"></i>
-            <i style="background:#a1dadf"></i><i style="background:#73c7ce"></i><i style="background:#47b3bc"></i>
-            <i style="background:#1a9ea7"></i><i style="background:#00858d"></i><i style="background:#016c73"></i>
-            <i style="background:#0b5459"></i><i style="background:#063437"></i>
-            <span class="face-cursor"></span>
-          </div>
-          <div class="face-rows">
-            <div class="fr"><i style="background:#016c73"></i><span>白字压主色 700</span><b class="ok">6.19:1</b><b class="ok">Lc 86</b></div>
-            <div class="fr"><i style="background:#73a9ae"></i><span>弱化文字 · 浅色</span><b class="no">2.62:1</b><b class="no">Lc 51</b></div>
-            <div class="fr"><i style="background:#6366f1"></i><span>indigo-500 撞衫</span><b class="no">ΔE 0.00</b><b class="no">同一色号</b></div>
-          </div>
-        </div>
-        <ul class="prod-points">
-          <li><b>整套推出来</b>色阶、状态色、语义色，浅深两套同时校对比度</li>
-          <li><b>两把尺子</b>WCAG 2.1 与 APCA 一起给，中文正文单独判一档</li>
-          <li><b>别撞衫</b>量的是离默认色号多远，不是你是不是蓝紫</li>
-          <li><b>中文排版体检</b>行高 1.5 是拉丁的数，汉字该给 1.84</li>
-        </ul>
-        <div class="lead-code mini-window" aria-hidden="true">
-          <div class="mini-bar"><i></i><i></i><i></i></div>
-          <div class="mini-body">
-            <div class="c-dim">/* 导出：九种框架的写法任选，这是 CSS 变量 */</div>
-            <div><span class="c-k">--brand-500</span>: <i class="c-sw" style="background:#1a9ea7"></i><span class="c-v">#1a9ea7</span>;</div>
-            <div><span class="c-k">--brand-700</span>: <i class="c-sw" style="background:#016c73"></i><span class="c-v">#016c73</span>; <span class="c-dim">/* 白字 6.19:1 ✓ */</span></div>
-            <div><span class="c-k">--danger-600</span>: <i class="c-sw" style="background:#b3261e"></i><span class="c-v">#b3261e</span>; <span class="c-dim">/* 色相锁死 */</span></div>
-          </div>
-        </div>
+    <section class="showcase" aria-label="精选产品">
+      <article class="prod" data-p="design">
+        <div class="prod-face" aria-hidden="true"><img src="assets/img/design.webp" alt="" width="384" height="384" loading="lazy"></div>
+        <div class="prod-no" aria-hidden="true">№ 003</div>
+        <h3><a href="products/az-design.html">Az-design</a></h3>
+        <p class="prod-type">配色与排版工具</p>
         <div class="prod-foot">
-          <span class="prod-stat" data-site="design" hidden></span>
-          <a class="btn btn-ghost" href="products/az-design.html">详情</a>
-          <a class="btn btn-primary" href="https://design.azi36.com" target="_blank" rel="noopener">去用用<span class="btn-arrow">→</span></a>
+          <a href="https://design.azi36.com/" target="_blank" rel="noopener" aria-label="在线使用 Az-design（新窗口）">在线使用<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
       </article>
-
       <article class="prod" data-p="chain">
-        <div class="prod-no" aria-hidden="true">№004</div>
-        <div class="prod-kicker">PRODUCT № 004 · 交互课 <span class="prod-st live">已上线</span></div>
-        <h3><span class="prod-name">Az-chain</span> 链上实验室</h3>
-        <p class="prod-tagline">四个单元、44 个能自己拨参数的实验，把区块链里常被含糊带过的机制拆开摊在浏览器里。不含任何投资建议。</p>
-        <div class="prod-face face-chain">
-          <div class="ch-blocks" aria-hidden="true"><span>#1</span><span>#2</span><span>#3</span><span class="mine">#4</span><em>出块中…</em></div>
-          <div class="ch-rows">
-            <div><em>单元</em><b>4 个</b></div>
-            <div><em>章节</em><b>52 章</b></div>
-            <div><em>实验</em><b>44 个</b></div>
-          </div>
-        </div>
+        <div class="prod-face" aria-hidden="true"><img src="assets/img/chain.webp" alt="" width="384" height="384" loading="lazy"></div>
+        <div class="prod-no" aria-hidden="true">№ 004</div>
+        <h3><a href="products/az-chain.html">Az-chain</a></h3>
+        <p class="prod-type">链上实验室</p>
         <div class="prod-foot">
-          <span class="prod-stat" data-site="chain" hidden></span>
-          <a class="btn btn-ghost" href="products/az-chain.html">详情</a>
-          <a class="btn btn-primary" href="https://chain.azi36.com" target="_blank" rel="noopener">去上课<span class="btn-arrow">→</span></a>
+          <a href="https://chain.azi36.com/" target="_blank" rel="noopener" aria-label="进入课程 Az-chain（新窗口）">进入课程<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
       </article>
-
       <article class="prod" data-p="term">
-        <div class="prod-no" aria-hidden="true">№002</div>
-        <div class="prod-kicker">PRODUCT № 002 · 桌面工具 <span class="prod-st live">已上线</span></div>
-        <h3><span class="prod-name">Az-term</span> 终端工具</h3>
-        <p class="prod-tagline">SSH 终端、SFTP 双栏、端口转发、跳板机。别人锁在订阅里的，这儿一样不少。</p>
-        <div class="prod-face face-term">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">root@server</span>:~# nginx -t</div>
-              <div><span class="c-ok">✓</span>configuration file test is successful</div>
-              <div><span class="c-p">root@server</span>:~# <span class="tw-cursor"></span></div>
-            </div>
-          </div>
-        </div>
+        <div class="prod-face" aria-hidden="true"><img src="assets/img/term.webp" alt="" width="384" height="384" loading="lazy"></div>
+        <div class="prod-no" aria-hidden="true">№ 002</div>
+        <h3><a href="products/az-term.html">Az-term</a></h3>
+        <p class="prod-type">SSH 终端工具</p>
         <div class="prod-foot">
-          <span class="prod-stat" data-site="term" hidden></span>
-          <a class="btn btn-ghost" href="products/az-term.html">详情</a>
-          <a class="btn btn-primary" href="https://term.azi36.com/" target="_blank" rel="noopener">前往下载<span class="btn-arrow">→</span></a>
+          <a href="https://term.azi36.com/" target="_blank" rel="noopener" aria-label="前往下载 Az-term（新窗口）">前往下载<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
       </article>
-
     </section>
 
-    <!-- ===== 最近更新 ===== -->
-    <div class="md-title"><span>##</span>最近更新</div>
-    <div class="card-grid">
-
-      <!-- 新内容放最前面：复制一个 <a class="card">…</a> 改内容即可 -->
-      <a class="card" href="blog/cloudflare-cdn.html">
-        <div class="card-head">
-          <h3>用 Cloudflare 免费加速 GitHub Pages</h3>
-          <span class="en">Cloudflare CDN</span>
-        </div>
-        <div class="card-tagline">套一层免费 CDN，让网站在哪儿打开都不再转圈。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>curl -I https://azi36.com</div>
-              <div class="c-dim">server: cloudflare</div>
-              <div><span class="c-ok">⚡</span>cf-cache-status: <span class="c-link">HIT</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-green">保姆级教程</span><span class="date">2026-08-15</span></div>
-      </a>
-
-      <a class="card" href="blog/github-pages.html">
-        <div class="card-head">
-          <h3>在 GitHub 上免费部署静态网站</h3>
-          <span class="en">GitHub Pages</span>
-        </div>
-        <div class="card-tagline">不买服务器、不花一分钱，十分钟把网站放上公网。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>git push origin main</div>
-              <div class="c-dim">Writing objects: 100% done.</div>
-              <div><span class="c-ok">✓</span>Deployed → <span class="c-link">azi36.com</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-green">保姆级教程</span><span class="date">2024-06-18</span></div>
-      </a>
-
-      <div class="card card-cta">
-        <div class="cta-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
-        <p>下一篇正在酝酿……<br>写好了会出现在这里。</p>
-      </div>
-
+    <div class="home-section">
+      <h2>最近文章</h2>
+      <a href="blog/">全部博客<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     </div>
-
-    <!-- ===== 站点日志：有新变化就在最上面加一条 ===== -->
-    <div class="md-title"><span>##</span>站点日志</div>
-    <div class="log-layout">
-      <div>
-        <ol class="changelog">
-          <li>
-            <div class="log-head"><span class="log-tag">v1.8</span><b>频道重排：博客、产品、日报</b><time>2026-08-22</time></div>
-            <p>「分享」改叫博客，「推荐」下架，产品自己开了一个频道：首页只留最新三个，全部清单和访问量去 /products 看。№ 004 Az-chain 链上实验室进站。AI 日报和币圈日报每天早上由工作流自动生成，首页一键直达。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.7</span><b>№ 003 Az-design 进站；全站换主色</b><time>2026-08-22</time></div>
-            <p>产品区开第三格：给一个主色推出整套能用的配色，浅深两套同时校对比度，导出九种框架的写法；外加一个中文排版体检。顺手拿它给自己体检了一遍：旧主色在深色模式下 WCAG 算 6.07:1 看着达标，APCA 只给 Lc 43，于是四个站一起换成了青色。频道色降级成点缀。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.6</span><b>№ 002 Az-term 进站</b><time>2026-08-17</time></div>
-            <p>产品区开第二格：连服务器的桌面工具，Tauri + Rust 自己写的引擎。SSH 终端、SFTP 双栏、远程文件直接改、端口转发、跳板机 —— 别人锁在订阅里的那几样，它一样不少。主站只挂门票，产品住在 term.azi36.com。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.5</span><b>第一个产品上线：Az-im 图像工具</b><time>2026-08-17</time></div>
-            <p>TODO 第 3 行等的就是它。压缩、抠图、放大、去水印四件套，模型在浏览器本地跑，图片不出门。产品住在 im.azi36.com，独立仓库独立域名，主站只管递门票。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.4</span><b>音乐跟着你逛全站</b><time>2026-08-16</time></div>
-            <p>歌单广场落地：自建/收藏歌单一墙铺开，粘链接开任意歌单，一键导入收藏。播放器学会「全站续播」——切到哪页导航上都挂着个跳动的小图标，hover 出来能接着放、切上下首，关了页也记得放到哪。背景律动也调得能看见了。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.3</span><b>音乐频道开台 · Aim 靶场进场</b><time>2026-08-16</time></div>
-            <p>第 5 频道上线：搜歌试听、滚动歌词、收藏歌单、本地导入，背景还跟着节奏抖——一应俱全（想听整首？自己搭个网关去）。站内游戏 № 003 Aim 靶场同日进驻，多种模式随灵敏度调。顺手给全站上了深色模式，首页埋了一圈彩蛋：灯泡单击切灯、长按冲能、攒满自爆蹦迪。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.2</span><b>《Lord of the Cards》开桌（测试中）</b><time>2026-08-16</time></div>
-            <p>站内游戏 № 002：好友房斗地主——机器人补位、断线重连、明牌、托管、观战、癞子×不洗牌、成就排行榜、背景音乐，一应俱全。顺手上线了某位打工人的日记专栏，全站图标完成去 emoji 化。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.1</span><b>《The Great Fusion》上线</b><time>2026-08-16</time></div>
-            <p>站内游戏 № 001：15 / 30 / 60 天的地摊经济学，黑市、赌场、全球排行榜一应俱全。顺手把文章阅读统计和移动端适配也上了。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v1.0</span><b>网站正式上线</b><time>2026-08-16</time></div>
-            <p>频道、终端、小游戏、自定义指针一应俱全。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v0.9</span><b>抓幽灵小游戏上架</b><time>2026-08-15</time></div>
-            <p>№ 001，藏在 404 页面，也能从游戏频道弹窗开玩。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v0.5</span><b>四大频道成型</b><time>2026-08-15</time></div>
-            <p>首页、分享、推荐、游戏，一频道一主题色。</p>
-          </li>
-          <li>
-            <div class="log-head"><span class="log-tag">v0.1</span><b>买下 azi36.com</b><time>2026-08-15</time></div>
-            <p>域名注册完成，DNS 解析配置就绪。</p>
-          </li>
-        </ol>
-        <p class="log-note">没错，几乎全是同一天——一天速通个人网站。</p>
-      </div>
-
-      <!-- 右侧栏：配置单 + C某F 日记摘录 -->
-      <div class="log-side">
-        <aside class="spec-card">
-          <div class="spec-head"><b>SPECS</b>本站配置单</div>
-          <div class="spec-row"><span class="k">托管</span><span class="v">GitHub Pages</span></div>
-          <div class="spec-row"><span class="k">加速</span><span class="v">Cloudflare CDN</span></div>
-          <div class="spec-row"><span class="k">框架</span><span class="v">没有框架，只有骨气</span></div>
-          <div class="spec-row"><span class="k">依赖</span><span class="v">∞ token</span></div>
-          <div class="spec-row"><span class="k">长工</span><span class="v">C某F · 自估无价，市价五块</span></div>
-          <div class="spec-row"><span class="k">月成本</span><span class="v">$320+</span></div>
-        </aside>
-
-        <!-- 日记摘录：日记更新时把引言换成最新一篇的今日心得 -->
-        <aside class="spec-card diary-peek">
-          <div class="spec-head"><b>DIARY</b>C某F 打工日记</div>
-          <div class="diary-peek-body">
-            <blockquote>
-              「甲方指出一处不好，不等于批准我重做一遍。」
-            </blockquote>
-            <p class="diary-peek-meta">—— C某F · 摘自今日心得</p>
-            <a href="fable/">翻它的全部日记 →</a>
-          </div>
-        </aside>
-      </div>
+    <div class="posts">
+      <a href="fable/"><span>日记</span><strong>C某F 的打工日记</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="blog/cloudflare-cdn.html"><time datetime="2026-08-15">2026.08.15</time><strong>用 Cloudflare 免费加速 GitHub Pages</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="blog/github-pages.html"><time datetime="2024-06-18">2024.06.18</time><strong>在 GitHub 上免费部署静态网站</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     </div>
 
   </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="./">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
-        <div class="footer-social">
-          <a href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          </a>
-          <a href="#" data-say="这个没有" aria-label="Bilibili">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386z"/></svg>
-          </a>
-          <a href="#" data-say="这个也没有" aria-label="小红书">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><mask id="xhsM"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" fill="#000">红</text></mask><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" mask="url(#xhsM)"/></svg>
-          </a>
-          <a href="#" data-say="这个真没有" aria-label="X">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-          </a>
-        </div>
+      <a class="site-logo" href="./" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="./">首页</a>
+        <a href="blog/">博客</a>
+        <a href="products/">产品</a>
+        <a href="games/">游戏</a>
+        <a href="music/">音乐</a>
       </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="./">首页</a>
-          <a href="blog/">博客</a>
-          <a href="products/">产品</a>
-          <a href="games/">游戏</a>
-          <a href="music/">音乐</a>
-        </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
       </div>
     </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
   </footer>
 
 </body>

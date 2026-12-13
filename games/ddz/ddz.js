@@ -52,7 +52,7 @@
   ];
 
   /* ---------- 牌面 ---------- */
-  const rankOf = (id) => (id < 52 ? 3 + Math.floor(id / 4) : id === 52 ? 16 : 17);
+  const rankOf = CardPlays.rank;
   const RANK_TXT = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
   const rankTxt = (r) => RANK_TXT[r - 3] || '?';
   const SUITS = ['♠', '♥', '♣', '♦'];
@@ -64,8 +64,8 @@
     }
     const suit = SUITS[id % 4];
     const red = id % 4 === 1 || id % 4 === 3;
-    const wild = wildSet.has(r) ? ' wild' : '';
-    return `<div class="pcard ${red ? 'red' : ''}${wild} ${cls}" data-id="${id}"><i>${RANK_TXT[r - 3]}</i><em>${suit}</em></div>`;
+    const wild = S && wildSet.has(r) ? ' wild' : '';
+    return `<div class="pcard ${red ? 'red' : ''}${wild} ${cls}" data-id="${id}" data-suit="${suit}"><i>${RANK_TXT[r - 3]}</i><em>${suit}</em></div>`;
   };
   const miniCards = (ids) => `<div class="mini-cards">${ids.map((id) => cardHtml(id, 'mini')).join('')}</div>`;
 
@@ -110,7 +110,7 @@
   $('confirmYes').addEventListener('click', () => { $('confirmModal').close(); askResolve && askResolve(true); });
   $('confirmNo').addEventListener('click', () => { $('confirmModal').close(); askResolve && askResolve(false); });
 
-  /* ---------- 音量总台：一个按钮管静音，悬停滑块分管音效/音乐 ---------- */
+  /* ---------- 音量总台：一个按钮管静音，设置里的滑块分管音效/音乐 ---------- */
   const loadVol = (key, dft) => {
     const v = parseInt(localStorage.getItem(key), 10);
     return Math.min(100, Math.max(0, Number.isNaN(v) ? dft : v)) / 100;
@@ -284,8 +284,6 @@
 
   /* 标题栏声音双按钮（图标是 SVG，emoji 不上 UI） */
   const ICN = {
-    vol:    '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
-    volX:   '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>',
     music:  '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     musicX: '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
     max:    '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
@@ -293,8 +291,7 @@
     eye:    '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>',
   };
   const renderSndBtn = () => {
-    $('sndBtn').innerHTML = ICN[sndMuted ? 'volX' : 'vol'];
-    $('sndBtn').title = sndMuted ? '已静音，点击恢复' : '点击静音 · 悬停调音量';
+    $('sndBtn').setAttribute('aria-pressed', String(!sndMuted));
   };
   const setMuted = (m) => {
     sndMuted = m;
@@ -330,19 +327,6 @@
   };
   window.addEventListener('resize', updateStage);
 
-  /* Android 上还能顺手申请全屏 + 锁横屏（iOS 忽略，靠 CSS 旋转兜底） */
-  const tryLandscape = () => {
-    if (!isMobile() || !document.documentElement.requestFullscreen) return;
-    document.documentElement.requestFullscreen()
-      .then(() => screen.orientation?.lock?.('landscape'))
-      .catch(() => {});
-  };
-
-  const exitStage = () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    updateStage();
-  };
-
   /* ---------- 连接 ---------- */
   const connect = (onOpen) => {
     if (ws && ws.readyState === 1) { onOpen && onOpen(); return; }
@@ -372,7 +356,7 @@
       if (m.spec) setTimeout(() => toast('满员了，你在观战席 👀'), 300);
       return;
     }
-    if (m.t === 'expired') { clearSess(); S = null; exitStage(); showView('lobby'); toast('房间已散场'); return; }
+    if (m.t === 'expired') { clearSess(); S = null; updateStage(); showView('lobby'); toast('房间已散场'); return; }
     if (m.t === 'err') { flashErr(m.msg); return; }
     if (m.t !== 'state') return;
     prevS = S;
@@ -507,6 +491,7 @@
 
   let lastTurnSig = '';
   const render = () => {
+    if (S) solo.hidden = true;
     updateStage();
     renderBar();
     if (!S) { showView('lobby'); return; }
@@ -714,61 +699,123 @@
     el.classList.toggle('hot', s <= 5 && S.turn === S.me);
   }, 300);
 
-  /* ---------- 提示（简易找牌） ---------- */
-  const groupHand = (hand) => {
-    const g = new Map();
-    hand.forEach((id) => { const r = rankOf(id); if (!g.has(r)) g.set(r, []); g.get(r).push(id); });
-    return [...g.entries()].sort((a, b) => a[0] - b[0]);
-  };
-
+  /* ---------- 联机提示：只改变选牌，永远由牌手决定出牌或让牌 ---------- */
+  const groupHand = CardPlays.groups;
   const hint = () => {
     const hand = S.players[S.me].hand;
-    const groups = groupHand(hand);
-    selected.clear();
     const last = S.last && S.last.seat !== S.me ? S.last : null;
-    let pickIds = null;
-    if (!last) {
-      const single = groups.find(([, ids]) => ids.length === 1);
-      pickIds = single ? [single[1][0]] : [groups[0][1][0]];
-    } else {
-      const cards = last.cards;
-      const lastRanks = cards.map(rankOf);
-      const kind = last.name;
-      const main = Math.max(...lastRanks.filter((r) => {
-        const c = lastRanks.filter((x) => x === r).length;
-        return c >= (kind === '对子' ? 2 : kind === '三张' ? 3 : 1);
-      }));
-      const size = { '单张': 1, '对子': 2, '三张': 3 }[kind];
-      if (size) {
-        const hit = groups.find(([r, ids]) => r > main && ids.length >= size);
-        if (hit) pickIds = hit[1].slice(0, size);
-      } else if (kind === '顺子' || kind === '连对') {
-        const per = kind === '顺子' ? 1 : 2;
-        const L = kind === '顺子' ? cards.length : cards.length / 2;
-        const top = Math.max(...lastRanks);
-        for (let hi = top + 1; hi <= 14 && !pickIds; hi++) {
-          const want = Array.from({ length: L }, (_, k) => hi - L + 1 + k);
-          if (want[0] < 3) continue;
-          const got = want.map((r) => groups.find(([gr, ids]) => gr === r && ids.length >= per)?.[1].slice(0, per));
-          if (got.every(Boolean)) pickIds = got.flat();
-        }
-      }
-      if (!pickIds) {
-        const bomb = groups.find(([r, ids]) => ids.length === 4 && (kind !== '💣 炸弹' || r > Math.max(...lastRanks)));
-        if (bomb) pickIds = bomb[1];
-        else if (hand.includes(52) && hand.includes(53) && kind !== '🚀 王炸') pickIds = [52, 53];
-      }
-    }
-    if (!pickIds) {
-      // 要不起：直接替你点「不出」
-      toast('要不起，自动不出');
-      selected.clear();
-      send({ t: 'pass' });
-      return;
-    }
-    pickIds.forEach((id) => selected.add(id));
+    const lead = last && CardPlays.read(last.cards);
+    if (last && !lead) return toast('这手牌请手动选牌或不出');
+    const options = CardPlays.moves(hand,lead);
+    if (!options.length) return toast('没有自然牌型可跟，可手动选牌或不出');
+    const current = options.findIndex(m => selected.size === m.ids.length && m.ids.every(id => selected.has(id)));
+    const i = (current+1) % options.length;
+    selected.clear();
+    options[i].ids.forEach(id => selected.add(id));
     renderTable();
+    toast(options[i].kind + ' · ' + (i+1) + '/' + options.length);
   };
+
+  /* ---------- 单人明牌残局，不连接房间，不写入联机战绩 ---------- */
+  const stages = [
+    [[3,3,9], [5,10]],
+    [[3,4,5,6,7,8], [6,9,10]],
+    [[3,4,4,10], [5,5,8]],
+    [[3,4,4,4,9,11], [5,5,5,8,10]],
+    [[4,4,5,5,6,6,11,12], [7,7,8,8,9,9,10]],
+    [[3,4,5,6,7,9,11,15], [5,5,6,7,8,9,10,13]],
+  ];
+  const solo = $('solo');
+  const chosen = new Set();
+  let level = 0, mine, rival, lead, solve, done;
+  const say = text => { $('soloStatus').textContent = text; };
+  const describe = m => m.kind + ' ' + m.ids.map(id => rankTxt(rankOf(id))).join(' ');
+  function markChoice() {
+    for (const b of $('soloHand').children) {
+      const pressed = chosen.has(+b.value);
+      b.setAttribute('aria-pressed',String(pressed));
+      b.firstElementChild.classList.toggle('sel',pressed);
+    }
+  }
+  function showCards(message) {
+    chosen.clear();
+    $('soloLevel').textContent = (level+1) + ' / ' + stages.length;
+    $('soloRival').innerHTML = rival.map(id => cardHtml(id)).join('');
+    $('soloHand').innerHTML = mine.map(id => '<button type="button" value="' + id +
+      '" aria-pressed="false"' + (done ? ' disabled' : '') + '>' + cardHtml(id) + '</button>').join('');
+    $('soloPass').disabled = !lead;
+    for (const btn of ['soloPass','soloPlay','soloHint']) $(btn).hidden = done;
+    $('soloNext').hidden = !done || mine.length > 0;
+    $('soloNext').textContent = level+1 === stages.length ? '从头挑战' : '下一关';
+    say(message);
+  }
+  function beginPuzzle() {
+    [mine,rival] = CardPlays.deal(...stages[level]);
+    solve = CardPlays.solver();
+    done = false;
+    lead = null;
+    showCards('你先出，先出完手牌就赢。');
+  }
+  function finishPuzzle(win) {
+    done = true;
+    SFX.play(win ? 'win' : 'lose');
+    if (win) {
+      try { localStorage.setItem('ddz-puzzle',String((level+1) % stages.length)); } catch {}
+      document.dispatchEvent(new Event('game:celebrate'));
+    }
+    showCards(win ? (level === stages.length-1 ? '六关全过！' : '赢了，下一关见。') :
+      '对手出了' + describe(lead) + '，再试一次？');
+  }
+  function respond(move) {
+    if (done || (!move && !lead)) return;
+    if (move) mine = CardPlays.remove(mine,move);
+    if (!mine.length) return finishPuzzle(true);
+    SFX.play(move ? 'play' : 'pass');
+    lead = solve(rival,mine,move).move;
+    if (lead) rival = CardPlays.remove(rival,lead);
+    if (!rival.length) return finishPuzzle(false);
+    showCards(lead ? '对手出' + describe(lead) : '对手不出，你继续。');
+  }
+  $('soloBtn').addEventListener('click', () => {
+    let saved = 0;
+    try { saved = Number(localStorage.getItem('ddz-puzzle')); } catch {}
+    level = Number.isInteger(saved) && stages[saved] ? saved : 0;
+    beginPuzzle();
+    $('lobbyView').hidden = true;
+    solo.hidden = false;
+    $('soloClose').focus({preventScroll:true});
+  });
+  function exitSolo() {
+    solo.hidden = true;
+    $('lobbyView').hidden = false;
+    $('soloBtn').focus({preventScroll:true});
+  }
+  $('soloClose').addEventListener('click', exitSolo);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !solo.hidden && !document.querySelector('dialog[open],[popover][data-open="true"]') && !document.fullscreenElement) exitSolo();
+  });
+  $('soloReset').addEventListener('click',beginPuzzle);
+  $('soloNext').addEventListener('click', () => { level = (level+1)%stages.length; beginPuzzle(); });
+  $('soloHand').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || done) return;
+    const id = +b.value;
+    if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
+    markChoice();
+  });
+  $('soloPlay').addEventListener('click', () => {
+    const picked = CardPlays.moves([...chosen],lead).find(m => m.ids.length === chosen.size);
+    if (!picked) return say(lead ? '要跟过对手的' + describe(lead) + '，或者不出。' : '请选择一手有效的牌。');
+    respond(picked);
+  });
+  $('soloPass').addEventListener('click', () => respond(null));
+  $('soloHint').addEventListener('click', () => {
+    const tip = solve(mine,rival,lead);
+    chosen.clear();
+    if (tip.move) tip.move.ids.forEach(id => chosen.add(id));
+    markChoice();
+    say((tip.win ? '试试' : '这局已无必胜解，可以试试') + (tip.move ? describe(tip.move) : '不出'));
+  });
 
   /* ---------- 交互 ---------- */
   $('randomName').addEventListener('click', () => { $('playerName').value = randomName(); });
@@ -855,8 +902,8 @@
     send({ t: 'addBot' });
   });
   $('kickBotBtn').addEventListener('click', () => send({ t: 'kickBot' }));
-  $('startBtn').addEventListener('click', () => { tryLandscape(); send({ t: 'start' }); });
-  $('againBtn').addEventListener('click', () => { $('endPanel').hidden = true; tryLandscape(); send({ t: 'start' }); });
+  $('startBtn').addEventListener('click', () => { send({ t: 'start' }); });
+  $('againBtn').addEventListener('click', () => { $('endPanel').hidden = true; send({ t: 'start' }); });
   $('endHide').addEventListener('click', () => { $('endPanel').hidden = true; if (S) renderActions(); });
   document.querySelectorAll('.ddz-close').forEach((b) =>
     b.addEventListener('click', () => b.closest('dialog').close()));
@@ -867,8 +914,9 @@
     clearSess();
     S = null; trick = {}; selected.clear();
     $('endPanel').hidden = true;
-    exitStage();
+    updateStage();
     showView('lobby');
+    renderBar();
     setConn('', true);
     if (ws) { ws.close(); ws = null; }
   };
@@ -958,7 +1006,7 @@
         break;
       }
       case 'hint': hint(); break;
-      case 'again': tryLandscape(); send({ t: 'start' }); break;
+      case 'again': send({ t: 'start' }); break;
       case 'reveal': send({ t: 'reveal' }); break;
       case 'auto': send({ t: 'auto', on: !S.players[S.me].auto }); break;
       case 'phrase': showPhrases(btn); break;
@@ -1042,16 +1090,6 @@
       loadProfile();
     });
   });
-
-  /* ---------- 网页全屏（铺满浏览器视口，不是系统全屏） ---------- */
-  let maxed = false;
-  const setMax = (on) => {
-    maxed = on;
-    document.body.classList.toggle('ddz-max', on);
-    $('fsBtn').innerHTML = on ? ICN.min + ' 退出全屏' : ICN.max + ' 全屏';
-  };
-  $('fsBtn').addEventListener('click', () => setMax(!maxed));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && maxed) setMax(false); });
 
   /* ---------- 启动：有旧会话就自动回座 ---------- */
   if (sess) {

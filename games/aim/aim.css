@@ -32,7 +32,7 @@
   background: var(--bg);
   color: var(--text-2);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   padding: 2px 11px;
   border-radius: 999px;
@@ -41,44 +41,6 @@
 .aim-bar .bar-pill:hover { color: var(--brand); border-color: var(--brand); }
 
 .aim-bar .bar-pill .icn { width: 12px; height: 12px; vertical-align: -2px; }
-
-/* ---------- 声音总台：点按钮静音，悬停出滑块（全站同款） ---------- */
-.snd-wrap { position: relative; display: inline-flex; }
-
-.snd-pop {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding-top: 8px;
-  display: none;
-  z-index: 95;
-}
-
-.snd-wrap:hover .snd-pop,
-.snd-wrap:focus-within .snd-pop { display: block; }
-
-.snd-pop-in {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-float);
-  padding: 12px 14px;
-  display: grid;
-  gap: 10px;
-}
-
-.snd-pop label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.snd-pop input[type="range"] { width: 96px; accent-color: var(--brand); }
 
 /* ---------- 开始面板 ---------- */
 .aim-start { padding: 34px 26px 40px; text-align: center; }
@@ -158,25 +120,26 @@
   transition: transform .15s var(--ease), filter .15s;
 }
 
-.aim-go:hover { transform: translateY(-2px); filter: brightness(1.06); }
+.aim-go:hover { transform: translateY(-2px); }
 
 /* ---------- 靶场 ---------- */
 .aim-hud {
   display: flex;
   justify-content: center;
-  gap: 34px;
-  padding: 10px 16px;
+  align-items: center;
+  gap: clamp(12px,2.4vw,34px);
+  padding: 8px 12px;
   background: var(--bg-soft);
   border-bottom: 1px solid var(--border-light);
 }
 
 .hud-cell { display: flex; align-items: baseline; gap: 7px; }
 
-.hud-cell i { font-style: normal; font-size: 11.5px; color: var(--text-3); }
+.hud-cell i { font-style: normal; font-size: 12.5px; color: var(--text-3); }
 
 .hud-cell b { font-size: 19px; font-variant-numeric: tabular-nums; min-width: 34px; }
 
-.hud-cell b.hot { color: #e0344c; }
+.hud-cell b.hot { color: var(--game-red); }
 
 .aim-field {
   position: relative;
@@ -256,20 +219,9 @@
 
 .xhair::after { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
 
-/* ---------- 暂停：快捷键提示（左上角常驻）+ 全场遮罩 ---------- */
-.field-keys {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  z-index: 7;
-  font-size: 11px;
-  color: rgba(207, 196, 244, .55);
-  letter-spacing: .04em;
-  pointer-events: none;
-  user-select: none;
-}
-
-.field-pause svg { width: 14px; height: 14px; }
+/* 快捷键和暂停键放在计分栏，给移动目标留出完整场地。 */
+.field-keys { color: var(--text-2); font-size: 12px; }
+@media (max-width: 830px) { .field-keys { display: none; } }
 
 .pause-ov {
   position: absolute;
@@ -280,13 +232,15 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(24, 19, 38, .78);
+  background: color-mix(in srgb, var(--play-bg) 92%, transparent);
+  color-scheme: dark;
+  overflow: auto;
   backdrop-filter: blur(3px);
 }
 
-.pause-ov b { color: #f0eaff; font-size: 20px; letter-spacing: .2em; }
+.pause-ov b { color: var(--play-fg); font-size: 20px; letter-spacing: .2em; }
 
-.pause-ov .pv-tip { color: #a99cd6; font-size: 12px; }
+.pause-ov .pv-tip { color: var(--play-fg); font-size: 12px; }
 
 .pause-ov .pv-tune {
   display: flex;
@@ -313,12 +267,12 @@
   border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 8px;
   background: rgba(255, 255, 255, .08);
-  color: #f0eaff;
+  color: var(--play-fg);
 }
 
 .pause-ov .pv-tune input { width: 72px; }
 
-.pause-ov .pv-tune option { color: #23262d; }
+.pause-ov .pv-tune option { color: var(--play-fg); background: var(--play-bg); }
 
 .pause-ov .pv-row { display: flex; gap: 12px; margin-top: 8px; }
 
@@ -336,9 +290,9 @@
 .pause-ov button:hover { background: rgba(255, 255, 255, .16); }
 
 .pause-ov button.primary {
-  background: linear-gradient(135deg, #7c5ce0, #5a3fd0);
+  background: var(--play-accent);
   border: none;
-  color: #fff;
+  color: var(--play-bg);
 }
 
 /* ---------- 手感设置行 ---------- */
@@ -373,21 +327,22 @@
 
 .aim-opts select:focus, .aim-opts input:focus { outline: none; border-color: var(--brand); }
 
-.opts-note { color: var(--text-3); font-size: 11.5px; margin-bottom: 20px; }
+.opts-note { color: var(--text-3); font-size: 12.5px; margin-bottom: 20px; }
 
 @keyframes ghost-in { from { opacity: 0; scale: .5; } }
 
 .ghost-pop {
   position: absolute;
   transform: translate(-50%, -50%);
-  color: #b9a5ff;
+  color: var(--play-accent);
+  text-shadow: 0 1px 4px var(--play-bg);
   font-size: 13px;
   font-weight: 800;
   pointer-events: none;
   animation: pop-up .45s var(--ease) forwards;
 }
 
-.ghost-pop.bad { color: #ff8097; }
+.ghost-pop.bad { color: var(--dk-game-red); }
 
 @keyframes pop-up {
   from { opacity: 1; }
@@ -416,7 +371,7 @@
   background: var(--bg-soft);
 }
 
-.aim-stats .st i { display: block; font-style: normal; font-size: 11.5px; color: var(--text-3); margin-bottom: 4px; }
+.aim-stats .st i { display: block; font-style: normal; font-size: 12.5px; color: var(--text-3); margin-bottom: 4px; }
 
 .aim-stats .st b { font-size: 20px; font-variant-numeric: tabular-nums; }
 
@@ -441,13 +396,9 @@
 
 .aim-end .row button:hover { color: var(--brand); border-color: var(--brand); }
 
-.aim-end .row button.primary {
-  background: linear-gradient(135deg, #7c5ce0, #5a3fd0);
-  border: none;
-  color: #fff;
-}
+.aim-end .row button.primary { background: var(--brand); border-color: var(--brand); color: var(--bg); }
 
-.aim-end .row button.primary:hover { color: #fff; filter: brightness(1.06); }
+.aim-end .row button.primary:hover { color: var(--bg); background: var(--brand-hover); }
 
 /* ---------- 排行榜弹窗 ---------- */
 .aim-modal {
@@ -467,7 +418,7 @@
 
 .aim-modal h3 .icn { width: 16px; height: 16px; vertical-align: -2.5px; margin-right: 4px; }
 
-.aim-modal .dim-note { font-size: 11.5px; color: var(--text-3); font-weight: 400; margin-left: 6px; }
+.aim-modal .dim-note { font-size: 12.5px; color: var(--text-3); font-weight: 400; margin-left: 6px; }
 
 .rank-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
 
@@ -508,13 +459,13 @@
 
 .aim-rank li:nth-child(1) .no,
 .aim-rank li:nth-child(2) .no,
-.aim-rank li:nth-child(3) .no { color: #f5a623; }
+.aim-rank li:nth-child(3) .no { color: var(--game-gold); }
 
 .aim-rank .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .aim-rank .sc { font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.aim-rank .dt { color: var(--text-3); font-size: 11.5px; }
+.aim-rank .dt { color: var(--text-3); font-size: 12.5px; }
 
 .aim-rank .empty { justify-content: center; color: var(--text-3); border: none; padding: 40px 0; }
 
@@ -541,4 +492,178 @@
   .aim-field { height: 380px; }
   .aim-hud { gap: 18px; }
   .aim-bar .en { display: none; }
+}
+
+.aim-modes { max-width: 830px; }
+.aim-mode[data-mode="7"] { grid-column: 1/-1; }
+.aim-mode[data-mode="7"] b { display: inline-block; margin-right: 12px; }
+.aim-mode[data-mode="7"] span { margin-top: 3px; }
+.aim-mode { padding: 10px 14px; }
+.aim-mode span { margin-top: 4px; }
+.aim-go { border-radius: var(--radius-round); box-shadow: none; background: var(--brand); color: var(--bg); }
+.aim-field {
+  background: radial-gradient(ellipse at top, var(--play-haze),transparent 80%),var(--play-bg);
+  height: clamp(250px,61dvh,570px);
+}
+.ghost-t img { width: 100%; height: 100%; pointer-events: none; }
+.ghost-t.lock img { filter: drop-shadow(0 0 9px var(--play-accent)); }
+.ghost-t.number {
+  width: 56px; height: 56px; display: grid; place-items: center;
+  border-radius: var(--radius-round); border: 2px solid color-mix(in srgb,var(--play-fg) 70%,var(--play-haze));
+  color: var(--play-fg); font: bold 22px var(--mono);
+  background: var(--play-bg);
+  box-shadow: inset 0 0 16px var(--play-haze);
+}
+.ghost-t.number.current {
+  color: var(--play-bg);
+  background: var(--play-accent);
+  border-color: var(--play-fg);
+  box-shadow: 0 0 0 5px color-mix(in srgb,var(--play-accent) 22%,transparent);
+}
+.range-pause {
+  background: var(--bg); color: var(--text); flex: none;
+  width: 36px; height: 36px; border-radius: var(--radius-round);
+  border: 1px solid var(--game-line); font: bold 16px var(--mono);
+}
+.range-pause:hover { background: var(--brand-light); color: var(--brand); border-color: var(--brand); }
+.aim-range:has(.locked) .range-pause, .aim-range:has(.pause-ov:not([hidden])) .range-pause { display: none; }
+@media (max-width: 680px) {
+  .aim-modes { max-width: none; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 15px; }
+  .aim-mode { padding: 9px; }
+  .aim-mode:not(.on,[data-mode="7"]) span { display: none; }
+  .aim-mode.on:not([data-mode="7"]) span { font-size: 12px; }
+  .aim-mode b { font-size: 14px; }
+  .aim-hud { justify-content: space-evenly; gap: 4px; padding: 7px; }
+  .hud-cell { flex-direction: column; align-items: center; gap: 0; }
+  .hud-cell b { font-size: 15px; text-align: center; }
+  .aim-opts { gap: 6px; }
+  .aim-opts select { max-width: 138px; }
+  .aim-bar { gap: 5px; padding-inline: 8px; }
+  .aim-bar .bar-pill { padding-inline: 6px; }
+  .pause-ov { text-align: center; padding: 10px 8px; justify-content: safe center; gap: 6px; }
+  .pause-ov .pv-tune { gap: 6px; }
+}
+@media (pointer: coarse) { .field-keys { display:none; } }
+@media (prefers-reduced-motion: reduce) { .ghost-t, .ghost-pop { animation: none; } }
+
+/* 轨道反应舱 */
+body.game-aim { --position: 76.6% 41.5%; }
+.game-aim .world::after { background: linear-gradient(90deg,var(--night),var(--veil) 28%,transparent 69%); }
+.arena .aim-start { padding-inline: 7vw; }
+.aim-start .stage-prop { left: 76.6%; top: 40%; width: min(30vw,44dvh); transform: translate(-50%,-50%); }
+.aim-start .game-logo h1 { transform: skew(-8deg); width: fit-content; text-shadow: 0 .055em var(--play-key),0 8px 32px var(--shade); }
+.aim-start .launch { width: min(48vw,640px); }
+.aim-start .aim-modes {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px;
+  margin: 0; max-width: none;
+}
+.aim-start .aim-mode {
+  position: relative; border-radius: 0; padding: 14px 16px;
+  border: 1px solid var(--edge); border-left: 3px solid var(--edge);
+  background: var(--veil); color: var(--play-fg); text-align: left; min-width: 0;
+}
+.aim-start .aim-mode:is(.on,:hover,:focus-visible) {
+  box-shadow: none; border-color: var(--beam);
+  background: color-mix(in srgb,var(--night) 90%,var(--beam));
+}
+.aim-start .aim-mode.on { border-left-width: 6px; padding-left: 13px; }
+.aim-start .aim-mode.on::after {
+  content: ""; position: absolute; right: 7px; top: 7px;
+  width: 9px; height: 9px; background: var(--beam); clip-path: polygon(0 0,100% 0,100% 100%);
+}
+.aim-start .aim-mode[data-mode="7"] { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.aim-start .aim-mode b { display: block; font-size: clamp(15px,1.35vw,20px); line-height: 1.5; }
+.aim-start .aim-mode i { color: var(--beam); font-size: 13px; }
+.aim-start .aim-mode span { display: none; }
+.mode-hint { width: fit-content; max-width: 100%; font-size: 15px; margin: 16px 0 22px; text-shadow: 0 2px 4px var(--night); }
+.launch-actions { display: flex; gap: 12px; }
+.launch-actions .aim-go { margin: 0; }
+.launch-actions .aim-go, .launch-actions .tune-key {
+  clip-path: polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+  border-radius: 0;
+}
+.game-menu.tuner { inset: 0; margin: auto; width: min(440px,92vw); padding: 24px; }
+.game-menu.tuner::backdrop { background: var(--shade); }
+.tuner h2 { margin-bottom: 16px; font-size: 21px; }
+.tuner .name-row { display: flex; gap: 8px; }
+.tuner .name-row input { flex: 1; min-width: 0; }
+.tuner .name-row svg { display: none; }
+.tuner .aim-opts { display: grid; gap: 10px; margin: 18px 0; justify-content: stretch; }
+.tuner .aim-opts label { display: flex; align-items: center; }
+.tuner .aim-opts select { flex: 1; min-width: 0; }
+.tuner :is(button,input,select) {
+  border: 1px solid var(--game-line); background: var(--bg); color: var(--text);
+  font: inherit; padding: 8px 12px; border-radius: var(--radius);
+}
+.tuner > button { background: var(--brand); color: var(--bg); width: 100%; }
+.tuner .opts-note { margin: 10px 0; }
+.aim-range { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.aim-range .aim-field {
+  flex: 1; min-height: 0; height: auto;
+  background: radial-gradient(ellipse at center,transparent 30%,var(--veil)),var(--shade);
+  touch-action: none;
+}
+.aim-range .aim-hud {
+  background: var(--veil); color: var(--play-fg); border-block: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.aim-range .hud-cell i, .aim-range .field-keys { color: var(--play-fg); }
+.aim-range .hud-cell b { color: var(--beam); font-size: clamp(18px,1.6vw,26px); }
+.aim-range .hud-cell b.hot { color: var(--dk-game-red); }
+.aim-range .ghost-t.number.current { box-shadow: 0 0 0 6px var(--edge),0 0 25px var(--play-accent); }
+.arena .aim-end { flex-direction: column; align-items: center; justify-content: safe center; text-align: center; }
+.arena .aim-end h3 { font-size: clamp(28px,4vw,62px); margin-bottom: 26px; }
+.arena .aim-end .st { color: var(--text); min-width: 0; }
+.aim-end .aim-stats { display: grid; width: min(620px,100%); grid-template-columns: repeat(3,1fr); }
+.aim-end .end-note { background: var(--shade); padding: 4px 12px; border-radius: var(--radius); color: var(--play-fg); font-size: 15px; text-shadow: 0 2px 4px var(--night); }
+@media (max-width: 980px) {
+  .aim-start .launch { width: 56vw; }
+  .arena .aim-start { padding-inline: 5vw; }
+  .aim-start .aim-mode { padding: 9px; }
+  .aim-start .aim-mode.on { padding-left: 6px; }
+  .mode-hint { background: var(--shade); border-radius: var(--radius); padding: 3px 8px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .game-aim .world::after { background: linear-gradient(to top,var(--night),var(--veil) 48%,var(--shade)); }
+  .arena .aim-start { display: grid; grid-template-columns: 100%; align-content: safe center; padding: 0 4vw 24px; }
+  .aim-start .launch { width: 100%; grid-area: 1/1; }
+  .aim-start .stage-prop {
+    grid-area: 1/1; position: relative; place-self: start end;
+    width: min(32vw,15dvh,142px); inset: auto; transform: none;
+  }
+  .aim-start .game-logo { padding-block: 14px; min-height: min(30vw,14dvh,130px); }
+  .aim-start .game-logo h1 { font-size: clamp(32px,9.8vw,62px); }
+  .aim-start .aim-modes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .aim-start .aim-mode i { font-size: 12px; }
+  .mode-hint { margin: 12px 0; font-size: 14px; min-height: 3em; }
+  .launch-actions > * { flex: 1; }
+  .launch-actions .aim-go { padding-inline: 14px; }
+  .aim-end .aim-stats { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .arena .aim-start { padding-inline: 4vw; }
+  .aim-start .launch { width: 66vw; }
+  .aim-start .game-logo p, .aim-start .start-stats { display: none; }
+  .aim-start .aim-mode { padding-block: 6px; }
+  .aim-start .aim-mode i { font-size: 12px; }
+  .aim-start .mode-hint { margin-block: 8px; font-size: 13px; }
+  .aim-start .launch-actions button { padding-block: 8px; }
+  .aim-start .stage-prop { left: 83%; width: 22vw; }
+  .aim-range .aim-hud { padding: 3px; }
+  .aim-range .pause-ov { gap: 4px; justify-content: safe center; overflow: auto; padding-block: 8px; }
+}
+@media (max-width: 540px) {
+  .arena .aim-bar:has(#quitBtn:not([hidden])) #rankBtn { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 450px) {
+  .arena .aim-start { padding-block: 4px 10px; }
+  .aim-start .game-logo { margin-bottom: 5px; }
+  .aim-start .game-logo h1 { font-size: min(9dvh,36px); margin: 0; }
+  .aim-start .aim-modes { gap: 4px; }
+  .aim-start .aim-mode { padding-block: 4px; line-height: 1.2; }
+  .aim-start .aim-mode b { font-size: 14px; line-height: 1.25; }
+  .aim-start .aim-mode i { font-size: 12px; }
+  .aim-start .mode-hint { font-size: 12px; margin: 5px 0; }
+  .arena .aim-start .launch-actions button { font-size: 14px; padding: 7px 22px; }
 }

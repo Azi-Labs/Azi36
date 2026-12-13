@@ -1,7 +1,7 @@
 /* ============================================
-   音乐电台 · Azi36 Radio v4
-   自产曲库 / iTunes 搜索(30s) / 收藏 / 本地导入
-   歌词：LRCLIB 开放接口 · 背景：频谱律动
+   音乐电台 · Azi36 Radio v6
+   Audius 在线曲库 / 站内原声 / 收藏 / 本地导入
+   歌词：LRCLIB 开放接口 · 唱机：进度联动与电平显示
    ============================================ */
 (function () {
   'use strict';
@@ -11,30 +11,12 @@
 
   /* ---------- 封面 ---------- */
   const COVER = {
-    ddz:
-      '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#2e7d4e"/>' +
-      '<ellipse cx="100" cy="96" rx="140" ry="120" fill="#3f9a63" opacity=".5"/>' +
-      '<g transform="translate(100,104)">' +
-      '<g transform="rotate(-16)"><rect x="-64" y="-38" width="42" height="60" rx="6" fill="#fff"/><text x="-57" y="-18" font-family="-apple-system,sans-serif" font-size="18" font-weight="800" fill="#23262d">3</text></g>' +
-      '<g><rect x="-21" y="-44" width="42" height="60" rx="6" fill="#fff"/><text x="-14" y="-24" font-family="-apple-system,sans-serif" font-size="18" font-weight="800" fill="#c22f2f">A</text></g>' +
-      '<g transform="rotate(16)"><rect x="24" y="-38" width="42" height="60" rx="6" fill="#fff"/><text x="30" y="-20" font-family="-apple-system,sans-serif" font-size="14" font-weight="800" fill="#c22f2f">王</text></g>' +
-      '</g></svg>',
-    tgf:
-      '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#1c1d22"/>' +
-      '<g fill="#2a2c34"><rect x="8" y="92" width="34" height="108"/><rect x="52" y="62" width="40" height="138"/><rect x="112" y="88" width="36" height="112"/><rect x="158" y="52" width="36" height="148"/></g>' +
-      '<circle cx="100" cy="82" r="34" fill="#f5a623"/><circle cx="100" cy="82" r="26" fill="none" stroke="#c9871a" stroke-width="3"/>' +
-      '<text x="100" y="93" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="30" font-weight="800" fill="#5b3a00">¥</text></svg>',
-    aim:
-      '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#251f33"/>' +
-      '<circle cx="100" cy="100" r="62" fill="none" stroke="#463a66" stroke-width="10"/>' +
-      '<circle cx="100" cy="100" r="40" fill="none" stroke="#7c5ce0" stroke-width="9" opacity=".75"/>' +
-      '<circle cx="100" cy="100" r="20" fill="none" stroke="#463a66" stroke-width="8"/>' +
-      '<circle cx="100" cy="100" r="7" fill="#ff5470"/></svg>',
-    loc:
-      '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#23262d"/>' +
-      '<circle cx="100" cy="100" r="74" fill="#17181c"/>' +
-      '<g fill="none" stroke="#2f333c" stroke-width="3"><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="34"/></g>' +
-      '<circle cx="100" cy="100" r="20" fill="#d63384"/><circle cx="100" cy="100" r="6" fill="#17181c"/></svg>',
+    ddz: '<img class="ost-art" src="../assets/img/toy-ddz.webp" alt="">',
+    tgf: '<img class="ost-art" src="../assets/img/toy-tgf.webp" alt="">',
+    aim: '<img class="ost-art" src="../assets/img/toy-aim.webp" alt="">',
+    loc: '<svg class="label-art" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<path fill="currentColor" d="M-10 74 33 2h14L4 74zm32 8L65 10h14L36 82zm32 8 43-72h14L68 90z"/>' +
+      '<circle cx="24" cy="15" r="8" fill="currentColor"/></svg>',
   };
 
   /* ---------- 歌单库 ---------- */
@@ -44,53 +26,35 @@
 
   const PLAYLISTS = [
     {
-      name: '自产自销',
+      name: '原声',
       tracks: [
-        { src: '../games/ddz/bgm.mp3', title: '出牌快感', sub: '斗地主主题曲 · 二胡×古筝×木鱼', cover: 'ddz', lrc: LRC_DDZ },
-        { src: '../games/tgf/bgm.mp3', title: '深夜负重', sub: 'The Great Fusion 主题曲 · 钢琴×弦乐×脉冲', cover: 'tgf' },
-        { src: '../games/aim/bgm.mp3', title: '心流', sub: '幽灵靶场主题曲 · Rhodes 匀速律动', cover: 'aim' },
+        { src: '../games/ddz/bgm.mp3', title: '出牌快感', sub: '斗地主主题曲 · 二胡×古筝×木鱼', cover: 'ddz', duration: 108, lrc: LRC_DDZ },
+        { src: '../games/tgf/bgm.mp3', title: '深夜负重', sub: '地摊经济大亨主题曲 · 钢琴×弦乐×脉冲', cover: 'tgf', duration: 192 },
+        { src: '../games/aim/bgm.mp3', title: '心流', sub: '幽灵靶场主题曲 · Rhodes 匀速律动', cover: 'aim', duration: 187 },
       ],
     },
-    { name: '搜索', dynamic: true, tracks: [] },
+    { name: '在线', dynamic: true, tracks: [] },
     { name: '收藏', fav: true, tracks: [] },
     { name: '本地', local: true, tracks: [] },
     { name: '歌单', opened: true, tracks: [] },   // 底部广场点开的 QQ 歌单落在这
-    { name: '历史', history: true, tracks: [] },  // 播放历史
+    { name: '历史', history: true, tracks: [] },
+    { name: '播放队列', tracks: [] },
   ];
-  const PL_HOT = 1, PL_FAV = 2, PL_LOC = 3, PL_OPEN = 4, PL_HIST = 5;
-  const HOT_SEEDS = ['周杰伦', '林俊杰', '邓紫棋', '陈奕迅', '薛之谦', '汪苏泷'];
+  const PL_HOT = 1, PL_FAV = 2, PL_LOC = 3, PL_OPEN = 4, PL_HIST = 5, PL_QUEUE = 6;
   const PAGE_SIZE = 10;
 
-  /* 收藏：localStorage 持久化（本地导入的 blob 重开就死，不给收藏） */
-  try { PLAYLISTS[PL_FAV].tracks = JSON.parse(localStorage.getItem('mu-favs') || '[]'); } catch (e) { /* 空手起家 */ }
-  const saveFavs = () => {
-    try { localStorage.setItem('mu-favs', JSON.stringify(PLAYLISTS[PL_FAV].tracks)); } catch (e) { /* 存不了就算了 */ }
-  };
-  /* 稳定键：网关曲目播放前没有 src、且直链会过期，改用 songmid/id 认曲 */
-  const favKey = (t) => t.qqMid ? 'qq:' + t.qqMid : t.ncmId ? 'ncm:' + t.ncmId : t.src;
-  const isFaved = (t) => PLAYLISTS[PL_FAV].tracks.some((x) => favKey(x) === favKey(t));
-  /* 收进收藏前洗掉易失字段：网关直链会过期，本地 blob/dbId 换设备就死，都别持久化 */
-  const cleanFav = (t) => {
-    const { lrcTried, dbId, ...keep } = t;
-    if (keep.qqMid || keep.ncmId) delete keep.src;
-    return keep;
-  };
-  const addFav = (t) => {
-    if (isFaved(t)) return false;
-    PLAYLISTS[PL_FAV].tracks.push(cleanFav(t));
-    return true;
-  };
-
-  /* ---------- 跨页状态：正在放什么 / 队列 / 历史，全存本地，供全站迷你播放器接力 ---------- */
+  const { createTransport, restore, keyOf, localTrack } = window.AziAudio;
   const compact = (t) => ({
     t: t.title, s: t.sub, a: t.artist || '', img: t.img || '',
-    q: t.qqMid || undefined, n: t.ncmId || undefined,
-    u: (t.qqMid || t.ncmId || t.local) ? undefined : t.src,   // 只有 iTunes 直链稳定，能跨页
-    c: t.cover || undefined, loc: t.local ? 1 : undefined,
+    q: t.qqMid, n: t.ncmId, au: t.au, d: t.duration, link: t.link, preview: t.preview,
+    u: (t.qqMid || t.ncmId || t.local || t.au) ? undefined : t.src,
+    c: t.cover, loc: t.local ? 1 : undefined, db: t.dbId,
   });
   const expand = (c) => ({
     title: c.t, name: c.t, sub: c.s, artist: c.a, img: c.img, imgBig: c.img,
-    qqMid: c.q, ncmId: c.n, src: c.u || undefined, cover: c.c, local: !!c.loc,
+    qqMid: c.q, ncmId: c.n, src: c.u, cover: c.c, local: !!c.loc, dbId: c.db,
+    au: c.au, duration: c.d, preview: c.preview || (typeof c.u === 'string' && c.u.includes('itunes.apple.com/')), link: c.link,
+    lrc: c.c === 'ddz' ? LRC_DDZ : undefined,
   });
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 满了就算了 */ } };
   const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -100,40 +64,46 @@
   const lsPut = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 存不了就算了 */ } };
   const lsDel = (k) => { try { localStorage.removeItem(k); } catch (e) { /* 同上 */ } };
 
-  // 历史：开页捞回
-  PLAYLISTS[PL_HIST].tracks = (lsGet('mu-history') || []).map((c) => (c.title ? c : expand(c)));
-  const saveHistory = () => lsSet('mu-history', PLAYLISTS[PL_HIST].tracks.map(compact));
+  const readTracks = (key) => {
+    const data = lsGet(key);
+    if (!Array.isArray(data)) return [];
+    return data.filter((v) => v && (v.title || v.t) && (!v.loc || v.db != null))
+      .map((v) => v.title ? v : expand(v));
+  };
+  PLAYLISTS[PL_FAV].tracks = readTracks('mu-favs').filter((t) => !t.local);
+  PLAYLISTS[PL_HIST].tracks = readTracks('mu-history');
+  const favKey = (t) => keyOf(compact(t));
+  const isFaved = (t) => tracksOf(PL_FAV).some((x) => favKey(x) === favKey(t));
+  const saveFavs = () => lsSet('mu-favs', tracksOf(PL_FAV).map(compact));
+  const addFav = (t) => {
+    if (t.local || isFaved(t)) return false;
+    tracksOf(PL_FAV).push(t);
+    return true;
+  };
+  const saveHistory = () => lsSet('mu-history', tracksOf(PL_HIST).map(compact));
   const pushHistory = (t) => {
-    if (!t) return;
-    const arr = PLAYLISTS[PL_HIST].tracks;
-    const k = favKey(t);
-    const at = arr.findIndex((x) => favKey(x) === k);
-    if (at >= 0) arr.splice(at, 1);
-    arr.unshift(cleanFav(t));
-    if (arr.length > 60) arr.length = 60;
+    if (!t || t.local && t.dbId == null) return;
+    const list = tracksOf(PL_HIST);
+    const at = list.findIndex((x) => favKey(x) === favKey(t));
+    if (at >= 0) list.splice(at, 1);
+    list.unshift(t);
+    if (list.length > 60) list.length = 60;
     saveHistory();
-    if (plView === PL_HIST) renderList();
+    renderTabs();
   };
 
-  // 正在播放 + 队列：写给全站迷你播放器
-  let queueKind = '';
-  const writeQueue = () => {
-    const list = tracksOf(plPlay);
-    lsSet('mu-queue', { name: PLAYLISTS[plPlay].name, k: source(), q: list.map(compact) });
-    queueKind = source();
-  };
-  const writeNow = (playing) => {
+  // 固定正在听的队列，翻页、搜索、收藏和历史排序均不改变上下首。
+  let queue = [], queueName = '', nowThrottle = 0;
+  const writeQueue = () => lsSet('mu-queue', { name: queueName, k: source(), q: queue.map(compact) });
+  const writeNow = () => {
     const t = nowTrack();
-    if (!t) { lsDel('mu-now'); return; }
-    lsSet('mu-now', {
-      cur: compact(t), i: cur, p: audio.currentTime || 0, d: audio.duration || 0,
-      pl: !!playing, k: source(), ts: Date.now(),
+    if (!t || t.local && t.dbId == null) lsDel('mu-now');
+    else lsSet('mu-now', {
+      cur: compact(t), i: cur, p: player.position, d: player.duration,
+      pl: player.status === 'playing', k: source(), ts: Date.now(),
     });
-    window.dispatchEvent(new Event('azi-now'));   // 同页导航控件即时刷新
+    window.dispatchEvent(new Event('azi-now'));
   };
-  let nowThrottle = 0;
-  let pendingSeek = 0;
-  let queueSig = '';
 
   const ICN_PLAY = '<svg class="icn" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
   const ICN_PAUSE = '<svg class="icn" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="4.6" height="16" rx="1.4"/><rect x="14.4" y="4" width="4.6" height="16" rx="1.4"/></svg>';
@@ -142,123 +112,132 @@
   const ICN_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
   const ICN_DISC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>';
 
-  /* ---------- 音源三选：iTunes 试听（默认）/ 网易云网关 / QQ 音乐网关 ---------- */
-  let apiUrl = (lsRaw('mu-api')).replace(/\/$/, '');
+  /* 在线曲库与已有的私人音源 */
+  let apiUrl = lsRaw('mu-api').replace(/\/$/, '');
   let apiCookie = lsRaw('mu-api-cookie');
-  let qqUrl = (lsRaw('mu-qq')).replace(/\/$/, '');
-  const source = () => {
-    const s = lsRaw('mu-source') || 'itunes';
-    if (s === 'ncm' && !apiUrl) return 'itunes';
-    if (s === 'qq' && !qqUrl) return 'itunes';
-    return s;
+  let qqUrl = lsRaw('mu-qq').replace(/\/$/, '');
+  const sourceNames = { audius: 'Audius', itunes: 'Apple 试听', qq: 'QQ 音乐', ncm: '网易云' };
+  const preferred = lsRaw('mu-source');
+  let provider = (preferred === 'qq' && qqUrl || preferred === 'ncm' && apiUrl || preferred === 'itunes') ? preferred : 'audius';
+  const source = () => provider;
+  const fetchJson = async (url, options = {}) => {
+    const request = new AbortController();
+    const timer = setTimeout(() => request.abort(), 12000);
+    try {
+      const response = await fetch(url, { signal: request.signal, ...options });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } finally { clearTimeout(timer); }
   };
-  const gwOn = () => source() !== 'itunes';
   /* 两个网关共用一把口令墙钥匙（公网网关不设防等于请全世界白嫖 VIP） */
   const qqKey = () => lsRaw('mu-qq-key');
   const gw = (path) =>
-    fetch(apiUrl + path + (path.includes('?') ? '&' : '?') + 'timestamp=' + Date.now()
+    fetchJson(apiUrl + path + (path.includes('?') ? '&' : '?') + 'timestamp=' + Date.now()
       + (apiCookie ? '&cookie=' + encodeURIComponent(apiCookie) : ''),
-      { headers: { 'X-Azi-Key': qqKey() } })
-      .then((r) => r.json());
+      { headers: { 'X-Azi-Key': qqKey() } });
   /* 不带 credentials：网关默认用服务端存的 cookie（data/cookie.json），
      浏览器无需回传凭证。去掉后跨域可用通配 *，file:// 本地也能测。 */
-  const qq = (path, opts) => fetch(qqUrl + path, {
+  const qq = (path, opts) => fetchJson(qqUrl + path, {
     ...opts,
     headers: { 'X-Azi-Key': qqKey(), ...(opts && opts.headers) },
-  }).then((r) => r.json());
-
-  const audio = new Audio();
-  audio.preload = 'metadata';
-  /* 网关模式不带 crossOrigin：音乐 CDN 无 CORS 头，带了整曲直接放不出；
-     代价是频谱可视化退回呼吸模式（initViz 同步跳过，防 taint 静音） */
-  audio.crossOrigin = gwOn() ? null : 'anonymous';
-
-  /* ---------- 本地曲库：IndexedDB 存 blob，关页不丢 ---------- */
-  const idb = () => new Promise((res, rej) => {
-    const rq = indexedDB.open('mu-local', 1);
-    rq.onupgradeneeded = () => rq.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
-    rq.onsuccess = () => res(rq.result);
-    rq.onerror = () => rej(rq.error);
   });
-  const idbAll = () => idb().then((db) => new Promise((res) => {
-    const rq = db.transaction('tracks').objectStore('tracks').getAll();
-    rq.onsuccess = () => res(rq.result || []);
-    rq.onerror = () => res([]);
-  })).catch(() => []);
-  const idbAdd = (row) => idb().then((db) => new Promise((res) => {
-    const rq = db.transaction('tracks', 'readwrite').objectStore('tracks').add(row);
-    rq.onsuccess = () => res(rq.result);
-    rq.onerror = () => res(null);
-  })).catch(() => null);
-  const idbDel = (id) => idb().then((db) => db.transaction('tracks', 'readwrite').objectStore('tracks').delete(id)).catch(() => {});
 
-  let plView = 0, plPlay = 0, cur = -1;
-  let errStreak = 0, errTimer = null;
+  let plView = PL_HOT, cur = -1, playNotice = '', lastPlayed = null;
   let loopOne = lsRaw('mu-loop') === '1';
   let lrcLines = [];
-  const durCache = {};
-
-  const tracksOf = (p) => PLAYLISTS[p].tracks;
-  const nowTrack = () => (cur >= 0 ? tracksOf(plPlay)[cur] : null);
-
+  const durCache = Object.create(null);
+  const unavailable = new Set(), failedCovers = new Set();
+  const tracksOf = (p) => p === PL_QUEUE ? queue : PLAYLISTS[p].tracks;
+  const nowTrack = () => queue[cur];
+  const player = createTransport({
+    change(status, note) {
+      playNotice = note;
+      const t = nowTrack();
+      if (status === 'error' && t) unavailable.add(favKey(t));
+      if (status === 'playing' && t) {
+        unavailable.delete(favKey(t));
+        initViz(t);
+        t.duration = player.duration || t.duration;
+        if (lastPlayed !== t) { pushHistory(t); lastPlayed = t; }
+      }
+      renderNow();
+      writeNow();
+    },
+    progress(position, duration, immediate) {
+      updateProgress(position, duration);
+      syncLyrics();
+      const time = performance.now();
+      if (immediate || (player.status === 'playing' && time - nowThrottle > 1000)) {
+        nowThrottle = time;
+        writeNow();
+      }
+    },
+    ended() {
+      if (nowTrack()?.preview) player.cue(compact(nowTrack()), false, 0, player.duration);
+      else step(loopOne ? 0 : 1);
+    },
+  });
+  const { audio } = player;
   const fmt = (s) => {
     if (!Number.isFinite(s)) return '0:00';
     const m = Math.floor(s / 60), x = Math.floor(s % 60);
     return m + ':' + String(x).padStart(2, '0');
   };
 
-  /* ---------- 音量与淡入淡出：硬切是原罪 ---------- */
-  const savedVol = parseInt(lsRaw('mu-vol'), 10);
-  let userVol = (Number.isNaN(savedVol) ? 70 : Math.min(100, Math.max(0, savedVol))) / 100;
-  let fadeF = 1, fadeTimer = null;
-  const applyVol = () => { audio.volume = Math.max(0, Math.min(1, userVol * fadeF)); };
-  const fade = (to, ms, done) => {
-    clearInterval(fadeTimer);
-    const from = fadeF, t0 = performance.now();
-    if (ms <= 0) { fadeF = to; applyVol(); if (done) done(); return; }
-    fadeTimer = setInterval(() => {
-      const k = Math.min(1, (performance.now() - t0) / ms);
-      fadeF = from + (to - from) * k;
-      applyVol();
-      if (k >= 1) { clearInterval(fadeTimer); if (done) done(); }
-    }, 30);
+  const attr = (s) => esc(s).replace(/"/g, '&quot;');
+  const imageOf = (t, large = false) => {
+    const src = large && t.imgBig || t.img;
+    return src && !failedCovers.has(src) && /^https:\/\//i.test(src)
+      ? `<img src="${attr(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+      : Object.hasOwn(COVER, t.cover) ? COVER[t.cover] : COVER.loc;
   };
-  applyVol();
-
-  /* ---------- 曲目单 ---------- */
-  const thumbOf = (t) => t.img ? `<img src="${t.img}" alt="" loading="lazy">` : COVER[t.cover || 'loc'];
-
-  const emptyText = (p) =>
-    PLAYLISTS[p].dynamic ? (gwOn() ? `搜点什么听听——${source() === 'qq' ? 'QQ 音乐' : '网易云'}网关已接管，整首伺候` : '搜点什么听听——iTunes 正版接口，30 秒管饱；想听整首去右上角设置')
-    : PLAYLISTS[p].fav ? '还没收藏——列表里点小心心，走的时候带上'
-    : PLAYLISTS[p].local ? '把硬盘里的歌导进来——存进浏览器仓库（IndexedDB），关页不丢'
-    : PLAYLISTS[p].history ? '还没听过歌——放几首，这儿记着你的足迹'
-    : '空空如也';
+  document.querySelector('.mu-window').addEventListener('error', (e) => {
+    if (e.target.matches?.('.mu-cover img,.thumb img')) {
+      failedCovers.add(e.target.getAttribute('src'));
+      e.target.outerHTML = COVER.loc;
+    }
+  }, true);
+  const emptyText = (p) => PLAYLISTS[p].fav ? '点歌曲旁的爱心，把喜欢的歌留在这里'
+    : PLAYLISTS[p].local ? '导入设备上的音乐，在此浏览器播放'
+    : PLAYLISTS[p].history ? '听过的歌曲会保存在这里' : '暂无曲目';
 
   const renderList = () => {
     const list = tracksOf(plView);
-    $('muSearch').hidden = !PLAYLISTS[plView].dynamic;
+    const online = plView === PL_HOT;
+    $('muSearch').hidden = !online;
     $('muImport').hidden = !PLAYLISTS[plView].local;
-    const op = PLAYLISTS[plView].opened && list.length;
-    $('muOpened').hidden = !op;
-    if (op) $('openName').textContent = PLAYLISTS[plView].name;
+    $('muOpened').hidden = !(PLAYLISTS[plView].opened && list.length);
+    if (!$('muOpened').hidden) $('openName').textContent = PLAYLISTS[plView].name;
+    $('searchFeedback').hidden = !online || !searchMessage;
+    $('searchMessage').textContent = searchMessage;
+    $('retrySearch').hidden = !searchFailed;
+    $('clearSearch').hidden = !hotQ;
+    $('trackList').setAttribute('aria-busy', String(online && searching));
     renderPager();
+    const key = nowTrack() && favKey(nowTrack());
+    const focused = document.activeElement?.closest('#trackList [data-i]')?.dataset.i;
     $('trackList').innerHTML = list.length
       ? list.map((t, i) => {
-          const isNow = plView === plPlay && i === cur;
+          const isNow = key && key === favKey(t);
+          const active = isNow && player.active;
+          const favorite = isFaved(t);
           const side = t.local
-            ? `<button class="del" data-del="${i}" aria-label="移除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`
-            : `<button class="fav ${isFaved(t) ? 'on' : ''}" data-fav="${i}" aria-label="收藏">${ICN_HEART}</button>`;
-          return `<li data-i="${i}" class="${isNow ? 'on' : ''}${isNow && !audio.paused ? ' playing' : ''}">
-            <span class="no">${String(i + 1).padStart(2, '0')}</span>
-            <span class="mu-eq"><i></i><i></i><i></i></span>
-            <span class="thumb">${thumbOf(t)}</span>
-            <span class="meta"><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span>
-            ${side}
-            <span class="dur">${durCache[t.src] || (t.ncmId ? durCache['ncm' + t.ncmId] : '') || (t.qqMid ? durCache['qq' + t.qqMid] : '') || '…'}</span>
+            ? (plView === PL_LOC ? `<button class="del" data-del="${i}" aria-label="移除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>` : '')
+            : `<button class="fav ${favorite ? 'on' : ''}" data-fav="${i}" aria-label="收藏 ${attr(t.title)}" aria-pressed="${favorite}">${ICN_HEART}</button>`;
+          const dur = unavailable.has(favKey(t)) ? '重试' : t.duration ? fmt(t.duration) : durCache[t.src] || durCache['ncm' + t.ncmId] || durCache['qq' + t.qqMid] || '…';
+          const promo = t.preview && /^https:\/\/(music|itunes)\.apple\.com\//.test(t.link) ? `<a class="store-link" title="在 Apple Music 中打开" aria-label="在 Apple Music 中打开" href="${attr(t.link)}" target="_blank" rel="noopener noreferrer">Apple Music ↗</a>` : '';
+          return `<li data-i="${i}" class="${isNow ? 'on' : ''}${active ? ' playing' : ''}">
+            <button class="track-select" aria-label="${active ? '暂停' : t.preview ? '试听' : '播放'} ${attr(t.title)}">
+              <span class="no">${String(i + 1).padStart(2, '0')}</span>
+              <span class="mu-eq"><i></i><i></i><i></i></span>
+              <span class="thumb">${imageOf(t)}</span>
+              <span class="meta"><b>${esc(t.title)}</b><span>${t.preview ? '试听 · ' : ''}${esc(t.sub)}</span></span>
+            </button>
+            ${promo}${side}<span class="dur">${dur}</span>
           </li>`;
         }).join('')
-      : `<li class="mu-empty">${emptyText(plView)}</li>`;
+      : online ? '' : `<li class="mu-empty">${emptyText(plView)}</li>`;
+    if (focused != null) $('trackList').children[focused]?.querySelector('.track-select')?.focus({preventScroll:true});
   };
 
   /* 时长预读小工具 */
@@ -266,9 +245,9 @@
     const probe = new Audio();
     probe.preload = 'metadata';
     probe.src = t.src;
-    probe.addEventListener('loadedmetadata', () => { durCache[t.src] = fmt(probe.duration); renderList(); });
+    probe.addEventListener('loadedmetadata', () => { t.duration = probe.duration; durCache[t.src] = fmt(probe.duration); renderList(); });
   };
-  tracksOf(0).forEach(probeDur);
+
 
   /* 启动时从 IndexedDB 捞回本地曲库 */
   const rowToTrack = (row) => ({
@@ -279,7 +258,7 @@
     local: true,
     dbId: row.id,
   });
-  idbAll().then((rows) => {
+  localTrack('getAll').catch(() => []).then((rows) => {
     if (!rows.length) return;
     rows.forEach((row) => {
       const t = rowToTrack(row);
@@ -287,114 +266,141 @@
       probeDur(t);
     });
     renderTabs();
-    renderList();
+    renderNow();
   });
 
-  /* ---------- 搜索（iTunes 官方接口）+ 分页 ---------- */
+  /* 推荐、搜索、翻页只替换浏览列表，较旧的请求不能覆盖新结果。 */
   let hotQ = '', hotPage = 0, hotMore = false, searching = false;
-
+  let searchMessage = '', searchFailed = false, requestId = 0;
   const renderPager = () => {
-    const show = PLAYLISTS[plView].dynamic && hotQ && (hotPage > 0 || hotMore);
-    $('muPager').hidden = !show;
-    if (!show) return;
-    $('pgInfo').textContent = `第 ${hotPage + 1} 页`;
+    $('muPager').hidden = plView !== PL_HOT || searching || !(hotPage > 0 || hotMore);
+    $('pgInfo').textContent = '第 ' + (hotPage + 1) + ' 页';
     $('pgPrev').disabled = hotPage === 0;
     $('pgNext').disabled = !hotMore;
   };
-
-  const doneSearch = (rows, more) => {
-    hotMore = more;
-    PLAYLISTS[PL_HOT].tracks = rows;
-    searching = false;
-    if (plView === PL_HOT) renderList();
+  const onlineTracks = async (q, page) => {
+    const params = new URLSearchParams({ limit: PAGE_SIZE, offset: page * PAGE_SIZE, app_name: 'Azi36' });
+    if (q) params.set('query', q);
+    const { data } = await fetchJson('https://api.audius.co/v1/tracks/' + (q ? 'search' : 'trending') + '?' + params);
+    return {
+      more: data.length >= PAGE_SIZE,
+      rows: data.filter((t) => t.id && t.is_streamable && !t.is_stream_gated && t.access?.stream !== false && t.is_available !== false && !t.is_delete)
+        .map((t) => ({
+          au: t.id, title: t.title, name: t.title, artist: t.user.name, duration: t.duration,
+          sub: [t.user.name, t.genre].filter(Boolean).join(' · '),
+          img: t.artwork?.['150x150'] || t.artwork?.['480x480'], imgBig: t.artwork?.['480x480'],
+          link: t.permalink ? 'https://audius.co' + t.permalink : 'https://audius.co',
+        })),
+    };
   };
-  const failSearch = () => {
-    searching = false;
-    if (plView === PL_HOT) $('trackList').innerHTML = '<li class="mu-empty">唱片行暂时联系不上，稍后再试</li>';
+  const previews = async (q, page) => {
+    const params = new URLSearchParams({ term: q, country: 'hk', media: 'music', entity: 'song', limit: PAGE_SIZE, offset: page * PAGE_SIZE });
+    const { results } = await fetchJson('https://itunes.apple.com/search?' + params);
+    return {
+      more: results.length === PAGE_SIZE,
+      rows: results.filter((r) => r.previewUrl && r.trackViewUrl).map((r) => ({
+        src: r.previewUrl, title: r.trackName, name: r.trackName, artist: r.artistName,
+        preview: true, link: r.trackViewUrl, sub: r.artistName + ' · ' + (r.collectionName || '单曲'),
+        img: r.artworkUrl100, imgBig: r.artworkUrl100?.replace('100x100', '600x600'), duration: 30,
+      })),
+    };
   };
-
-  const itunesSearch = (q, page) => {
-    if (searching) return;
+  const search = async (q = '', page = 0) => {
+    const id = ++requestId;
+    hotQ = q;
+    hotPage = page;
+    hotMore = false;
     searching = true;
-    hotQ = q; hotPage = page;
-    $('trackList').innerHTML = '<li class="mu-empty">正在翻唱片架……</li>';
-    $('muPager').hidden = true;
-
-    if (source() === 'qq') {
-      // QQ 网关：搜索，整曲直链播放时再取
-      qq(`/search?key=${encodeURIComponent(q)}&pageNo=${page + 1}&pageSize=${PAGE_SIZE}`)
-        .then((d) => {
-          const list = (d.data && d.data.list) || [];
-          const rows = list.map((s) => {
-            const t = {
-              qqMid: s.songmid,
-              title: s.songname,
-              name: s.songname,
-              artist: (s.singer && s.singer[0] && s.singer[0].name) || '',
-              sub: `${(s.singer || []).map((a) => a.name).join('/')} · ${s.albumname || '单曲'}`,
-              img: s.albummid ? `https://y.gtimg.cn/music/photo_new/T002R300x300M000${s.albummid}.jpg` : '',
-              imgBig: s.albummid ? `https://y.gtimg.cn/music/photo_new/T002R500x500M000${s.albummid}.jpg` : '',
-            };
-            if (s.interval) durCache['qq' + s.songmid] = fmt(s.interval);
-            return t;
-          });
-          doneSearch(rows, list.length >= PAGE_SIZE);
-        })
-        .catch(failSearch);
-      return;
+    searchFailed = false;
+    searchMessage = q ? '正在搜索…' : '正在加载在线曲库…';
+    // 首屏等候推荐时也能立刻点播原声，用户主动搜索时则只显示本次结果。
+    PLAYLISTS[PL_HOT].tracks = !q && !page && !nowTrack() ? tracksOf(0) : [];
+    renderList();
+    const query = q || (provider === 'audius' ? '' : '林俊杰');
+    try {
+      let results;
+      if (provider === 'audius') results = await onlineTracks(query, page);
+      else if (provider === 'itunes') results = await previews(query, page);
+      else if (provider === 'qq') {
+        const d = await qq('/search?key=' + encodeURIComponent(query) + '&pageNo=' + (page + 1) + '&pageSize=' + PAGE_SIZE);
+        const songs = d.data?.list;
+        if (!Array.isArray(songs)) throw new Error();
+        results = { rows: qqSongsToTracks(d), more: songs.length >= PAGE_SIZE };
+      } else {
+        const d = await gw('/cloudsearch?keywords=' + encodeURIComponent(query) + '&limit=' + PAGE_SIZE + '&offset=' + page * PAGE_SIZE);
+        const songs = d.result?.songs;
+        if (!Array.isArray(songs)) throw new Error();
+        results = { rows: songs.map((s) => ({
+          ncmId: s.id, title: s.name, name: s.name, artist: s.ar?.[0]?.name,
+          duration: s.dt / 1000, sub: (s.ar || []).map((a) => a.name).join('/') + ' · ' + (s.al?.name || '单曲'),
+          img: s.al?.picUrl && s.al.picUrl + '?param=200y200', imgBig: s.al?.picUrl && s.al.picUrl + '?param=600y600',
+        })), more: songs.length >= PAGE_SIZE };
+      }
+      if (id !== requestId) return;
+      hotMore = results.more;
+      PLAYLISTS[PL_HOT].tracks = results.rows;
+      searchMessage = results.rows.length ? '' : '当前音源没有可播结果，可换个音源或关键词';
+    } catch (e) {
+      if (id !== requestId) return;
+      searchFailed = true;
+      PLAYLISTS[PL_HOT].tracks = [];
+      searchMessage = sourceNames[provider] + ' 暂时无法连接';
     }
-
-    if (source() === 'ncm') {
-      // 网易云网关：搜索，整曲直链播放时再取
-      gw(`/cloudsearch?keywords=${encodeURIComponent(q)}&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`)
-        .then((d) => {
-          const songs = (d.result && d.result.songs) || [];
-          const rows = songs.map((s) => {
-            const pic = (s.al && s.al.picUrl) || '';
-            const t = {
-              ncmId: s.id,
-              title: s.name,
-              name: s.name,
-              artist: (s.ar && s.ar[0] && s.ar[0].name) || '',
-              sub: `${(s.ar || []).map((a) => a.name).join('/')} · ${(s.al && s.al.name) || '单曲'}`,
-              img: pic ? pic + '?param=200y200' : '',
-              imgBig: pic ? pic + '?param=600y600' : '',
-            };
-            if (s.dt) durCache['ncm' + s.id] = fmt(s.dt / 1000);
-            return t;
-          });
-          doneSearch(rows, songs.length >= PAGE_SIZE);
-        })
-        .catch(failSearch);
-      return;
+    if (id !== requestId) return;
+    searching = false;
+    if (!tracksOf(PL_HOT).length && !page) {
+      PLAYLISTS[PL_HOT].tracks = tracksOf(0);
+      searchMessage += '，下方可播放站内原声';
     }
-
-    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=cn&media=music&limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`)
-      .then((r) => r.json())
-      .then((d) => {
-        const rows = (d.results || []).filter((r) => r.previewUrl).map((r) => {
-          const t = {
-            src: r.previewUrl,
-            title: r.trackName,
-            name: r.trackName,
-            artist: r.artistName,
-            preview: true,   // 30 秒试听：歌词不做假同步
-            sub: `${r.artistName} · ${r.collectionName || '单曲'}`,
-            img: (r.artworkUrl100 || '').replace('100x100', '200x200'),
-            imgBig: (r.artworkUrl100 || '').replace('100x100', '600x600'),
-          };
-          durCache[t.src] = '0:30';
-          return t;
-        });
-        doneSearch(rows, (d.results || []).length >= PAGE_SIZE);
-      })
-      .catch(failSearch);
+    if (plView === PL_HOT) {
+      $('trackList').scrollTop = 0;
+      renderList();
+      if (!nowTrack()) renderNow();
+    }
   };
-
-  $('qBtn').addEventListener('click', () => { const q = $('qInput').value.trim(); if (q) itunesSearch(q, 0); });
-  $('qInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('qBtn').click(); });
-  $('pgPrev').addEventListener('click', () => { if (hotPage > 0) itunesSearch(hotQ, hotPage - 1); });
-  $('pgNext').addEventListener('click', () => { if (hotMore) itunesSearch(hotQ, hotPage + 1); });
+  let previousTab = PL_HOT;
+  const renderQueueLink = () => {
+    const link = $('muCount');
+    link.disabled = !queue.length;
+    link.setAttribute('aria-pressed', plView === PL_QUEUE && !$('library').hidden);
+    link.title = queue.length ? '播放队列 · ' + queue.length + ' 首' : '播放后可查看队列';
+    link.setAttribute('aria-label', link.title);
+  };
+  $('muCount').onclick = () => {
+    const leaving = plView === PL_QUEUE && !$('library').hidden;
+    if (plView !== PL_QUEUE) previousTab = plView;
+    plView = leaving ? previousTab : PL_QUEUE;
+    setView(false);
+    renderTabs();
+    renderNow();
+    const list = $('trackList'), selected = list.querySelector('li.on');
+    list.scrollTop = selected ? selected.offsetTop - list.offsetTop - list.clientHeight / 2 + selected.offsetHeight / 2 : 0;
+  };
+  const updateSources = () => {
+    const keys = ['audius', 'itunes'];
+    if (qqUrl) keys.push('qq');
+    if (apiUrl) keys.push('ncm');
+    $('provider').innerHTML = keys.map((k) => '<option value="' + k + '">' + sourceNames[k] + '</option>').join('');
+    $('provider').value = provider;
+    renderQueueLink();
+    $('qInput').placeholder = provider === 'itunes' ? '搜索 Apple Music 试听' : '搜索歌曲或音乐人';
+  };
+  const switchSource = (next, remember = true) => {
+    if (player.status === 'error') { cur = -1; player.cue(null, false); }
+    provider = next;
+    if (remember) lsPut('mu-source', next);
+    updateSources();
+    loadPlaza();
+    search($('qInput').value.trim());
+  };
+  $('provider').onchange = (e) => switchSource(e.target.value);
+  $('qInput').onsearch = () => { if (!$('qInput').value && hotQ) search(); };
+  $('qBtn').onclick = () => search($('qInput').value.trim());
+  $('qInput').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) $('qBtn').click(); };
+  $('clearSearch').onclick = () => { $('qInput').value = ''; search(); };
+  $('retrySearch').onclick = () => search(hotQ, hotPage);
+  $('pgPrev').onclick = () => { if (hotPage > 0) search(hotQ, hotPage - 1); };
+  $('pgNext').onclick = () => { if (hotMore) search(hotQ, hotPage + 1); };
 
   /* ---------- 本地导入：浏览器能解的都吃，解不了的把话说明白 ---------- */
   const EXT_MIME = {
@@ -405,33 +411,35 @@
   const SNOB_EXTS = ['ape', 'wma', 'wv', 'dsf', 'dff', 'aiff', 'aif', 'tta', 'tak', 'mka'];
 
   $('impBtn').addEventListener('click', () => $('impFile').click());
-  $('impFile').addEventListener('change', () => {
+  $('impFile').addEventListener('change', async () => {
     const files = [...$('impFile').files];
     $('impFile').value = '';
     if (!files.length) return;
     const probe = document.createElement('audio');
-    let added = 0;
-    const snubbed = [];
-    files.forEach((f) => {
+    const pending = [];
+    const skipped = [];
+    for (const f of files) {
       const ext = (f.name.split('.').pop() || '').toLowerCase();
-      const mime = f.type || EXT_MIME[ext] || '';
-      const playable = mime && probe.canPlayType(mime) !== '';
-      if (!playable || SNOB_EXTS.includes(ext)) { snubbed.push(`${f.name}（.${ext}）`); return; }
+      const mime = EXT_MIME[ext] || f.type;
+      if (!mime || !probe.canPlayType(mime) || SNOB_EXTS.includes(ext)) {
+        skipped.push(f.name);
+        continue;
+      }
       const row = { name: f.name, blob: f };
-      idbAdd(row).then((id) => {
-        row.id = id;
-        const t = rowToTrack(row);
-        PLAYLISTS[PL_LOC].tracks.push(t);
-        probeDur(t);
-        renderTabs();
-        renderList();
-      });
-      added += 1;
-    });
-    $('impNote').textContent = snubbed.length
-      ? `收下 ${added} 首；婉拒 ${snubbed.length} 首：${snubbed.slice(0, 3).join('、')}${snubbed.length > 3 ? '…' : ''}——APE/WMA/DSD 这类上古贵族格式浏览器不伺候，转成 FLAC/MP3 再来`
-      : `收下 ${added} 首，已入库（关页不丢）`;
-    renderList();
+      pending.push(localTrack('add', row).catch(() => null).then((id) => rowToTrack({ ...row, id })));
+    }
+    $('impNote').textContent = '正在导入…';
+    const added = await Promise.all(pending);
+    const temporary = added.filter((t) => t.dbId == null).length;
+    tracksOf(PL_LOC).push(...added);
+    added.forEach(probeDur);
+    $('impNote').textContent = [
+      added.length && '已导入 ' + added.length + ' 首',
+      temporary && '浏览器未能保存，其中 ' + temporary + ' 首仅本次可播',
+      skipped.length && '当前浏览器不支持 ' + skipped.slice(0, 3).join('、'),
+    ].filter(Boolean).join(' · ');
+    renderTabs();
+    renderNow();
   });
 
   /* ---------- 歌词：本地 LRC 优先，搜来的歌问 LRCLIB（免费开放接口） ---------- */
@@ -444,7 +452,7 @@
   };
 
   const renderLyrics = () => {
-    const t = nowTrack();
+    const t = nowTrack() || firstInView();
     if (t && !t.lrc && !t.plain && !t.lrcTried && t.artist) {
       t.lrcTried = true;
       $('lyricsBox').innerHTML = '<p class="lrc-empty">找词中……</p>';
@@ -452,7 +460,7 @@
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => { if (d) { t.lrc = d.syncedLyrics || null; t.plain = d.plainLyrics || null; } })
         .catch(() => {})
-        .finally(() => { if (nowTrack() === t) renderLyrics(); });
+        .finally(() => { if ((nowTrack() || firstInView()) === t) { renderLyrics(); syncLyrics(); } });
       return;
     }
     /* 30 秒试听是从整首里剪的，时间轴对不上——给整词自己看，不做假同步 */
@@ -460,7 +468,7 @@
       lrcLines = [];
       const lines = t.lrc ? parseLrc(t.lrc).map((l) => l.text) : t.plain.split('\n');
       $('lyricsBox').innerHTML =
-        '<p class="lrc-note">试听只有中段 30 秒，对不上时间轴——整词奉上，自己跟</p>' +
+        '<p class="lrc-note">试听片段仅显示完整歌词，时间轴不同步</p>' +
         lines.map((l) => `<p>${esc(l) || '…'}</p>`).join('');
       return;
     }
@@ -470,392 +478,320 @@
     } else if (t && t.plain) {
       $('lyricsBox').innerHTML = t.plain.split('\n').map((l) => `<p>${esc(l) || '…'}</p>`).join('');
     } else {
-      $('lyricsBox').innerHTML = `<p class="lrc-empty">${t ? (t.artist ? '这首没找到词——纯欣赏' : '纯音乐 · 闭眼听') : '还没放歌'}</p>`;
+      $('lyricsBox').innerHTML = `<p class="lrc-empty">${t ? (t.artist ? '暂无歌词' : '纯音乐 · 闭眼听') : '还没放歌'}</p>`;
     }
   };
 
   const syncLyrics = () => {
     if (!lrcLines.length || $('lyricsBox').hidden) return;
     let idx = -1;
-    for (let i = 0; i < lrcLines.length; i++) { if (audio.currentTime >= lrcLines[i].t) idx = i; else break; }
+    for (let i = 0; i < lrcLines.length; i++) { if (player.position >= lrcLines[i].t) idx = i; else break; }
     const onEl = $('lyricsBox').querySelector('p.on');
     const tgt = $('lyricsBox').querySelector(`p[data-l="${idx}"]`);
     if (onEl && onEl !== tgt) onEl.classList.remove('on');
     if (tgt && tgt !== onEl) {
       tgt.classList.add('on');
-      tgt.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      const box = $('lyricsBox');
+      box.scrollTo({ top: box.scrollTop + tgt.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2 + tgt.clientHeight / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   };
 
   const setView = (lrc) => {
-    $('disc').hidden = lrc;
-    $('lyricsBox').hidden = !lrc;
-    $('viewDisc').classList.toggle('on', !lrc);
-    $('viewLrc').classList.toggle('on', lrc);
+    $('lyricView').hidden = $('lyricsBox').hidden = !lrc;
+    $('library').hidden = lrc;
+    $('viewLrc').setAttribute('aria-pressed', lrc);
+    renderQueueLink();
     if (lrc) { renderLyrics(); syncLyrics(); }
+    const panel = lrc ? $('lyricView') : $('library');
+    if (panel.getBoundingClientRect().top > innerHeight * .55) panel.scrollIntoView({block:'start'});
   };
-  $('viewDisc').addEventListener('click', () => setView(false));
-  $('viewLrc').addEventListener('click', () => setView(true));
+  $('viewDisc').onclick = () => setView(false);
+  $('viewLrc').onclick = () => setView($('lyricView').hidden);
 
   /* ---------- 播放控制 ---------- */
+  const firstInView = () => tracksOf(plView)[0] || tracksOf(0)[0];
   const renderNow = () => {
-    const t = nowTrack();
-    $('coverBox').innerHTML = t
-      ? (t.imgBig || t.img ? `<img src="${t.imgBig || t.img}" alt="">` : COVER[t.cover || 'loc'])
-      : COVER.aim;
-    $('nowTitle').textContent = t ? t.title : '—';
-    $('nowSub').textContent = t ? t.sub : '选一首开始';
-    $('playBtn').innerHTML = audio.paused ? ICN_PLAY : ICN_PAUSE;
-    $('disc').classList.toggle('spin', !!t && !audio.paused);
+    renderQueueLink();
+    const t = nowTrack() || firstInView();
+    const key = favKey(t);
+    if ($('coverBox').dataset.key !== key) {
+      $('coverBox').dataset.key = key;
+      $('coverBox').innerHTML = imageOf(t, true);
+    }
+    $('nowTitle').textContent = t.title;
+    $('nowTitle').title = t.title;
+    $('jumpTrack').textContent = [t.title, t.artist].filter(Boolean).join(' · ');
+    $('nowSub').textContent = playNotice || t.sub;
+    $('nowSub').title = $('nowSub').textContent;
+    const failed = player.status === 'error';
+    $('nowSub').classList.toggle('has-error', failed);
+    $('listenElsewhere').hidden = !failed;
+    $('tryPreview').hidden = !t.au && !t.qqMid && !t.ncmId;
+    $('playBtn').innerHTML = player.active ? ICN_PAUSE : ICN_PLAY;
+    $('playBtn').setAttribute('aria-label', player.active ? '暂停' : player.status === 'error' ? '重试播放' : '播放');
+    turntable?.state(key, $('playBtn').getAttribute('aria-label'));
+    $('nowFav').hidden = Boolean(t.local);
+    $('nowFav').classList.toggle('on', isFaved(t));
+    $('nowFav').setAttribute('aria-pressed', isFaved(t));
+    $('nowFav').title = isFaved(t) ? '取消收藏' : '收藏';
+    const origin = $('songOrigin');
+    origin.hidden = !t.link || !/^https:\/\/(?:audius\.co|music\.apple\.com|itunes\.apple\.com)\//i.test(t.link);
+    if (!origin.hidden) {
+      origin.href = t.link;
+      origin.textContent = t.au ? 'Audius ↗' : '在 Apple Music 中打开 ↗';
+    }
+    if (!nowTrack()) updateProgress(0, t.duration || 0);
     renderList();
-    if (!$('lyricsBox').hidden) renderLyrics();
-    if (t && 'mediaSession' in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: t.title, artist: t.artist || 'Azi36', album: PLAYLISTS[plPlay].name,
-      });
+    if (!$('lyricsBox').hidden) { renderLyrics(); syncLyrics(); }
+    if (nowTrack() && 'mediaSession' in navigator && window.MediaMetadata) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist || 'Azi36', album: queueName });
+        navigator.mediaSession.playbackState = player.status === 'playing' ? 'playing' : 'paused';
+      } catch (e) { /* 系统媒体控件不可用时仍可直接播放 */ }
     }
   };
-
-  const load = (p, i, andPlay) => {
-    clearTimeout(errTimer);
-    const n = tracksOf(p).length;
-    if (!n) return;
-    const startSrc = (u) => {
-      audio.src = u;
-      if (andPlay) {
-        fadeF = 0; applyVol();
-        audio.play().catch(() => {});
-        fade(1, 700);   // 缓入
-      }
-      renderNow();
-    };
-    const doSwitch = () => {
-      plPlay = p;
-      cur = ((i % n) + n) % n;
-      const t = tracksOf(p)[cur];
-      const sig = plPlay + ':' + n + ':' + source();
-      if (sig !== queueSig) { writeQueue(); queueSig = sig; }
-      if (andPlay) pushHistory(t);
-      if (t.src) return startSrc(t.src);
-      if (t.qqMid && qqUrl) {
-        renderNow();
-        $('nowSub').textContent = '取整曲直链中……';
-        qq(`/song/url?id=${t.qqMid}`)
-          .then((d) => {
-            const u = typeof d.data === 'string' ? d.data : '';
-            if (!u) { $('nowSub').textContent = '这首拿不到整曲——cookie 过期或需要 VIP（设置里重新登记）'; return; }
-            t.src = u.replace(/^http:/, 'https:');
-            durCache[t.src] = durCache['qq' + t.qqMid] || '…';
-            startSrc(t.src);
-          })
-          .catch(() => { $('nowSub').textContent = 'QQ 网关没接住，稍后再试'; });
-        return;
-      }
-      if (t.ncmId && apiUrl) {
-        // 网关曲目：播放时才取直链
-        renderNow();
-        $('nowSub').textContent = '取整曲直链中……';
-        gw(`/song/url/v1?id=${t.ncmId}&level=exhigh`)
-          .then((d) => {
-            const u = d.data && d.data[0] && d.data[0].url;
-            if (!u) { $('nowSub').textContent = '这首拿不到整曲——可能要登录或开 VIP（右上角设置扫码）'; return; }
-            t.src = u.replace(/^http:/, 'https:');
-            durCache[t.src] = durCache['ncm' + t.ncmId] || '…';
-            startSrc(t.src);
-          })
-          .catch(() => { $('nowSub').textContent = '网关没接住，稍后再试'; });
-      }
-    };
-    if (!audio.paused) fade(0, 160, doSwitch);   // 先缓出再换
-    else doSwitch();
+  const updateProgress = (position, duration) => {
+    const fraction = duration ? Math.min(1, position / duration) : 0;
+    $('progBar').style.setProperty('--played', fraction * 100 + '%');
+    turntable?.progress(fraction);
+    $('tCur').textContent = fmt(position);
+    $('tDur').textContent = fmt(duration);
+    $('progWrap').setAttribute('aria-valuenow', Math.floor(position));
+    $('progWrap').setAttribute('aria-valuemax', Math.floor(duration));
+    $('progWrap').setAttribute('aria-valuetext', fmt(position) + ' / ' + fmt(duration));
   };
-
-  const toggle = () => {
-    if (cur < 0) return load(plView, 0, true);
-    if (audio.paused) { audio.play().catch(() => {}); fade(1, 450); }
-    else { clearTimeout(errTimer); errStreak = 0; fade(0, 280, () => { audio.pause(); fadeF = 1; }); }
+  const playIndex = (index, auto = true, position = 0, duration = 0) => {
+    if (!queue.length) return;
+    cur = (index + queue.length) % queue.length;
+    const t = nowTrack();
+    const c = compact(t);
+    if (t.local && t.src) c.u = t.src;
+    player.cue(c, auto, position, duration);
   };
+  const select = (p, i, auto = true) => {
+    if (!tracksOf(p).length) p = 0;
+    played.length = 0;
+    queue = tracksOf(p).slice();
+    queueName = tracksOf(p) === tracksOf(0) ? PLAYLISTS[0].name : PLAYLISTS[p].name;
+    writeQueue();
+    playIndex(i, auto);
+  };
+  const prepare = () => { if (!nowTrack()) select(plView, 0, false); };
+  let shuffle = false;
+  const played = [];
+  const step = (by) => {
+    if (!nowTrack()) return select(plView, by);
+    let i = (cur + by + queue.length) % queue.length;
+    if (shuffle && by && queue.length > 1) {
+      if (by < 0 && played.length) i = played.pop();
+      else {
+        if (by > 0) played.push(cur);
+        if (played.length > 80) played.shift();
+        i = (cur + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length;
+      }
+    }
+    playIndex(i, !queue[i].preview);
+  };
+  $('shuffleBtn').onclick = () => {
+    shuffle = !shuffle;
+    played.length = 0;
+    $('shuffleBtn').setAttribute('aria-pressed', shuffle);
+    $('shuffleBtn').title = shuffle ? '关闭随机播放' : '随机播放';
+    if (shuffle && loopOne) $('loopBtn').click();
+  };
+  const play = () => nowTrack() ? player.play() : select(plView, 0);
+  const toggle = () => player.active ? player.pause() : play();
+  $('tryPreview').onclick = () => {
+    const t = nowTrack();
+    if (!t) return;
+    $('qInput').value = (tracksOf(PL_HOT).includes(t) && hotQ) || t.title;
+    setView(false);
+    plView = PL_HOT;
+    renderTabs();
+    switchSource('itunes', false);
+    $('muSearch').scrollIntoView({ block: 'nearest' });
+  };
+  $('tryOriginal').onclick = () => {
+    setView(false);
+    plView = 0;
+    renderTabs();
+    select(0, 0);
+  };
+  $('playBtn').onclick = toggle;
+  $('prevBtn').onclick = () => step(-1);
+  $('nextBtn').onclick = () => step(1);
 
-  $('playBtn').addEventListener('click', toggle);
-  $('prevBtn').addEventListener('click', () => load(plPlay, cur - 1, true));
-  $('nextBtn').addEventListener('click', () => load(plPlay, cur + 1, true));
-
-  $('plTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
+  $('plTabs').onclick = (e) => {
+    const b = e.target.closest('[data-p]');
     if (!b) return;
     plView = Number(b.dataset.p);
     renderTabs();
-    renderList();
-    if (PLAYLISTS[plView].dynamic && !tracksOf(plView).length && !hotQ) {
-      const seed = HOT_SEEDS[Math.floor(Math.random() * HOT_SEEDS.length)];
-      $('qInput').placeholder = `搜歌 / 搜歌手（垫场：${seed}）`;
-      itunesSearch(seed, 0);
-    }
-  });
+    renderNow();
+    $('trackList').scrollTop = 0;
+  };
 
-  $('trackList').addEventListener('click', (e) => {
-    const delBtn = e.target.closest('.del');
-    if (delBtn) {
-      const i = Number(delBtn.dataset.del);
-      const t = tracksOf(PL_LOC)[i];
-      if (!t) return;
-      if (t.dbId != null) idbDel(t.dbId);
-      if (plPlay === PL_LOC && i === cur && !audio.paused) { audio.pause(); cur = -1; }
-      try { URL.revokeObjectURL(t.src); } catch (err) { /* 已经散了 */ }
-      tracksOf(PL_LOC).splice(i, 1);
-      if (plPlay === PL_LOC && cur > i) cur -= 1;
-      renderTabs();
-      renderList();
-      return;
+  const removeLocal = async (i) => {
+    played.length = 0;
+    const list = tracksOf(PL_LOC), t = list[i];
+    if (!t) return;
+    if (t.dbId != null) {
+      try { await localTrack('delete', t.dbId); }
+      catch (e) { $('impNote').textContent = '未能移除本地文件，请重试'; return; }
     }
-    const favBtn = e.target.closest('.fav');
-    if (favBtn) {
-      const t = tracksOf(plView)[Number(favBtn.dataset.fav)];
-      if (!t) return;
-      if (isFaved(t)) {
-        PLAYLISTS[PL_FAV].tracks = PLAYLISTS[PL_FAV].tracks.filter((x) => favKey(x) !== favKey(t));
+    if (!list.includes(t)) return;
+    list.splice(list.indexOf(t), 1);
+    const key = favKey(t);
+    const keep = (x) => favKey(x) !== key;
+    const active = nowTrack();
+    const inQueue = queue.findIndex((x) => !keep(x));
+    if (inQueue >= 0) {
+      queue.splice(inQueue, 1);
+      writeQueue();
+      if (active && !keep(active)) {
+        cur = -1;
+        player.cue(null, false);
       } else {
-        addFav(t);
+        cur = queue.indexOf(active);
+        writeNow();
       }
-      saveFavs();
-      renderList();
-      return;
     }
-    const li = e.target.closest('li');
-    if (!li || li.dataset.i === undefined) return;
+    PLAYLISTS[PL_HIST].tracks = tracksOf(PL_HIST).filter(keep);
+    PLAYLISTS[PL_OPEN].tracks = tracksOf(PL_OPEN).filter(keep);
+    saveHistory();
+    URL.revokeObjectURL(t.src);
+    renderTabs();
+    renderNow();
+  };
+  const toggleFavorite = t => {
+    if (isFaved(t)) PLAYLISTS[PL_FAV].tracks = tracksOf(PL_FAV).filter(x => favKey(x) !== favKey(t));
+    else addFav(t);
+    saveFavs();
+    renderTabs();
+    renderNow();
+  };
+  $('nowFav').innerHTML = ICN_HEART;
+  $('nowFav').onclick = () => toggleFavorite(nowTrack() || firstInView());
+  $('trackList').onclick = (e) => {
+    const li = e.target.closest('[data-i]');
+    if (!li || e.target.closest('a')) return;
     const i = Number(li.dataset.i);
-    if (plView === plPlay && i === cur) toggle();
-    else load(plView, i, true);
-  });
+    const t = tracksOf(plView)[i];
+    if (!t) return;
+    if (e.target.closest('.del')) return removeLocal(i);
+    if (e.target.closest('.fav')) return toggleFavorite(t);
+    if (nowTrack() && favKey(t) === favKey(nowTrack())) toggle();
+    else select(plView, i);
+  };
 
-  audio.addEventListener('play', () => { initViz(); renderNow(); writeNow(true); });
-  audio.addEventListener('pause', () => { renderNow(); writeNow(false); });
-  audio.addEventListener('playing', () => { errStreak = 0; });
-  audio.addEventListener('ended', () => {
-    if (loopOne) { audio.currentTime = 0; audio.play().catch(() => {}); fade(1, 300); }
-    else load(plPlay, cur + 1, true);
-  });
-  audio.addEventListener('error', () => {
-    if (cur < 0) return;
-    errStreak += 1;
-    if (errStreak >= Math.min(3, tracksOf(plPlay).length)) {
-      $('nowSub').textContent = '连着几首都放不出来，先歇了——多半是网络把外链掐了';
-      $('playBtn').innerHTML = ICN_PLAY;
-      $('disc').classList.remove('spin');
-      return;
-    }
-    $('nowSub').textContent = '这首加载失败，试下一首';
-    clearTimeout(errTimer);
-    errTimer = setTimeout(() => load(plPlay, cur + 1, true), 800);
-  });
-  audio.addEventListener('loadedmetadata', () => {
-    const t = nowTrack();
-    if (t) { durCache[t.src] = fmt(audio.duration); renderList(); }
-    if (pendingSeek > 0 && audio.duration) {   // 记忆退出：跳回断点
-      try { audio.currentTime = Math.min(pendingSeek, audio.duration - 1); } catch (e) { /* 拒了就从头 */ }
-      pendingSeek = 0;
-    }
-  });
-
-  audio.addEventListener('timeupdate', () => {
-    const p = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-    $('progBar').style.width = p + '%';
-    $('tCur').textContent = fmt(audio.currentTime);
-    $('tDur').textContent = fmt(audio.duration);
-    syncLyrics();
-    const nowMs = performance.now();
-    if (!audio.paused && nowMs - nowThrottle > 1000) { nowThrottle = nowMs; writeNow(true); }
-  });
-  $('progWrap').addEventListener('pointerdown', (e) => {
-    if (!audio.duration) return;
-    const r = $('progWrap').getBoundingClientRect();
-    audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration;
-  });
+  const bar = $('progWrap');
+  const scrub = (e) => {
+    const rect = bar.getBoundingClientRect();
+    player.seek((e.clientX - rect.left) / rect.width * player.duration);
+  };
+  bar.onpointerdown = (e) => {
+    if (e.button !== 0) return;
+    prepare();
+    bar.setPointerCapture(e.pointerId);
+    scrub(e);
+  };
+  bar.onpointermove = (e) => { if (bar.hasPointerCapture(e.pointerId)) scrub(e); };
+  bar.onkeydown = (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    prepare();
+    const points = { ArrowLeft: player.position - 5, ArrowRight: player.position + 5, Home: 0, End: player.duration };
+    e.preventDefault();
+    player.seek(points[e.key]);
+  };
 
   const renderLoop = () => {
     $('loopBtn').innerHTML = loopOne ? ICN_LOOP1 : ICN_LOOP;
-    $('loopBtn').classList.toggle('one', loopOne);
+    $('loopBtn').setAttribute('aria-pressed', loopOne);
     $('loopBtn').title = loopOne ? '单曲循环' : '列表循环';
   };
   $('loopBtn').addEventListener('click', () => {
+    if (shuffle) $('shuffleBtn').click();
     loopOne = !loopOne;
     lsPut('mu-loop', loopOne ? '1' : '0');
     renderLoop();
   });
 
-  $('vol').value = Math.round(userVol * 100);
-  $('vol').addEventListener('input', () => {
-    userVol = $('vol').value / 100;
-    lsPut('mu-vol', $('vol').value);
-    applyVol();
-  });
+  let previousVolume = audio.volume || .7;
+  const renderVolume = () => {
+    const silent = audio.volume === 0 || audio.muted;
+    const value = silent ? 0 : Math.round(audio.volume * 100);
+    $('vol').value = $('gain').value = value;
+    $('vol').style.setProperty('--volume', value + '%');
+    $('deck').style.setProperty('--gain', (value * 2.7 - 135) + 'deg');
+    $('mute').setAttribute('aria-label', silent ? '取消静音' : '静音');
+    $('mute').setAttribute('aria-pressed', silent);
+    $('mute').title = silent ? '已静音，点击恢复声音' : '静音';
+    $('muteText').hidden = !silent;
+  };
+  const setVolume = (value) => {
+    if (audio.volume) previousVolume = audio.volume;
+    audio.volume = value;
+    audio.muted = value === 0;
+    lsPut('mu-vol', String(Math.round(value * 100)));
+    renderVolume();
+  };
+  $('vol').oninput = () => setVolume(Number($('vol').value) / 100);
+  $('mute').onclick = () => setVolume(audio.muted || audio.volume === 0 ? previousVolume : 0);
+  audio.addEventListener('volumechange', renderVolume);
+  renderVolume();
 
   if ('mediaSession' in navigator) {
     try {
-      navigator.mediaSession.setActionHandler('previoustrack', () => load(plPlay, cur - 1, true));
-      navigator.mediaSession.setActionHandler('nexttrack', () => load(plPlay, cur + 1, true));
-      navigator.mediaSession.setActionHandler('play', toggle);
-      navigator.mediaSession.setActionHandler('pause', toggle);
-    } catch (e) { /* 不支持就算了 */ }
+      navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+      navigator.mediaSession.setActionHandler('play', play);
+      navigator.mediaSession.setActionHandler('pause', player.pause);
+      navigator.mediaSession.setActionHandler('seekto', (e) => player.seek(e.seekTime));
+    } catch (e) { /* 媒体快捷键为可选能力 */ }
   }
 
   const renderTabs = () => {
-    $('plTabs').innerHTML = PLAYLISTS.map((p, i) =>
-      ((p.opened || p.history) && !p.tracks.length)   // 「歌单」「历史」空着时先藏
-        ? ''
-        : `<button class="${i === plView ? 'on' : ''}" data-p="${i}">${esc(p.name)}<i>${p.dynamic ? '' : p.tracks.length}</i></button>`).join('');
+    const inQueue = plView === PL_QUEUE;
+    $('plTabs').innerHTML = inQueue
+      ? '<button id="queueBack" aria-label="返回曲库" data-p="' + previousTab + '">‹ 曲库</button><strong>播放队列 · ' + queue.length + '</strong>'
+      : [PL_HOT, 0, PL_FAV, PL_LOC, PL_HIST, PL_OPEN].map(i => {
+        const p = PLAYLISTS[i];
+        if (p.opened && !p.tracks.length) return '';
+        const label = p.opened ? '歌单' : p.name;
+        return '<button class="' + (i === plView ? 'on' : '') + '" data-p="' + i + '" aria-pressed="' + (i === plView) + '">' + label + '</button>';
+      }).join('');
   };
 
-  /* ---------- 律动背景：Threads（WebGL 流动丝线，移植自 reactbits），振幅随音乐 ---------- */
-  // 自产/iTunes 能读真频谱；网关曲（QQ/网易云）进 WebAudio 会被静音，故只在非网关时接分析器
-  let actx = null, analyser = null, freq = null;
-  const initViz = () => {
-    if (gwOn()) return;
-    if (actx) { if (actx.state === 'suspended') actx.resume().catch(() => {}); return; }
+  // 只旁听站内原声和本地文件。可视化失效或远端音频无 CORS 时，原生输出保持独立。
+  let actx, analyser, freq, tap;
+  const initViz = (t) => {
+    if (tap) tap.disconnect();
+    tap = analyser = freq = null;
+    if (!audio.captureStream || !(t.local || t.src?.startsWith('../games/'))) return;
     try {
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = actx.createMediaElementSource(audio);
+      actx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      tap = actx.createMediaStreamSource(audio.captureStream());
       analyser = actx.createAnalyser();
-      analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.8;
-      src.connect(analyser); analyser.connect(actx.destination);
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = .8;
+      tap.connect(analyser);
       freq = new Uint8Array(analyser.frequencyBinCount);
     } catch (e) { analyser = null; }
   };
-  const canvas = $('viz');
-  (() => {
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true })
-      || canvas.getContext('experimental-webgl', { alpha: true });
-    if (!gl) { canvas.style.display = 'none'; return; }   // 没 WebGL 就别硬顶，宁可没有
+  const turntable = window.createTurntable?.({
+    player, toggle, prepare,
+    levels() {
+      if (!analyser || !freq) return null;
+      analyser.getByteFrequencyData(freq);
+      return [Math.max(...freq.subarray(0, 12)) / 255, Math.max(...freq.subarray(12)) / 255];
+    },
+  });
 
-    const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}';
-    const FRAG = `precision highp float;
-      uniform float iTime; uniform vec2 iResolution; uniform vec3 uColor;
-      uniform float uAmplitude; uniform float uDistance; uniform vec2 uMouse;
-      vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
-      vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
-      vec2 fade(vec2 t){return t*t*t*(t*(t*6.0-15.0)+10.0);}
-      float perlin(vec2 P){
-        vec4 Pi=floor(P.xyxy)+vec4(0.0,0.0,1.0,1.0);vec4 Pf=fract(P.xyxy)-vec4(0.0,0.0,1.0,1.0);
-        Pi=mod(Pi,289.0);vec4 ix=Pi.xzxz;vec4 iy=Pi.yyww;vec4 fx=Pf.xzxz;vec4 fy=Pf.yyww;
-        vec4 i=permute(permute(ix)+iy);vec4 gx=2.0*fract(i*0.0243902439)-1.0;vec4 gy=abs(gx)-0.5;
-        vec4 tx=floor(gx+0.5);gx=gx-tx;
-        vec2 g00=vec2(gx.x,gy.x);vec2 g10=vec2(gx.y,gy.y);vec2 g01=vec2(gx.z,gy.z);vec2 g11=vec2(gx.w,gy.w);
-        vec4 nrm=1.79284291400159-0.85373472095314*vec4(dot(g00,g00),dot(g01,g01),dot(g10,g10),dot(g11,g11));
-        g00*=nrm.x;g01*=nrm.y;g10*=nrm.z;g11*=nrm.w;
-        float n00=dot(g00,vec2(fx.x,fy.x));float n10=dot(g10,vec2(fx.y,fy.y));
-        float n01=dot(g01,vec2(fx.z,fy.z));float n11=dot(g11,vec2(fx.w,fy.w));
-        vec2 fx2=fade(Pf.xy);vec2 nx=mix(vec2(n00,n01),vec2(n10,n11),fx2.x);
-        return 2.3*mix(nx.x,nx.y,fx2.y);
-      }
-      const float LW=3.5; const float LB=8.0;
-      float px(float c){return (1.0/max(iResolution.x,iResolution.y))*c;}
-      float lineFn(vec2 st,float w,float perc,vec2 mo,float t,float amp,float dist){
-        float sp=0.1+perc*0.4;
-        float an=smoothstep(sp,0.7,st.x);
-        float fa=an*0.5*amp*(1.0+(mo.y-0.5)*0.2);
-        float ts=t/10.0+(mo.x-0.5);
-        float bl=smoothstep(sp,sp+0.05,st.x)*perc;
-        float xn=mix(perlin(vec2(ts,st.x+perc)*2.5),perlin(vec2(ts,st.x+ts)*3.5)/1.5,st.x*0.3);
-        float y=0.5+(perc-0.5)*dist+xn/2.0*fa;
-        float ls=smoothstep(y+(w/2.0)+(LB*px(1.0)*bl),y,st.y);
-        float le=smoothstep(y,y-(w/2.0)-(LB*px(1.0)*bl),st.y);
-        return clamp((ls-le)*(1.0-smoothstep(0.0,1.0,pow(perc,0.3))),0.0,1.0);
-      }
-      void main(){
-        vec2 uv=gl_FragCoord.xy/iResolution;
-        float s=1.0;
-        for(int i=0;i<40;i++){ float perc=float(i)/40.0;
-          s*=(1.0-lineFn(uv,LW*px(1.0)*(1.0-perc),perc,uMouse,iTime,uAmplitude,uDistance)); }
-        float c=1.0-s;
-        gl_FragColor=vec4(uColor*c,c);
-      }`;
-
-    const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const prog = gl.createProgram();
-    gl.attachShader(prog, mk(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.style.display = 'none'; return; }
-    gl.useProgram(prog);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-    const U = (n) => gl.getUniformLocation(prog, n);
-    const uTime = U('iTime'), uRes = U('iResolution'), uCol = U('uColor'),
-      uAmp = U('uAmplitude'), uDist = U('uDistance'), uMouse = U('uMouse');
-
-    // 颜色跟主题：浅色用频道主色（白底上清晰），深色提亮成淡粉（暗底上发光）
-    const parseHex = (h) => {
-      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec((h || '').trim());
-      return m ? [parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255] : [0.84, 0.20, 0.52];
-    };
-    const isDark = () => {
-      const t = document.documentElement.getAttribute('data-theme');
-      return t === 'dark' ? true : t === 'light' ? false : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    };
-    let col = [0.84, 0.20, 0.52];
-    const updateColor = () => {
-      const b = parseHex(getComputedStyle(document.body).getPropertyValue('--brand'));
-      col = isDark()
-        ? [Math.min(1, b[0] * 0.5 + 0.5), Math.min(1, b[1] * 0.5 + 0.45), Math.min(1, b[2] * 0.5 + 0.5)]
-        : b;
-    };
-    updateColor();
-    try {
-      new MutationObserver(updateColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateColor);
-    } catch (e) { /* 老浏览器无所谓 */ }
-
-    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-    const resize = () => {
-      const w = Math.floor(window.innerWidth * DPR), h = Math.floor(window.innerHeight * DPR);
-      canvas.width = w; canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    };
-    window.addEventListener('resize', resize);
-    resize();
-
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);   // premultiplied
-    gl.clearColor(0, 0, 0, 0);
-
-    let amp = 0.9, level = 0;   // level=当前音乐能量(0-1)，amp=缓动后喂给着色器的振幅
-    const t0 = performance.now();
-    const frame = () => {
-      requestAnimationFrame(frame);
-      if (document.hidden) return;
-      const tt = (performance.now() - t0) / 1000;
-      const playing = !audio.paused && cur >= 0;
-      let target = 0;
-      if (playing) {
-        if (analyser && freq) {                       // 真频谱：取低中频能量
-          analyser.getByteFrequencyData(freq);
-          const n = Math.min(freq.length, 48);
-          let s = 0; for (let i = 0; i < n; i++) s += freq[i];
-          target = Math.min(1, (s / n / 255) * 1.05);
-        } else {                                       // 网关曲读不到谱：缓慢合成节拍顶着（放慢，别鬼畜）
-          target = 0.20 + 0.10 * Math.abs(Math.sin(tt * 0.55)) + 0.07 * Math.abs(Math.sin(tt * 0.9 + 1.0));
-        }
-      }
-      level += (target - level) * 0.05;                // 缓，避免跳
-      amp += ((0.9 + level * 0.5) - amp) * 0.04;        // 振幅回到 ~1（reactbits 的发散形），随乐轻呼吸
-      gl.uniform1f(uTime, tt * 0.6);                   // 流速降一档
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform3f(uCol, col[0], col[1], col[2]);
-      gl.uniform1f(uAmp, amp);
-      gl.uniform1f(uDist, 0.0);                        // 关键：0 → 丝线汇到一点再发散，不再摊成一条带
-      // 没有鼠标：x 极缓自漂防呆板，y 由音乐能量轻推
-      gl.uniform2f(uMouse, 0.5 + 0.07 * Math.sin(tt * 0.08), 0.5 + level * 0.12);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    requestAnimationFrame(frame);
-  })();
+  // 动效脚本未加载时，唱片点击和主播放器仍可用。
+  if (!turntable) {
+    $('disc').onclick = $('power').onclick = toggle;
+    $('gain').oninput = () => setVolume(Number($('gain').value) / 100);
+  }
 
   /* ---------- 设置：音源选择 + 双网关 ---------- */
   let qrTimer = null;
@@ -868,17 +804,18 @@
     $('qqUrl').value = qqUrl;
     $('qqKeyInput').value = qqKey();
     $('ncmKeyInput').value = qqKey();   // 两个网关共用一把口令
-    showPane(lsRaw('mu-source') || 'itunes');
+    showPane(provider);
     $('apiStatus').textContent = apiCookie ? '已登录（凭证存在本机）' : (apiUrl ? '网关已配置，未登录' : '');
     $('setModal').showModal();
   });
 
-  /* 分段切换：点哪个就选哪个音源（itunes 无需登记，点了立即启用） */
+  /* 公开音源可直接切换，私人网关验证成功后再启用。 */
   $('srcSeg').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     showPane(b.dataset.src);
-    if (b.dataset.src === 'itunes') lsPut('mu-source', 'itunes');
+    const next = b.dataset.src;
+    if (next === 'audius' || next === 'itunes') switchSource(next);
   });
 
   /* QQ 音乐：存地址 + 把粘来的 cookie 登记进网关（多脏都行，我来洗） */
@@ -886,7 +823,7 @@
     qqUrl = $('qqUrl').value.trim().replace(/\/$/, '');
     lsPut('mu-qq', qqUrl);
     lsPut('mu-qq-key', $('qqKeyInput').value.trim());
-    if (!qqUrl) { $('qqStatus').textContent = '已清除'; return; }
+    if (!qqUrl) { switchSource(provider === 'qq' ? 'audius' : provider); $('qqStatus').textContent = '已清除'; return; }
     const raw = $('qqCookie').value
       .replace(/^cookie:\s*/i, '')
       .replace(/[\r\n]+/g, ' ')
@@ -895,7 +832,7 @@
     if (!raw) {
       // 只存地址：测个连通性
       $('qqStatus').textContent = '测试中……';
-      qq('/user/cookie').then(() => { $('qqStatus').textContent = '网关在线 ✓ 还差 cookie'; })
+      qq('/user/cookie').then(() => { switchSource('qq'); $('qqStatus').textContent = '已连接 QQ 音乐网关'; })
         .catch(() => { $('qqStatus').textContent = '连不上网关——地址不对或还没部署'; });
       return;
     }
@@ -914,9 +851,9 @@
     })
       .then((d) => {
         if (!d || d.result !== 100) throw 0;
-        $('qqStatus').textContent = '登记成功 ✓ 已设为当前音源——刷新页面即整首';
+        $('qqStatus').textContent = '已选择 QQ 音乐';
         $('qqCookie').value = '';
-        lsPut('mu-source', 'qq');   // 添加即启用
+        switchSource('qq');
         // 抓 uin 存下来：拉「我的歌单」要显式带 id（网关默认读浏览器 cookie=空）
         const uin = ((raw.match(/\buin=([^;]+)/) || [])[1] || '').replace(/\D/g, '');
         if (uin) lsPut('mu-qq-uin', uin);
@@ -924,7 +861,8 @@
       })
       .catch(() => { $('qqStatus').textContent = '登记没成——连不上网关。若你是直接双击打开 HTML 的，浏览器会拦跨域，用本地服务器打开或等上线后再试'; });
   });
-  $('setClose').addEventListener('click', () => { clearInterval(qrTimer); $('setModal').close(); });
+  $('setClose').onclick = () => $('setModal').close();
+  $('setModal').onclose = () => clearInterval(qrTimer);
 
   const pollQr = (key) => {
     clearInterval(qrTimer);
@@ -934,9 +872,9 @@
           clearInterval(qrTimer);
           apiCookie = d.cookie || '';
           lsPut('mu-api-cookie', apiCookie);
-          lsPut('mu-source', 'ncm');   // 登录即启用
+          switchSource('ncm');
           $('qrArea').hidden = true;
-          $('apiStatus').textContent = '登录成功！已设为当前音源——刷新页面即整首';
+          $('apiStatus').textContent = '已选择网易云音乐';
         } else if (d.code === 800) {
           clearInterval(qrTimer);
           $('apiStatus').textContent = '二维码过期了，再点一次「保存并测试」';
@@ -953,7 +891,7 @@
     lsPut('mu-qq-key', $('ncmKeyInput').value.trim());   // 共用口令
     clearInterval(qrTimer);
     $('qrArea').hidden = true;
-    if (!apiUrl) { $('apiStatus').textContent = '已清除，回到 iTunes 免费源（刷新生效）'; return; }
+    if (!apiUrl) { switchSource(provider === 'ncm' ? 'audius' : provider); $('apiStatus').textContent = '已清除'; return; }
     $('apiStatus').textContent = '测试中……';
     gw('/login/qr/key').then((d) => {
       const key = d.data && d.data.unikey;
@@ -1009,6 +947,7 @@
       PLAYLISTS[PL_OPEN].tracks = rows;
       PLAYLISTS[PL_OPEN].name = name || '歌单';
       PLAYLISTS[PL_OPEN].openTid = String(tid);
+      setView(false);
       plView = PL_OPEN;
       renderTabs(); renderList();
       setPlaza('');
@@ -1036,9 +975,9 @@
   };
 
   const cardHtml = (p) => `
-    <div class="plaza-card" role="button" tabindex="0" data-tid="${esc(p.tid)}" data-name="${esc(p.name)}" title="${esc(p.name)}">
-      <span class="pc-cover">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : ICN_DISC}<em class="pc-play">${ICN_PLAY}</em><i class="pc-imp" data-imp="1" role="button" tabindex="0" aria-label="导入到收藏" title="全部导入收藏">${ICN_HEART}</i></span>
-      <b class="pc-name">${esc(p.name)}</b>
+    <div class="plaza-card" role="button" tabindex="0" data-tid="${attr(p.tid)}" data-name="${attr(p.name)}" title="${attr(p.name)}">
+      <span class="pc-cover">${p.cover ? `<img src="${attr(p.cover)}" alt="" loading="lazy">` : ICN_DISC}<em class="pc-play">${ICN_PLAY}</em><i class="pc-imp" data-imp="1" role="button" tabindex="0" aria-label="导入到收藏" title="全部导入收藏">${ICN_HEART}</i></span>
+      <b class="pc-name">${attr(p.name)}</b>
       <span class="pc-cnt">${p.count} 首</span>
     </div>`;
 
@@ -1051,7 +990,8 @@
 
   const loadPlaza = () => {
     const uin = lsRaw('mu-qq-uin');
-    if (source() !== 'qq' || !qqReady()) {
+    $('plazaSection').hidden = source() !== 'qq' || !qqReady();
+    if ($('plazaSection').hidden) {
       $('plazaSelf').hidden = true; $('plazaColl').hidden = true;
       $('plazaEmpty').hidden = false;
       $('plazaEmpty').textContent = '切到 QQ 音乐并登录后，你的自建/收藏歌单会摆在这；也能直接在上面粘一个歌单链接打开。';
@@ -1101,45 +1041,33 @@
     else { let n = 0; p.tracks.forEach((t) => { if (addFav(t)) n += 1; }); saveFavs(); renderTabs(); setPlaza(n ? `已收 ${n} 首 ♥` : '都收过了'); }
   });
 
-  /* 记忆退出：开页从上次断点把队列和进度接上（能续播就 cue 好，自动播被拦就停在断点等点一下） */
-  const restoreNow = () => {
-    const now = lsGet('mu-now'), q = lsGet('mu-queue');
-    if (!now || !now.cur || now.cur.loc) return;
-    if (!(q && q.q && q.q.length && q.k === source())) return;   // 音源不一致/无队列：不硬续
-    PLAYLISTS[PL_OPEN].tracks = q.q.map(expand);
-    PLAYLISTS[PL_OPEN].name = q.name || '继续播放';
-    PLAYLISTS[PL_OPEN].openTid = null;
-    plView = PL_OPEN; plPlay = PL_OPEN;
-    cur = Math.max(0, Math.min(now.i || 0, PLAYLISTS[PL_OPEN].tracks.length - 1));
-    queueSig = plPlay + ':' + PLAYLISTS[PL_OPEN].tracks.length + ':' + source();
-    pendingSeek = now.p || 0;
-    renderTabs(); renderList(); renderNow();
-    if (now.pl) load(PL_OPEN, cur, true);   // 试着接着放
-    else writeNow(false);
-  };
+  // 在列表里向下滚动后，可从控制条直接回到唱机。
+  $('jumpTrack').onclick = () => window.scrollTo({ top: 0 });
+  new IntersectionObserver(([entry]) => {
+    $('jumpTrack').hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
+  }, {rootMargin: '-65px 0px 0px'}).observe($('nowTitle'));
 
-  // 给全站迷你播放器的同页控制接口（导航图标/popover 直接调这里）
+  const restoreNow = () => {
+    const saved = restore();
+    if (!saved) return renderNow();
+    queue = saved.queue.map(expand);
+    queueName = saved.name;
+    playIndex(saved.i, saved.pl && !queue[saved.i].preview, saved.p, saved.d);
+  };
   window.AziPlayer = {
-    host: true,
-    toggle: () => toggle(),
-    next: () => load(plPlay, cur + 1, true),
-    prev: () => load(plPlay, cur - 1, true),
-    // 导航迷你播放器上的 × 会叫这个：停播 + 抹掉跨页记忆，
-    // 本页界面不动（歌还在列表里），下次按播放就又写回 mu-now
-    stop: () => {
-      audio.pause();
-      lsDel('mu-now');
-      window.dispatchEvent(new Event('azi-now'));
-      renderNow();
+    host: true, toggle,
+    next: () => step(1), prev: () => step(-1),
+    seek: (fraction) => player.seek(fraction * player.duration),
+    stop() {
+      cur = -1;
+      player.cue(null, false);
     },
   };
-
-  $('muCount').textContent = gwOn()
-    ? `${source() === 'qq' ? 'QQ 音乐' : '网易云'}网关接管中 · 整首模式`
-    : '搜索走 iTunes · 歌词走 LRCLIB · 免费优先';
-  renderTabs();
+  window.addEventListener('pagehide', () => { if (player.active) writeNow(); });
+  updateSources();
   renderLoop();
-  renderNow();
-  loadPlaza();
   restoreNow();
+  renderTabs();
+  loadPlaza();
+  search();
 })();

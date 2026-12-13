@@ -1,0 +1,554 @@
+/* 灯河夜市。以摊位原画的四个中心为交互坐标。 */
+.game-tgf {
+  --ink: color-mix(in srgb,var(--play-bg) 84%,var(--market-sky));
+  --wood: color-mix(in srgb,var(--play-bg) 44%,var(--market-sky));
+  --paper: color-mix(in srgb,var(--play-fg) 78%,var(--beam));
+  --gilt: color-mix(in srgb,var(--beam) 65%,transparent);
+  --plaque: var(--ink);
+  --letter-shadow: 0 2px 2px var(--night),0 0 6px var(--shade);
+  --carve: inset 0 0 0 3px var(--wood), inset 0 0 0 4px var(--gilt), 0 4px 0 var(--ink),0 6px 18px var(--shade);
+  --night-type: "STKaiti","KaiTi","Songti SC",serif;
+}
+.market-board {
+  --brand: var(--game-gold);
+  --brand-light: color-mix(in srgb,var(--beam) 12%,var(--bg));
+  --dock: clamp(68px,11dvh,116px);
+  --top: calc(env(safe-area-inset-top) + clamp(68px,10dvh,102px));
+  --bottom: calc(env(safe-area-inset-bottom) + var(--dock));
+  --inset: max(env(safe-area-inset-left),env(safe-area-inset-right),var(--gutter));
+  position:absolute; inset:0; isolation:isolate; color:var(--paper);
+  font-variant-numeric:tabular-nums; line-height:1.5;
+}
+.market-board h2 {
+  display:flex; align-items:center; padding:0; margin:0; line-height:1;
+}
+.market-board :is(.wallet,.headline,.destinations,.shop-title,.night-book header,.merch,.price-info,#receipt,#dealNote,#seekOrder,#mapStops) {
+  text-shadow:var(--letter-shadow);
+}
+.market-board :is(.wallet,.destinations,.shop-title,.night-book header,#mapStops) button { text-shadow:inherit; }
+.market-board :is(.rare-ware em,.door.treasure em,#mapStops button.here) { text-shadow:none; }
+.market-board :is(.night-book header,.shop-title) :is(h2,button) {
+  align-self:center; margin:0; line-height:1; white-space:nowrap;
+}
+.market-board :is(.night-book header,.shop-title) svg { display:block; }
+.market-board :is(.shop-title,.night-book header) button:hover { color:var(--beam); }
+.market-board .night-book header h2 { padding-block:6px; }
+
+.market-board button { cursor:pointer; }
+.market-board button:focus-visible { outline:3px solid var(--play-accent); outline-offset:2px; }
+.market-board :is(.night-hud,.shop-title,.skybar,#walk,.night-book header) svg { width:21px; height:21px; flex:none; }
+.market-board .world-fx { z-index:1; }
+.pan { position:absolute; inset:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior:contain; }
+.pan::-webkit-scrollbar { display:none; }
+.river {
+  position:relative; width:max(100%,156dvh,575px); height:100%; user-select:none;
+  isolation:isolate; overflow:clip;
+}
+.river > img {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+  transform-origin:var(--anchor,50%) 63%; transition:transform .62s var(--ease),filter .45s var(--ease);
+}
+.river::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(var(--shade),transparent 23%,transparent 75%,var(--veil));
+}
+.market-board:not([data-place=street]) :is(#shopfront,.steam) { visibility:hidden; }
+.door {
+  position:absolute; top:28%; height:50%; width:23.4%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:none; border:0; padding:0; color:var(--paper); z-index:1;
+  -webkit-tap-highlight-color:transparent; touch-action:pan-x;
+}
+.door span {
+  display:flex; align-items:center; justify-content:center; gap:.36em;
+  background:linear-gradient(var(--wood),var(--ink) 76%); box-shadow:var(--carve);
+  border:1px solid var(--beam); border-radius:var(--radius);
+  color:var(--paper); padding:.42em .78em; line-height:1.3;
+  font:900 clamp(18px,3dvh,34px)/1.25 var(--night-type); letter-spacing:.09em;
+  text-shadow:0 2px 3px var(--night);
+  transition:transform .22s var(--ease),color .22s,filter .22s;
+}
+.door span::before,.door span::after { content:""; background:var(--beam); transform:rotate(45deg); width:.25em; height:.25em; }
+.door em,.merch em {
+  position:absolute; top:8%; right:11%; padding:2px 8px; transform:rotate(6deg);
+  color:var(--paper); background:var(--card-red); font-size:clamp(12px,1vw,16px);
+  font-weight:750; font-style:normal; border:1px solid var(--beam); border-radius:var(--radius);
+  box-shadow:0 3px 10px var(--shade); z-index:2;
+}
+.door em { position:relative; top:auto; right:auto; align-self:center; margin-top:-6px; transform:rotate(-3deg); }
+.door em:empty { display:none; }
+.door.treasure em,.rare-ware em { background:var(--beam); color:var(--ink); }
+.door.treasure span { color:var(--beam); }
+.door:is(:hover,:focus-visible) span { transform:translateY(-6px) scale(1.08); filter:brightness(1.2); }
+.door:is(:hover,:focus-visible)::after {
+  content:""; position:absolute; inset:6% 0 -1%; z-index:-1;
+  background:radial-gradient(ellipse at center,var(--market-dusk),transparent 66%);
+  mix-blend-mode:screen; opacity:.62;
+}
+.skybar,.night-hud {
+  position:absolute; z-index:3; left:var(--inset); right:var(--inset); display:flex;
+  align-items:center; justify-content:space-between; gap:10px; pointer-events:none;
+}
+.skybar { top:var(--top); }
+.night-hud { bottom:env(safe-area-inset-bottom); height:var(--dock); }
+.skybar > *, .night-hud > * { pointer-events:auto; }
+.wallet,.headline,.destinations,#orderStrip,#mapStops {
+  display:flex; align-items:center; background:var(--plaque); color:var(--paper);
+  border-radius:var(--radius-lg); box-shadow:0 4px 16px var(--shade);
+  border:1px solid var(--gilt); font-size:clamp(14px,1.05vw,18px);
+}
+:where(.market-board) :is(.wallet,.night-hud,.shop-title) button,#walk button,.night-book header button,.merch,.quantity button {
+  border:0; background:none; color:inherit; font:inherit; display:inline-flex; align-items:center; justify-content:center;
+}
+.wallet button,.moon,.headline,.destinations button { display:flex; align-items:center; gap:8px; padding:10px 16px; }
+.wallet b { font-size:1.22em; line-height:1.2; }
+.wallet :is(svg,button),.moon b,.headline b,.destinations svg { color:var(--beam); }
+.wallet button::before { content:""; width:1px; height:1.12em; background:var(--gilt); margin-right:16px; }
+.wallet button { padding-left:0; }
+.headline { padding-block:11px; }
+.headline span { font-weight:600; }
+.night-hud .destinations button { padding-block:14px; font-weight:650; }
+.night-hud .destinations button + button { border-left:1px solid var(--edge); }
+:is(.destinations,.wallet,.night-hud,.shop-title) button:is(:hover,:focus-visible),.headline:hover { color:var(--beam); }
+.market-board .night-hud #nextDayBtn,.market-board #popOk:enabled,.market-board #deliverBtn {
+  background:linear-gradient(var(--paper),var(--beam) 67%); color:var(--ink);
+  box-shadow:0 4px 0 var(--wood),0 6px 14px var(--shade); border-radius:var(--radius-lg);
+  font-weight:850; padding:7px 21px; border:1px solid var(--paper); font-size:clamp(17px,1.4vw,22px);
+}
+#nextDayBtn { flex-direction:column; line-height:1.25; white-space:nowrap; }
+#nextDayBtn small { color:var(--wood); font-size:12px; font-weight:700; }
+.market-board #nextDayBtn:active,.market-board #popOk:active { transform:translateY(2px); }
+#orderStrip { padding:3px; }
+.market-board .night-hud #seekOrder {
+  flex-direction:column; text-align:left; align-items:start; padding:4px 10px; font-size:12px; background:transparent;
+}
+#orderTitle { color:var(--beam); font-size:14px; }
+.market-board #deliverBtn { padding:8px; font-size:14px; margin-right:5px; }
+#walk { position:absolute; z-index:2; inset:0; pointer-events:none; }
+#walk button { pointer-events:auto; }
+#walk > button {
+  position:absolute; top:50%; width:40px; height:44px; background:var(--veil);
+  border:1px solid var(--gilt); border-radius:var(--radius-round); color:var(--beam);
+}
+#walk > button:disabled { display:none; }
+#walkLeft { left:8px; }
+#walkRight { right:8px; }
+#mapStops {
+  position:absolute; bottom:var(--bottom); left:50%; transform:translateX(-50%);
+  padding:3px 4px; font-size:13px; white-space:nowrap;
+}
+#mapStops button { padding:6px 14px; border-radius:var(--radius); }
+#mapStops .here { background:var(--beam); color:var(--ink); font-weight:700; }
+
+/* 街名、店名各占一个位置。 */
+#district,.shop-title,#laneNav {
+  display:flex; align-items:center; gap:3px; padding:4px;
+  background:linear-gradient(var(--wood),var(--ink) 84%); box-shadow:var(--carve);
+  color:var(--paper); border-radius:var(--radius-lg); border:1px solid var(--gilt);
+}
+#district,.shop-title { position:absolute; left:50%; transform:translateX(-50%); }
+#district button,#laneNav button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  font:700 clamp(14px,1.1vw,18px)/1.2 var(--night-type); padding:9px 14px;
+  border:0; color:var(--paper); background:none; text-shadow:var(--letter-shadow); border-radius:var(--radius);
+}
+#district button { gap:0; }
+#district [aria-pressed=true] { color:var(--ink); text-shadow:none; background:linear-gradient(var(--paper),var(--beam)); }
+#district button:hover,#laneNav button:hover { filter:brightness(1.2); }
+.shop-title h2 { font:900 clamp(21px,3dvh,32px)/1.15 var(--night-type); color:var(--beam); letter-spacing:.08em; }
+.shop-title button { min-width:42px; min-height:36px; }
+.market-board:not([data-place=street]) :is(#district,#bulletin),
+.market-board:not([data-place=counter]) :is(.shop-title,#shopInterior),
+.market-board:is(.in-room,.in-lane) .night-hud,
+.market-board:is(.in-room,[data-place=counter]) .world-fx { display:none; }
+.market-board:is(.in-room,.in-lane) .wallet { pointer-events:none; }
+.market-board[data-view=east] .steam { left:59%; }
+.market-board[data-view=east] .door { top:22%; height:60%; }
+.market-board[data-view=lane] .door { top:25%; height:58%; }
+.market-board[data-place=service] :is(#neighbors,.steam) { display:none; }
+.market-board[data-place=service] .river > img { transform:translateX(var(--shift,0px)) scale(var(--zoom,1.4)); }
+.market-board[data-place=service] .river::after { background:linear-gradient(var(--shade),transparent 40%,var(--veil)); }
+#laneNav {
+  position:absolute; z-index:3; left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 2dvh); white-space:nowrap;
+}
+#laneNav button { padding:12px clamp(12px,3vw,48px); }
+#shopInterior {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  background:var(--ink);
+}
+#shopInterior::before {
+  content:""; position:absolute; top:50%; left:50%;
+  width:max(101vw,179dvh); height:max(101dvh,57vw);
+  transform:translate(-50%,-50%);
+  background:url(../../assets/img/market-stores.webp) var(--col) var(--row)/200% 200% no-repeat;
+  filter:blur(2px);
+}
+.market-board[data-view=east] #shopInterior::before { background-image:url(../../assets/img/market-storeseast.webp); }
+.market-board.in-alley #shopInterior::before { background:url(../../assets/img/market-alley.webp) center/cover; filter:none; }
+#shopInterior::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(var(--veil),transparent 34%,var(--shade) 66%,var(--night)),linear-gradient(90deg,var(--shade),transparent);
+}
+
+/* 摊主立绘和柜台。商品落在同一块木板上，选择时只有光晕与价签改变。 */
+.counter {
+  --ledge:clamp(12px,2dvh,24px);
+  position:absolute; z-index:2; inset:calc(var(--top) + 64px) 0 var(--bottom);
+  padding:8px var(--inset) clamp(10px,4dvh,50px); display:flex;
+  justify-content:center; gap:clamp(14px,2vw,44px); align-items:flex-end; align-items:safe flex-end;
+  overflow-y:auto; overflow-x:clip; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#keeper { width:min(28vw,450px); flex:none; position:relative; }
+.portrait {
+  width:min(122%,50dvh); aspect-ratio:1; margin-left:50%; transform:translateX(-50%);
+  background-position:var(--col) var(--row); background-size:200% 200%;
+  filter:drop-shadow(0 5px 12px var(--veil));
+  mask-image:linear-gradient(var(--ink) 88%,transparent 99%); margin-bottom:-6%;
+}
+.in-alley .portrait { display:none; }
+.talk {
+  position:relative; background:linear-gradient(135deg,var(--paper),color-mix(in srgb,var(--paper) 85%,var(--beam)));
+  color:var(--ink); padding:22px 20px 16px; border-radius:var(--radius-panel);
+  min-height:96px; box-shadow:0 6px 22px var(--shade),inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--market-dusk);
+  display:flex; align-items:center; font-weight:600; font-size:clamp(15px,1.1vw,20px); line-height:1.6;
+}
+.talk strong {
+  position:absolute; left:14px; top:0; transform:translateY(-50%); font:900 20px/1.3 var(--night-type);
+  color:var(--beam); background:var(--ink); padding:4px 20px; border:1px solid var(--gilt); border-radius:var(--radius);
+}
+.display-stand { width:min(100%,1000px); min-width:0; }
+.shelf {
+  --timber:clamp(73px,8.6dvh,96px);
+  display:flex; align-items:stretch; gap:4px; padding:0 1% 0; position:relative; isolation:isolate;
+  font-size:clamp(14px,1.14vw,19px);
+}
+.shelf::before {
+  content:""; position:absolute; z-index:-1; inset:auto 0 0; height:calc(var(--timber) + 38px);
+  background:url(../../assets/img/market-shelf.webp) center/100% 293% no-repeat;
+  filter:drop-shadow(0 9px 8px var(--shade));
+}
+.merch {
+  position:relative; flex-direction:column; flex:1; min-width:0;
+  font-size:inherit; font-weight:700; padding:24px 0 0; isolation:isolate;
+}
+.ware {
+  display:block; aspect-ratio:1; flex:none; width:min(89%,16dvh,148px);
+  background:url(../../assets/img/market-wares.webp) no-repeat; background-size:500% 400%;
+  filter:drop-shadow(0 6px 4px var(--veil)); transition:transform .24s var(--ease),filter .2s;
+}
+.ware.modern,.ware.daily,.ware.boutique { background-size:400% 400%; }
+.ware.extra { background-image:url(../../assets/img/market-extra.webp); background-size:200% 200%; }
+.ware.modern { background-image:url(../../assets/img/market-modern.webp); }
+.ware.daily { background-image:url(../../assets/img/market-daily.webp); }
+.ware.boutique { background-image:url(../../assets/img/market-boutique.webp); }
+.ware.rare-art { background-image:url(../../assets/img/market-rare.webp); background-size:300% 300%; }
+.merch span,.merch b { display:grid; place-items:center; text-align:center; line-height:1.22; }
+.merch span { margin-top:9px; height:calc(var(--timber)*.5); align-items:end; text-wrap:balance; }
+.merch b { height:calc(var(--timber)*.5); padding-bottom:6px; color:var(--beam); font-size:.92em; }
+.merch em { top:2px; right:4%; font-size:12px; }
+.merch::before {
+  content:""; position:absolute; z-index:-1; bottom:calc(var(--timber) + 5px);
+  width:95%; height:15px; background:radial-gradient(ellipse,var(--night),transparent 65%);
+}
+.merch[aria-pressed=true]::before {
+  height:36%; background:radial-gradient(ellipse at 50% 78%,var(--beam),var(--market-dusk) 26%,transparent 67%);
+}
+.merch[aria-pressed=true] span { color:var(--beam); }
+.merch[aria-pressed=true] b::after {
+  content:""; position:absolute; bottom:2%; width:42%; height:3px; border-radius:var(--radius-round);
+  background:var(--beam); box-shadow:0 0 10px var(--beam);
+}
+.merch:is(:hover,:focus-visible,[aria-pressed=true]) .ware { transform:translateY(-7%) scale(1.07); }
+.merch:focus-visible { outline-offset:-2px; }
+.merch[aria-pressed=true] .ware { filter:drop-shadow(0 0 9px var(--gilt)) drop-shadow(0 8px 6px var(--shade)); }
+.trade-desk {
+  display:grid; align-items:center; gap:10px 14px; grid-template-columns:minmax(156px,1.3fr) auto auto minmax(116px,1fr);
+  padding:var(--ledge) clamp(13px,2vw,24px); background:var(--plaque); color:var(--paper);
+  border:1px solid var(--gilt); border-radius:0 0 var(--radius-lg) var(--radius-lg);
+}
+.price-info h3 { font-size:17px; color:var(--beam); display:flex; align-items:center; gap:8px; }
+#itemStock,#dealNote { font-size:13px; font-weight:550; }
+#delta { font-size:13px; color:var(--play-accent); }
+.spark { display:block; width:48px; height:18px; }
+.spark polyline { stroke:var(--beam); fill:none; stroke-width:2; stroke-linejoin:round; }
+.quantity { display:flex; justify-content:center; align-items:center; gap:3px; }
+.quantity button,#popOk {
+  font-size:14px; font-weight:680; padding:9px 6px; border-radius:var(--radius); white-space:nowrap;
+}
+.quantity input {
+  width:4em; font:inherit; font-weight:700; line-height:1.35; text-align:center;
+  padding:8px 2px; border-radius:var(--radius); border:1px solid var(--edge);
+  background:var(--ink); color:var(--paper); appearance:textfield;
+}
+.quantity input::-webkit-inner-spin-button { appearance:none; }
+
+.market-board #popOk:enabled { padding:9px 12px; font-size:16px; }
+.market-board #popOk { overflow-wrap:anywhere; white-space:normal; line-height:1.35; }
+#receipt {
+  position:absolute; z-index:8; top:calc(var(--top) + 58px); left:50%;
+  transform:translateX(-50%); pointer-events:none; text-align:center;
+  border-radius:var(--radius-round); background:var(--plaque); color:var(--beam);
+  border:1px solid var(--gilt); font-size:clamp(14px,1vw,18px); font-weight:700;
+  padding:9px 20px; box-shadow:var(--shadow-float); width:max-content; max-width:95%;
+}
+
+#keeper .talk { flex-direction:column; align-items:stretch; justify-content:center; }
+#keeper #receipt {
+  position:static; transform:none; background:none; color:var(--seal); box-shadow:none;
+  border:0; padding:0; text-align:left; text-shadow:none; font-size:.94em; line-height:1.45;
+  width:auto; max-width:none; animation:none; text-wrap:balance;
+}
+#saleSlip {
+  position:absolute; z-index:8; left:50%; transform:translateX(-50%);
+  bottom:calc(var(--bottom) + 4px); max-width:95%; width:max-content; pointer-events:none;
+  display:flex; align-items:center; gap:10px; padding:6px 18px 6px 8px; border-radius:var(--radius-round);
+  font-weight:650; font-size:clamp(14px,1.12vw,18px); text-shadow:var(--letter-shadow);
+  background:var(--ink); color:var(--paper); border:1px solid var(--gilt); box-shadow:var(--shadow-float);
+}
+#saleSlip i { width:46px; flex:none; aspect-ratio:1; background:url(../../assets/img/market-visitors.webp) 0 0/200% 200%; }
+#saleSlip b { color:var(--beam); white-space:nowrap; }
+.market-board .trade-desk :disabled { color:var(--paper); background:var(--night); border:1px dashed var(--edge); }
+.trade-desk { margin-inline:1%; box-shadow:0 8px 24px var(--shade); }
+.price-info h3 { margin:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .counter,.night-book { animation:open-stall .26s var(--ease) both; }
+  .merch .ware { animation:stock-in .44s var(--ease) backwards; }
+  .merch:nth-child(2) .ware { animation-delay:.03s; }
+  .merch:nth-child(3) .ware { animation-delay:.06s; }
+  .merch:nth-child(4) .ware { animation-delay:.09s; }
+  .merch:nth-child(5) .ware { animation-delay:.12s; }
+  #receipt,#saleSlip { animation:sell-note .24s var(--ease); }
+  #saleSlip i { animation:guest .4s var(--ease); }
+  @keyframes guest { from { scale:.6; rotate:-12deg; } }
+  .door.treasure em { animation:float-rare 2.3s ease-in-out infinite alternate; }
+  .steam,.steam::before,.steam::after {
+    position:absolute; width:3%; height:12%; top:44%; left:9%; pointer-events:none;
+    background:linear-gradient(75deg,transparent 12%,var(--paper),transparent 87%); filter:blur(10px);
+    animation:hot-steam 3.3s ease-out infinite; border-radius:var(--radius-round);
+  }
+  .steam::before,.steam::after { content:""; width:80%; height:100%; top:8%; left:95%; animation-delay:-1.4s; }
+  .steam::after { left:-87%; animation-delay:-2.5s; }
+  @keyframes hot-steam { from {opacity:0; translate:0 42%;} 28% {opacity:.5;} to {opacity:0; translate:56% -42%;} }
+  @keyframes float-rare { to {translate:0 -5px; rotate:-6deg;} }
+  @keyframes open-stall { from {opacity:0; translate:0 24px;} }
+  @keyframes stock-in { from {opacity:0; translate:0 -12px;scale:.88;} }
+  @keyframes sell-note { from {opacity:0;translate:0 12px;} }
+}
+@media (max-width:1250px) {
+  .market-board { --inset:max(16px,env(safe-area-inset-left),env(safe-area-inset-right)); }
+}
+@media (min-width:741px) and (max-width:1100px) {
+  .wallet { font-size:13px; }
+  .wallet button,.moon { gap:5px; padding:10px; }
+  .wallet button { padding-left:0; }
+  .wallet button::before { margin-right:6px; }
+}
+@media (max-width:740px) {
+  .market-board { --inset:max(10px,env(safe-area-inset-left),env(safe-area-inset-right)); --dock:68px; --top:calc(env(safe-area-inset-top) + 64px); }
+  .skybar { gap:6px; }
+  .wallet,.headline { font-size:13px; }
+  .wallet button,.headline,.moon { padding:8px 10px; gap:5px; }
+  .moon { padding-right:0; }
+  .wallet button::before { margin-right:5px; }
+  .headline { flex-direction:column; gap:0; line-height:1.3; padding-block:5px; }
+  .headline span { font-size:12px; }
+  .night-hud .destinations { flex:1; justify-content:space-around; max-width:340px; }
+  .night-hud .destinations button { flex:1 1 0; min-width:0; white-space:nowrap; padding:5px 2px; font-size:12px; gap:2px; }
+  .night-hud .destinations { min-width:0; }
+  .night-hud { gap:6px; }
+  .market-board .night-hud #nextDayBtn { white-space:nowrap; flex:none; padding:7px 9px; font-size:15px; }
+  #orderStrip { position:fixed; right:var(--inset); top:calc(var(--top) + 49px); }
+  #orderStrip #orderTitle { font-size:12px; }
+  .market-board .night-hud #seekOrder { padding:3px 8px; }
+  .market-board #deliverBtn { padding:6px; font-size:13px; }
+  .market-board:has(#orderStrip:not([hidden])) #receipt { top:calc(var(--top) + 106px); }
+  .market-board[data-place=counter]:has(#orderStrip:not([hidden])) :is(.headline,.moon) { display:none; }
+  .market-board[data-place=counter] #orderStrip { top:var(--top); }
+  .market-board[data-place=counter]:has(#orderStrip:not([hidden])) .shop-title { top:56px; }
+  .market-board[data-place=counter]:has(#orderStrip:not([hidden])) .wallet button::before { display:none; }
+  .trade-desk { padding:9px; gap:7px; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+  .price-info { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; }
+  .price-info h3 { font-size:15px; gap:4px; }
+  #dealNote,#itemStock,#delta { font-size:12px; }
+  .merch b { white-space:nowrap; }
+  .quantity button { min-width:30px; padding:8px 5px; }
+  .quantity input { font-size:16px; padding:7px 0; }
+  .market-board #popOk:enabled { font-size:14px; padding:8px 5px; }
+}
+@media (max-width:375px) {
+  .wallet button,.headline,.moon { padding:6px; gap:3px; }
+  .wallet button::before,.wallet svg,.headline b { display:none; }
+  .headline { min-height:33px; }
+  .skybar .wallet { font-size:12px; }
+  .market-board .night-hud #nextDayBtn { font-size:14px; padding-inline:8px; }
+  .spark { display:none; }
+  .quantity button { font-size:13px; padding-inline:3px; min-width:27px; }
+  .merch::before { inset:0; }
+  .door { top:31%; }
+}
+/* 小屏备齐货后保留订单品名，把整张票直接变成交货按钮。 */
+@media (max-width:740px), (max-height:560px) and (orientation:landscape) {
+  #orderStrip:has(#deliverBtn:not([hidden])) #seekOrder { display:none; }
+  .market-board #orderStrip #deliverBtn {
+    flex-direction:column; padding:3px 12px; margin:0; min-height:38px; font-size:13px; line-height:1.3;
+  }
+  #deliverBtn::before { content:attr(data-goods); font-size:12px; }
+}
+@media (max-width:420px), (max-height:560px) and (max-width:660px) {
+  .market-board:has(#orderStrip:not([hidden])) #district button span { display:none; }
+  .market-board .night-hud #seekOrder { padding:3px 5px; }
+  #orderStrip #orderText { font-size:11px; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .market-board { --top:calc(env(safe-area-inset-top) + 52px); --dock:55px; }
+  .market-board .skybar { justify-content:flex-start; flex-wrap:nowrap; }
+  .wallet button,.moon,.headline { padding:5px 8px; font-size:12px; }
+  .headline { flex-direction:row; gap:6px; }
+  .headline b { display:none; }
+  .door { top:31%; }
+  .door span { font-size:16px; padding:5px 9px; }
+  .door em { top:auto; right:auto; font-size:11px; }
+  .night-hud .destinations button { flex-direction:row; font-size:12px; padding:7px; }
+  .market-board .night-hud #nextDayBtn { padding:4px 11px; font-size:14px; }
+  #nextDayBtn small { font-size:11px; }
+  .market-board .night-hud #orderStrip { position:fixed; top:var(--top); right:var(--inset); bottom:auto; padding:0; }
+  #orderStrip #orderText { font-size:11px; }
+  .market-board[data-place=street]:has(#orderStrip:not([hidden])) .headline {
+    position:fixed; bottom:calc(env(safe-area-inset-bottom) + (var(--dock) - 34px) / 2);
+    right:calc(var(--inset) + 100px); height:34px; justify-content:center; font-size:12px;
+  }
+  .market-board:has(#orderStrip:not([hidden])) .headline b { display:block; }
+  .market-board:has(#orderStrip:not([hidden])) .headline span { display:none; }
+  #mapStops { display:none; }
+  #counter { --ledge:2px; }
+  .trade-desk { padding:5px 8px; grid-template-columns:minmax(0,1fr) auto auto; gap:4px 9px; }
+  .price-info { grid-column:1/2; display:block; }
+  .price-info h3 { font-size:13px; }
+  #itemStock,#dealNote { font-size:12px; }
+  .quantity button,.quantity input,.market-board #popOk,.market-board #popOk:enabled { font-size:12px; padding:5px; }
+  #dealNote { grid-column:1/3; grid-row:2; }
+  #popOk { grid-area:2/3; }
+  .quantity input { max-width:44px; }
+  .market-board > #receipt { top:6px!important; padding:3px 8px; z-index:11; font-size:12px; max-width:50%; }
+  #orderStrip #seekOrder { padding:2px 8px; }
+}
+
+@media (max-width:1250px) {
+  .trade-desk { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 16px; }
+  .quantity { justify-content:flex-start; }
+  .quantity input { flex:1; max-width:95px; min-width:0; }
+  .destinations button { padding-inline:10px; }
+  .night-hud .destinations button { padding-block:11px; gap:5px; }
+  #orderTitle { font-size:13px; }
+  .market-board .night-hud #nextDayBtn { padding:6px 12px; }
+  .market-board:has(#orderStrip:not([hidden])) .destinations small { display:none; }
+}
+@media (max-width:980px) {
+  .night-hud .destinations button { flex-direction:column; padding:6px 12px; gap:1px; font-size:13px; }
+  .night-hud .destinations small { display:none; }
+  .market-board .destinations svg { width:18px; height:18px; }
+  .headline { flex-direction:column; gap:1px; font-size:13px; line-height:1.25; padding-block:5px; }
+  #district button { padding:9px; }
+  .talk { font-size:14px; padding:18px 12px 10px; }
+}
+@media (max-aspect-ratio:11/10), (max-width:800px) {
+  .counter {
+    flex-direction:column; align-items:center; justify-content:flex-end; justify-content:safe flex-end;
+    gap:0; padding:4px var(--inset) 8px;
+  }
+  #keeper,.display-stand { flex:none; width:100%; }
+  #keeper { display:flex; align-items:center; margin-bottom:-2%; }
+  .portrait { transform:none; width:min(45%,28dvh); margin:0; flex:none; }
+  .talk { flex:auto; margin:0 2% 0 0; }
+  .shelf { font-size:clamp(13px,2vw,17px); }
+  .in-alley #keeper { margin-bottom:12px; }
+}
+@media (max-width:740px) {
+  #district,.shop-title { top:calc(100% + 8px); }
+  #district button { padding:7px 11px; }
+  .shop-title h2 { font-size:20px; }
+  .shop-title button { min-height:30px; }
+  .counter { padding-inline:6px; --ledge:8px; top:calc(var(--top) + 96px); }
+  .shelf { --timber:74px; gap:1px; font-size:12px; }
+  .shelf::before { height:calc(var(--timber) + 24px); }
+  .merch { padding-top:14px; }
+  .merch span { margin-top:5px; padding-inline:3px; }
+  .merch b { font-size:12px; }
+  .merch em { padding:1px 4px; font-size:11px; right:0; }
+  .shelf .ware { width:min(94%,108px); }
+  .market-board:has(#orderStrip:not([hidden])) #district { left:0; top:49px; transform:none; }
+  .market-board:has(#orderStrip:not([hidden])) #district button { font-size:12px; padding:8px 4px; }
+  .market-board[data-view=east] .door { top:26%; }
+  .market-board #saleSlip { font-size:13px; gap:6px; padding:5px 10px 5px 5px; }
+  #saleSlip i { width:35px; }
+  #laneNav button { padding:10px; }
+}
+@media (max-width:440px), (max-height:745px) and (orientation:portrait) {
+  .market-board[data-view=east] .door,.market-board[data-view=street] .door { top:max(29%,163px); }
+  #keeper { margin-bottom:-1%; }
+  .talk { min-height:74px; font-size:13px; padding:16px 12px 8px; }
+  .talk strong { font-size:16px; }
+  .merch b { white-space:normal; }
+  .market-board[data-place=street]:has(#orderStrip:not([hidden])) #district { padding:2px; }
+}
+@media (max-height:744px) and (orientation:portrait) {
+  .portrait { width:min(32%,18dvh); }
+  .counter { top:calc(var(--top) + 100px); }
+  .shelf .ware { width:min(83%,10dvh); }
+  .talk { min-height:58px; margin-top:12px; }
+  #keeper { margin:0; }
+  .shelf { --timber:62px; }
+  .merch { padding-top:8px; }
+  .trade-desk { gap:4px; padding:6px; }
+}
+@media (max-height:640px) and (orientation:portrait) {
+  .market-board { --dock:60px; }
+  #keeper .portrait { width:min(24%,13dvh); }
+  #keeper .talk { margin:9px 0 0; padding:14px 9px 7px; font-size:12px; line-height:1.4; }
+  #keeper .talk strong { padding:2px 10px; font-size:14px; }
+  #keeper .talk:has(#receipt:not([hidden])) #keeperLine { display:none; }
+  #counter .shelf { --timber:57px; }
+  #counter .shelf .ware { width:min(86%,8.4dvh); }
+  #counter .trade-desk { row-gap:3px; padding:4px 6px; }
+}
+@media (min-height:561px) and (max-height:670px) and (orientation:landscape) {
+  .counter { padding-block:4px 6px; }
+  #keeper .portrait { max-width:44dvh; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .market-board .skybar { justify-content:space-between; }
+  .market-board[data-place=counter]:has(#orderStrip:not([hidden])) .wallet .moon,
+  .market-board[data-place=counter]:has(#orderStrip:not([hidden])) .wallet button::before { display:none; }
+  .market-board .skybar #district,.market-board .skybar .shop-title {
+    padding:2px 4px; position:static; transform:none; margin-right:auto;
+  }
+  .market-board .skybar :is(#district,.shop-title) button { padding:5px; min-width:28px; min-height:22px; font-size:12px; }
+  .shop-title h2 { font-size:16px; }
+  .market-board[data-view=east] .door,.market-board[data-view=lane] .door { top:max(30%,102px); }
+  .market-board #counter { flex-direction:row; align-items:safe end; top:calc(var(--top) + 47px); gap:10px; padding:0 8px 6px; }
+  #counter #keeper { width:21%; display:block; margin:0; }
+  #counter .display-stand { width:auto; flex:1; }
+  .portrait { width:min(94%,27dvh); margin:0 auto -10px; transform:none; }
+  .talk { padding:12px 8px 6px; min-height:45px; font-size:11px; }
+  .talk strong { font-size:12px; padding:2px 7px; }
+  #counter .shelf { --timber:48px; padding:6px 1% 0; font-size:12px; }
+  #counter .shelf::before { height:65px; }
+  .merch .ware { width:min(13dvh,75px); }
+  .merch span { margin-top:3px; }
+  #laneNav button { padding:7px 12px; }
+}
+@media (max-height:369px) and (orientation:landscape) {
+  .market-board { --dock:47px; }
+  .market-board .night-hud #nextDayBtn { padding:2px 10px; }
+  .market-board #counter { top:calc(var(--top) + 43px); padding-bottom:3px; }
+  .market-board .night-hud .destinations button { flex-direction:row; gap:4px; padding:7px; }
+  #counter .shelf { --timber:44px; padding-top:0; }
+  #counter .merch { padding-top:5px; }
+  #counter .merch em { top:-2px; padding:0 4px; }
+  #counter .merch .ware { max-width:12dvh; }
+  #counter .trade-desk { row-gap:2px; padding:4px 7px; }
+  #counter .trade-desk .price-info { display:flex; align-items:center; justify-content:flex-start; gap:8px; }
+  #counter .trade-desk #itemStock { width:auto; }
+  #keeper .talk:has(#receipt:not([hidden])) #keeperLine { display:none; }
+}

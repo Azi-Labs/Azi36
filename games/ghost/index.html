@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>抓幽灵 · Azi36</title>
+  <meta name="description" content="在月光下追逐幽灵，连续命中叠加分数，每第五只幽灵双倍得分，挑战 30 秒本机纪录。">
+  <link rel="canonical" href="https://azi36.com/games/ghost/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Azi36">
+  <meta property="og:title" content="抓幽灵 · Azi36">
+  <meta property="og:description" content="在月光下追逐幽灵，连续命中叠加分数，每第五只幽灵双倍得分，挑战 30 秒本机纪录。">
+  <meta property="og:url" content="https://azi36.com/games/ghost/">
+  <meta property="og:image" content="https://azi36.com/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
+  <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="../../assets/style.css?v=46">
+  <link rel="stylesheet" href="../scene.css?v=3">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://api.azi36.com" crossorigin>
+  <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
+  <script src="../../assets/site.js?v=22" defer></script>
+  <script src="../scene.js?v=5" defer></script>
+  <script src="../../assets/models.js?v=7" defer></script>
+  <script src="../../assets/player.js?v=5" defer></script>
+  <script src="../catch.js?v=5" defer></script>
+  <link rel="icon" href="../../assets/favicon.svg">
+</head>
+<body class="ch-purple in-game game-ghost" data-world="ghost">
+  <div class="world" aria-hidden="true">
+    <img class="world-art" src="../../assets/img/world-ghost.webp" alt="" fetchpriority="high">
+    <canvas class="world-fx"></canvas>
+  </div>
+  <main class="arena" aria-label="抓幽灵">
+    <div class="ghost-window">
+      <header class="game-bar ghost-bar">
+        <span id="catchBest" class="best"></span>
+        <button class="bar-pill" type="button" id="pauseCatch" hidden>暂停</button>
+        <button id="settingsBtn" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="channelMenu" aria-expanded="false"></button>
+      </header>
+
+      <section class="ghost-start game-start" id="catchPanel">
+        <div class="stage-prop" data-toy="ghost" aria-hidden="true"><img src="../../assets/img/toy-ghost.webp" width="384" height="384" alt=""></div>
+        <div class="launch">
+          <div class="game-logo"><p aria-hidden="true">GHOST HUNT</p><h1>抓幽灵</h1></div>
+          <h2 id="catchMessage" hidden></h2>
+          <p id="catchInfo"></p>
+          <button class="start-key" type="button" id="catchStart">开始挑战</button>
+        </div>
+      </section>
+      <section class="ghost-round" id="catchRound" hidden aria-label="抓幽灵挑战">
+        <div class="catch-meter"><span id="catchTime">30 s</span><b id="catchScore">0 分</b><span id="catchCombo">0 连击</span></div>
+        <div class="catch-track"><i id="catchProgress"></i></div>
+        <div class="catch-field" id="ghostZone" tabindex="-1">
+          <button id="ghost" type="button" aria-label="抓住幽灵"></button>
+        </div>
+        <p id="ghostScore"></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="game-settings" id="channelMenu" aria-labelledby="settingsTitle">
+    <header>
+      <h2 id="settingsTitle">设置</h2>
+      <button id="closeSettings" type="button" aria-label="关闭设置" autofocus></button>
+    </header>
+    <div class="settings-body">
+      <section class="preferences" aria-label="游戏偏好">
+        <button class="theme-toggle" type="button">深色模式</button>
+        <button id="fullView" type="button" aria-pressed="false" hidden>全屏显示</button>
+      </section>
+      <section class="channels" aria-label="站点导航">
+        <h3>站点导航</h3>
+        <nav class="site-nav">
+          <a href="../" class="arcade-link" aria-label="游戏厅"><span>游戏</span>厅</a>
+          <a href="../../">首页</a>
+          <a href="../../blog/">博客</a>
+          <a href="../../products/">产品</a>
+          <a href="../../music/">音乐</a>
+        </nav>
+      </section>
+    </div>
+  </dialog>
+
+</body>
+</html>

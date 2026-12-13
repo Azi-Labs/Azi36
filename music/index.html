@@ -1,145 +1,221 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>音乐 · Azi36</title>
-  <meta name="description" content="Azi36 电台——自产曲目先扛大梁，全网聚合歌单在路上。">
+  <meta name="description" content="在 Azi36 音乐电台发现 Audius 在线音乐，收听游戏原声和本地歌单。">
   <link rel="canonical" href="https://azi36.com/music/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azi36">
   <meta property="og:title" content="音乐 · Azi36">
-  <meta property="og:description" content="Azi36 电台——自产曲目先扛大梁，全网聚合歌单在路上。">
+  <meta property="og:description" content="在 Azi36 音乐电台发现 Audius 在线音乐，收听游戏原声和本地歌单。">
   <meta property="og:url" content="https://azi36.com/music/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=38">
-  <link rel="stylesheet" href="music.css?v=9">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../assets/style.css?v=46">
+  <link rel="stylesheet" href="music.css?v=14">
+  <link rel="preconnect" href="https://api.audius.co" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
-  <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../assets/site.js?v=17" defer></script>
-  <script src="../assets/player.js?v=2" defer></script>
-  <script src="music.js?v=20" defer></script>
+  <script src="../assets/site.js?v=22" defer></script>
+  <script src="../assets/player.js?v=5" defer></script>
+  <script src="turntable.js?v=2" defer></script>
+  <script src="music.js?v=24" defer></script>
   <link rel="icon" href="../assets/favicon.svg">
 </head>
-<body class="ch-pink">
+<body class="ch-radio">
 
   <!-- 极光装饰背景 -->
-  <div class="bg-decor">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="dots"></div>
-  </div>
 
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
         <a href="../">首页</a>
         <a href="../blog/">博客</a>
         <a href="../products/">产品</a>
         <a href="../games/">游戏</a>
-        <a href="./" class="active">音乐</a>
+        <a href="./" class="active" aria-current="page">音乐</a>
       </nav>
       <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../assets/img/avatar.png" alt="Azi36"></a>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../assets/img/avatar.png" width="34" height="34" alt=""></button>
       </div>
     </div>
   </header>
 
-  <!-- 律动背景：随音频起伏的线条（不播放时慢慢呼吸） -->
-  <canvas class="mu-viz" id="viz" aria-hidden="true"></canvas>
+  <div class="mu-light" aria-hidden="true"></div>
 
   <main class="container mu-main">
-    <!-- ===== 电台主窗口（进门即播放器，标题不啰嗦） ===== -->
     <div class="mu-window">
-      <div class="mu-bar">
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        音乐电台 <span class="en">AZI36 RADIO</span>
-        <span class="mu-count" id="muCount"></span>
-        <button class="mu-set" id="setBtn" aria-label="设置"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      </div>
-      <div class="mu-layout">
-
-        <!-- 播放台 -->
-        <div class="mu-now">
-          <div class="mu-views">
-            <button id="viewDisc" class="on">碟片</button>
-            <button id="viewLrc">歌词</button>
-          </div>
-          <div class="mu-disc" id="disc">
-            <span class="mu-cover" id="coverBox"></span>
-          </div>
-          <div class="mu-lyrics" id="lyricsBox" hidden></div>
-          <b class="mu-title" id="nowTitle">—</b>
-          <span class="mu-sub" id="nowSub">选一首开始</span>
-          <div class="mu-progress" id="progWrap"><i id="progBar"></i></div>
-          <div class="mu-time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
-          <div class="mu-ctrl">
-            <button id="prevBtn" aria-label="上一首"><svg class="icn" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
-            <button id="playBtn" class="big" aria-label="播放/暂停"></button>
-            <button id="nextBtn" aria-label="下一首"><svg class="icn" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
-          </div>
-          <!-- 次级控制：循环模式和音量一排，别去挤主按钮的居中 -->
-          <div class="mu-extra">
-            <button id="loopBtn" aria-label="循环模式"></button>
-            <label class="mu-vol">
-              <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <input type="range" id="vol" min="0" max="100" step="5">
-            </label>
+      <section class="mu-now" aria-label="唱机">
+        <div class="deck" id="deck">
+          <div class="plinth">
+            <span class="bolt" aria-hidden="true"></span>
+            <div class="platter">
+              <button type="button" class="mu-disc" id="disc" aria-label="播放" title="点击播放或暂停，转动唱片调整进度">
+                <span class="record"><span class="mu-cover" id="coverBox"></span></span>
+              </button>
+            </div>
+            <div class="vu" aria-hidden="true"><i></i><i></i></div>
+            <button id="power" aria-label="播放" type="button">
+              <span class="pilot" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v9M6.6 5a9 9 0 1 0 10.8 0"/></svg>
+            </button>
+            <div class="gain">
+              <input type="range" id="gain" aria-label="唱机音量" min="0" max="100" step="5" title="音量">
+              <span aria-hidden="true"></span>
+            </div>
+            <h1><span>Azi36</span> RADIO</h1>
+            <svg class="tonearm" viewBox="0 0 660 472" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="chrome">
+                  <stop stop-color="#202023"/><stop offset=".07" stop-color="#686868"/>
+                  <stop offset=".21" stop-color="#bcbcbc"/><stop offset=".37" stop-color="#fff"/>
+                  <stop offset=".49" stop-color="#cecfd3"/><stop offset=".68" stop-color="#747378"/>
+                  <stop offset=".81" stop-color="#363639"/><stop offset=".95" stop-color="#a9aaad"/><stop offset="1" stop-color="#5d5d60"/>
+                </linearGradient>
+                <linearGradient id="alloy" x2=".72" y2="1">
+                  <stop stop-color="#fff"/><stop offset=".24" stop-color="#a8a9a9"/>
+                  <stop offset=".49" stop-color="#38393b"/><stop offset=".74" stop-color="#c4c5c7"/>
+                  <stop offset="1" stop-color="#58585e"/>
+                </linearGradient>
+                <linearGradient id="rubber" x2=".34" y2="1">
+                  <stop stop-color="#515158"/><stop offset=".37" stop-color="#2d2e34"/>
+                  <stop offset="1" stop-color="#09090b"/>
+                </linearGradient>
+                <radialGradient id="black-cap" cx=".32" cy=".28">
+                  <stop stop-color="#55565b"/><stop offset="1" stop-color="#222326"/>
+                </radialGradient>
+                <g id="fastener">
+                  <circle r="5" fill="#111115" stroke="#8f9091"/>
+                  <circle r="4" fill="url(#alloy)"/><path d="M-2.3 -1 2.3 1" stroke="#17181a" stroke-width="1.5"/>
+                </g>
+              </defs>
+              <!-- 固定底座、搁架 -->
+              <circle cx="550" cy="104" r="68" fill="#08090c" stroke="url(#alloy)" stroke-width="3"/>
+              <circle cx="550" cy="104" r="63" fill="url(#rubber)" stroke="#07070a" stroke-width="3"/>
+              <circle cx="550" cy="104" r="57" fill="none" stroke="#ffffff" opacity=".38" stroke-dasharray="1 5"/>
+              <circle cx="550" cy="104" r="50" fill="url(#alloy)"/>
+              <circle cx="550" cy="104" r="46" fill="#0e0f14"/>
+              <circle cx="550" cy="104" r="42" fill="url(#black-cap)" stroke="#797a7a"/>
+              <use href="#fastener" x="514" y="67"/><use href="#fastener" x="586" y="141"/>
+              <rect x="525" y="229" width="52" height="26" rx="12" fill="url(#rubber)" stroke="#151619"/>
+              <rect x="530" y="230" width="39" height="19" rx="8" fill="url(#alloy)" stroke="#252525"/>
+              <rect x="540" y="228" width="19" height="21" rx="4" fill="#101114"/>
+              <use href="#fastener" x="562" y="240"/>
+              <g class="arm-swing">
+                <rect x="540" y="23" width="20" height="154" rx="3" fill="url(#chrome)"/>
+                <rect x="523" y="16" width="54" height="47" rx="5" fill="#111" stroke="url(#alloy)"/>
+                <rect x="525" y="18" width="50" height="42" rx="4" fill="url(#chrome)"/>
+                <path d="M525 23h50M525 27h50M525 50h50M525 53h50" stroke="#000" opacity=".5"/>
+                <rect x="521" y="34" width="58" height="12" rx="2" fill="url(#rubber)" stroke="#09090d"/>
+                <path d="M524 40h53" stroke="#acacac" stroke-width="6" stroke-dasharray="1 4"/>
+                <path d="M550 35v10" stroke="var(--radio-lamp)" stroke-width="2"/>
+                <rect x="511" y="88" width="78" height="32" rx="7" fill="url(#rubber)" stroke="url(#alloy)" stroke-width="2"/>
+                <circle cx="550" cy="104" r="28" fill="#131316" stroke="url(#alloy)" stroke-width="3"/>
+                <circle cx="550" cy="104" r="22" fill="url(#black-cap)" stroke="#090a0c" stroke-width="4"/>
+                <circle cx="550" cy="104" r="17" stroke="#aaa" stroke-opacity=".5"/>
+                <circle cx="550" cy="104" r="9" fill="url(#chrome)" stroke="#0a0b0c" stroke-width="2"/>
+                <path d="M545 104h10" stroke="#141518" stroke-width="2.5"/>
+                <rect x="533" y="137" width="34" height="25" rx="4" fill="url(#rubber)" stroke="url(#alloy)"/>
+                <rect x="537" y="160" width="26" height="13" rx="2" fill="url(#chrome)" stroke="#151519"/>
+                <path d="M550 174v82q0 19-13 38l-14 20" stroke="#18181a" stroke-width="17"/>
+                <rect x="542" y="174" width="16" height="84" fill="url(#chrome)"/>
+                <path d="M550 256q0 19-13 38l-14 20" stroke="#68686a" stroke-width="15"/>
+                <path d="M547 256q0 19-13 38l-14 20" stroke="#bbbcbf" stroke-width="8"/>
+                <path d="M547 256q0 19-13 38l-14 20" stroke="#fff" stroke-width="2.4"/>
+                <path d="M556 256q0 19-13 38l-14 20" stroke="#c2c2c3" stroke-width="1.8"/>
+                <g transform="translate(526 311) rotate(34)">
+                  <rect x="-15" y="-4" width="30" height="17" rx="3" fill="url(#chrome)" stroke="#1b1b1e"/>
+                  <rect x="-12" y="39" width="24" height="21" rx="3" fill="var(--radio-lamp)" stroke="#8c2f11" stroke-width="2"/>
+                  <rect x="-18" y="11" width="36" height="42" rx="4" fill="url(#rubber)" stroke="#121316" stroke-width="2"/>
+                  <path d="M-16 49V17q0-4 4-4h26" stroke="#a1a1a1" stroke-width="1.5"/>
+                  <path d="M16 22h16l8 24" stroke="#121315" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M16 20h17l9 26" stroke="#616164" stroke-width="1.5"/>
+                  <use href="#fastener" x="-7" y="22"/><use href="#fastener" x="7" y="22"/>
+                  <path d="M-6 36h12M-4 40h8" stroke="#dfdfe0" stroke-width="2"/>
+                </g>
+              </g>
+            </svg>
           </div>
         </div>
+        <div class="mu-track">
+          <div class="mu-heading">
+            <b class="mu-title" id="nowTitle">—</b>
+            <button type="button" class="fav" id="nowFav" aria-label="收藏当前曲目" hidden></button>
+          </div>
+          <div class="mu-artist">
+            <span class="mu-sub" id="nowSub" role="status">选一首开始</span>
+            <a id="songOrigin" class="store-link" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+          <div id="listenElsewhere" hidden>
+          <button id="tryPreview">查找 Apple 试听</button>
+          <button id="tryOriginal">播放站内原声</button>
+          </div>
+        </div>
+      </section>
 
-        <!-- 歌单 + 播放列表 -->
-        <div class="mu-side">
+      <section class="mu-side" id="library" aria-label="曲库">
+        <div class="mu-head">
           <div class="mu-tabs" id="plTabs"></div>
-          <div class="mu-search" id="muSearch" hidden>
-            <input type="search" id="qInput" placeholder="搜歌 / 搜歌手，全网 30 秒试听" maxlength="40">
-            <button id="qBtn">搜</button>
-          </div>
-          <div class="mu-import" id="muImport" hidden>
-            <button id="impBtn">选文件导入</button>
-            <input type="file" id="impFile" multiple hidden accept="audio/*,.flac,.ogg,.oga,.opus,.m4a,.aac,.wav,.webm,.ape,.wma,.wv,.aiff,.dsf">
-            <span class="imp-note" id="impNote">MP3 / FLAC / OGG / OPUS / M4A / WAV 通吃 · 存进浏览器仓库，关页不丢</span>
-          </div>
-          <div class="mu-opened" id="muOpened" hidden>
-            <span class="op-name" id="openName">歌单</span>
-            <button id="openImp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>全部收藏</button>
-          </div>
-          <ol class="mu-list" id="trackList"></ol>
-          <div class="mu-pager" id="muPager" hidden>
-            <button id="pgPrev">上一页</button>
-            <span id="pgInfo"></span>
-            <button id="pgNext">下一页</button>
-          </div>
+          <button class="mu-set" id="setBtn" aria-label="设置" title="音乐设置"><svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-      </div>
+        <div class="mu-search" id="muSearch" hidden>
+          <label class="mu-source"><select id="provider" aria-label="选择音源"></select><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label>
+          <input type="search" id="qInput" aria-label="搜索歌曲或音乐人" placeholder="搜索歌曲或音乐人" maxlength="80">
+          <button id="clearSearch" hidden>推荐</button>
+          <button id="qBtn" aria-label="搜索"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+        </div>
+        <div id="searchFeedback" role="status" hidden>
+        <span id="searchMessage"></span><button id="retrySearch" hidden>重试</button>
+        </div>
+        <div class="mu-import" id="muImport" hidden>
+        <button id="impBtn">选文件导入</button>
+        <input type="file" id="impFile" multiple hidden accept="audio/*,.flac,.ogg,.oga,.opus,.m4a,.aac,.wav,.webm,.ape,.wma,.wv,.aiff,.dsf">
+        <span class="imp-note" id="impNote">支持 MP3、FLAC 等浏览器可播放的文件，仅保存在本机</span>
+        </div>
+        <div class="mu-opened" id="muOpened" hidden>
+        <span class="op-name" id="openName">歌单</span>
+        <button id="openImp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>全部收藏</button>
+        </div>
+        <ol class="mu-list" id="trackList"></ol>
+        <div class="mu-pager" id="muPager" hidden>
+        <button id="pgPrev" aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7"/></svg></button>
+        <span id="pgInfo"></span>
+        <button id="pgNext" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5 7 7-7 7"/></svg></button>
+        </div>
+      </section>
+      <section id="lyricView" class="mu-side" aria-label="歌词" hidden>
+        <div class="mu-head">
+          <h2>歌词</h2>
+          <button type="button" id="viewDisc"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>曲库</button>
+        </div>
+        <div class="mu-lyrics" id="lyricsBox" hidden></div>
+      </section>
     </div>
 
     <!-- ===== 歌单广场：我的自建/收藏歌单 + 粘链接开任意歌单 + 一键导入收藏 ===== -->
+    <section id="plazaSection" hidden>
     <div class="section-title"><svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>歌单广场 <span class="count">QQ 音乐</span></div>
     <div class="mu-plaza" id="muPlaza">
       <div class="plaza-open">
         <svg class="po-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <input type="text" id="plazaInput" placeholder="粘一个 QQ 歌单链接或 ID，一键打开别人的歌单" autocomplete="off">
+        <input type="text" id="plazaInput" placeholder="粘贴 QQ 音乐歌单链接或 ID" autocomplete="off">
         <button id="plazaGo">打开</button>
       </div>
       <div class="plaza-status" id="plazaStatus" hidden></div>
-      <div class="plaza-empty" id="plazaEmpty">切到 QQ 音乐并登录后，你的自建/收藏歌单会摆在这；也能直接在上面粘一个歌单链接打开。</div>
+      <div class="plaza-empty" id="plazaEmpty">登录 QQ 音乐后，这里会显示你创建和收藏的歌单。</div>
       <div class="plaza-group" id="plazaSelf" hidden>
         <h4>我建的</h4>
         <div class="plaza-grid" id="gridSelf"></div>
@@ -149,20 +225,53 @@
         <div class="plaza-grid" id="gridColl"></div>
       </div>
     </div>
+    </section>
   </main>
 
+  <section class="mu-transport" aria-label="播放控制">
+    <div class="container transport-inner">
+      <button id="jumpTrack" hidden title="返回唱机"></button>
+      <div class="mu-ctrl">
+        <button id="shuffleBtn" aria-label="随机播放" title="随机播放" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2q3 0 5 4l2 4q2 4 5 4h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m4-6q2-3 4-3h4m-3-3 3 3-3 3"/></svg></button>
+        <button id="prevBtn" aria-label="上一首"><svg class="icn" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg></button>
+        <button id="playBtn" class="big" aria-label="播放/暂停"></button>
+        <button id="nextBtn" aria-label="下一首"><svg class="icn" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg></button>
+        <button id="loopBtn" aria-label="循环模式"></button>
+      </div>
+      <div class="mu-time">
+        <span id="tCur">0:00</span>
+        <div class="mu-progress" id="progWrap" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><canvas id="progWave" aria-hidden="true"></canvas><i id="progBar"></i></div>
+        <span id="tDur">0:00</span>
+      </div>
+      <div class="mu-extra">
+        <div class="mu-vol">
+        <button id="mute" aria-label="静音">
+        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <span id="muteText" hidden>已静音</span></button>
+        <input type="range" id="vol" aria-label="音量" min="0" max="100" step="5">
+        </div>
+        <button id="viewLrc" title="歌词" aria-label="歌词" aria-pressed="false"><span>词</span></button>
+        <button id="muCount" title="播放队列" aria-label="播放队列" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h10M3 19h7"/><path d="m16 12 6 4-6 4z" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+
   <!-- 设置：音源接管（分段切换，选谁配谁） -->
-  <dialog class="mu-modal" id="setModal">
-    <h3>设置 · 音源接管</h3>
+  <dialog class="mu-modal" id="setModal" aria-labelledby="settingsHeading">
+    <div class="modal-head"><h3 id="settingsHeading">音乐设置</h3><button class="mu-close" id="setClose" aria-label="关闭设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="src-seg" id="srcSeg">
-      <button data-src="itunes" class="on">iTunes 试听</button>
+      <button data-src="audius" class="on">Audius</button>
+      <button data-src="itunes">Apple 试听</button>
       <button data-src="qq">QQ 音乐</button>
       <button data-src="ncm">网易云</button>
     </div>
 
-    <!-- iTunes -->
+    <div class="src-pane" data-pane="audius">
+      <p class="set-note">免登录收听 Audius 的公开曲目。点歌曲下方的 Audius 链接，可查看音乐人和作品主页。</p>
+    </div>
     <div class="src-pane" data-pane="itunes">
-      <p class="set-note">默认音源，苹果官方接口——正版、免登录，但每首只有 30 秒试听。想听整首切到 QQ 或网易云。</p>
+      <p class="set-note">Apple Music 提供约 30 秒的歌曲试听。点歌曲旁的链接前往 Apple Music 收听。</p>
     </div>
 
     <!-- QQ 音乐 -->
@@ -170,11 +279,11 @@
       <label class="set-row">网关地址
         <input type="text" id="qqUrl" placeholder="你的 QQ 音乐网关地址" autocomplete="off">
       </label>
-      <label class="set-row">网关口令（部署时定的那串，防外人借你的 VIP）
-        <input type="text" id="qqKeyInput" placeholder="口令" autocomplete="off">
+      <label class="set-row">网关口令
+        <input type="password" id="qqKeyInput" placeholder="口令" autocomplete="off">
       </label>
-      <label class="set-row">Cookie（y.qq.com 登录后 → F12 → Network 任意请求 → 复制整个 Cookie 请求头，多脏都行）
-        <textarea id="qqCookie" rows="3" placeholder="pgv_pvid=...; uin=...; qm_keyst=...；直接整段粘"></textarea>
+      <label class="set-row">登录凭证（y.qq.com 的 Cookie）
+        <textarea id="qqCookie" rows="3" placeholder="粘贴 Cookie 请求头，仅提交给自己的网关"></textarea>
       </label>
       <div class="set-actions">
         <button id="qqSave">保存并登记</button>
@@ -187,8 +296,8 @@
       <label class="set-row">网关地址
         <input type="text" id="apiUrl" placeholder="你的网易云网关地址" autocomplete="off">
       </label>
-      <label class="set-row">网关口令（和 QQ 那栏共用一把，防外人蹭）
-        <input type="text" id="ncmKeyInput" placeholder="口令" autocomplete="off">
+      <label class="set-row">网关口令（与 QQ 音乐共用）
+        <input type="password" id="ncmKeyInput" placeholder="口令" autocomplete="off">
       </label>
       <div class="set-actions">
         <button id="apiSave">保存并扫码</button>
@@ -200,14 +309,23 @@
       </div>
     </div>
 
-    <p class="set-note src-foot">凭证只进你自己的网关，站点本身不存任何账号信息。切换生效需刷新页面。</p>
-    <div class="row"><button class="mu-close" id="setClose">关闭</button></div>
+    <p class="set-note src-foot">QQ 音乐和网易云需要自备网关，请只使用信任的服务。</p>
   </dialog>
 
   <footer class="site-footer">
-    <div class="container footer-meta" style="padding-top: 20px;">
-      <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
+    <div class="container footer-grid">
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="../">首页</a>
+        <a href="../blog/">博客</a>
+        <a href="../products/">产品</a>
+        <a href="../games/">游戏</a>
+        <a href="../music/">音乐</a>
+      </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
+      </div>
     </div>
   </footer>
 

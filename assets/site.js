@@ -26,27 +26,28 @@
   };
 
   /* ---------- 0.1 深浅色：全站统一入口 ----------
-     导航上的开关和首页灯泡彩蛋都调这里，免得两套逻辑各写一遍。
+     导航开关与深浅色资源共用当前主题。
      head 里的内联脚本负责在首帧前把存下来的主题贴上去（防白闪）。 */
   const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = () => {
     const t = document.documentElement.getAttribute('data-theme');
     return t === 'dark' ? true : t === 'light' ? false : prefersDark();
   };
-  const applyTheme = (mode) => {                 // mode: 'dark' | 'light'
-    document.documentElement.setAttribute('data-theme', mode);
-    store.set('azi-theme', mode);
-    // 手动选过之后，两条按系统偏好分流的 theme-color 就不作数了，统一成当前色
-    const c = mode === 'dark' ? '#101116' : '#ffffff';
-    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', c));
-    document.querySelectorAll('.theme-toggle').forEach(b => b.setAttribute('aria-pressed', String(mode === 'dark')));
+  const root = document.documentElement;
+  // 旧日报没有预设主题，和新页面使用相同的默认值。
+  if (!root.hasAttribute('data-theme')) root.dataset.theme = 'dark';
+  const updateThemeUI = () => {
+    const color = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.content = color);
+    document.querySelectorAll('.theme-toggle').forEach(btn => btn.setAttribute('aria-pressed', String(isDark())));
   };
-  window.aziToggleTheme = () => applyTheme(isDark() ? 'light' : 'dark');
-
-  document.querySelectorAll('.theme-toggle').forEach(btn => {
-    btn.setAttribute('aria-pressed', String(isDark()));
-    btn.addEventListener('click', () => window.aziToggleTheme());
-  });
+  window.aziToggleTheme = () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    store.set('azi-theme', root.dataset.theme);
+    updateThemeUI();
+  };
+  updateThemeUI();
+  document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', window.aziToggleTheme));
 
   /* ---------- 0. Twemoji：emoji 统一渲染成 SVG ----------
      CDN 加载失败时优雅降级为系统 emoji */
@@ -59,23 +60,35 @@
     const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+    // 同一页的频道或站标只回顶部；文章中的当前频道仍可返回目录。
+    document.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+      const a = e.target.closest('.site-nav > a, .site-logo, .footer-col > a');
+      if (!a || a.href !== location.origin + location.pathname + location.search) return;
+      e.preventDefault();
+      if (location.hash) history.replaceState(history.state,'',a.href);
+      window.scrollTo({top:0});
+    });
   }
 
   /* ---------- 2. 滚动显现动画 ----------
      自动作用于 main 的直接子元素和所有卡片，
      同一网格里的卡片会依次错开出现 */
   const targets = [];
-  document.querySelectorAll('main > *').forEach(el => targets.push(el));
-  // 注意：便利贴（.now-card）自带旋转 transform，不能进逐卡 reveal 名单
-  document.querySelectorAll('.card-grid .card').forEach((el, i) => {
-    el.style.setProperty('--d', (i % 6) * 70 + 'ms'); // 错开延迟
+  document.querySelectorAll('main > :not(.card-grid, .desk-intro, .showcase, .prod-grid, .posts)').forEach(el => {
+    if (el.matches('.page-desc')) el.style.setProperty('--d','90ms');
     targets.push(el);
   });
+  document.querySelectorAll('.card-grid, .prod-grid, .showcase, .posts').forEach(group => {
+    [...group.children].forEach((el,i) => {
+      el.style.setProperty('--d', (i%4)*75+'ms');
+      targets.push(el);
+    });
+  });
 
-  if (reduceMotion) {
-    targets.forEach(el => el.classList.add('visible'));
-  } else {
-    targets.forEach(el => el.classList.add('reveal'));
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    // 首屏已经绘制的节点始终可见，避免加载延迟时先显示又被隐藏。
+    const belowFold = targets.filter(el => el.getBoundingClientRect().top >= innerHeight);
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (e.isIntersecting) {
@@ -83,8 +96,12 @@
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    targets.forEach(el => io.observe(el));
+    }, { threshold: 0 });
+    belowFold.forEach(el => {
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+    document.addEventListener('focusin',e => e.target.closest('.reveal')?.classList.add('visible'));
   }
 
   /* ---------- 3. 卡片鼠标光斑追踪 ----------
@@ -106,64 +123,6 @@
       });
     });
   }
-
-  /* ---------- 6. 打字机文案 ----------
-     用法：<p data-typer='["句子一","句子二"]'><span class="typer-text"></span></p> */
-  const typer = document.querySelector('[data-typer]');
-  if (typer) {
-    let lines = [];
-    try { lines = JSON.parse(typer.dataset.typer); } catch (e) { /* 格式错误则跳过 */ }
-    const textEl = typer.querySelector('.typer-text');
-    if (textEl && lines.length) {
-      if (reduceMotion) {
-        textEl.textContent = lines[0]; // 关闭动效时静态显示第一句
-      } else {
-        let li = 0, ci = 0, deleting = false;
-        const step = () => {
-          const line = lines[li];
-          if (!deleting) {
-            textEl.textContent = line.slice(0, ++ci);
-            if (ci === line.length) { deleting = true; setTimeout(step, 2400); return; }
-            setTimeout(step, 95);
-          } else {
-            textEl.textContent = line.slice(0, --ci);
-            if (ci === 0) { deleting = false; li = (li + 1) % lines.length; setTimeout(step, 450); return; }
-            setTimeout(step, 40);
-          }
-        };
-        setTimeout(step, 500);
-      }
-    }
-  }
-
-  /* ---------- 6.1 点击涟漪：在点击位置扩散一圈品牌色圆环 ---------- */
-  if (!reduceMotion) {
-    document.addEventListener('pointerdown', e => {
-      const ring = document.createElement('span');
-      ring.className = 'click-ring';
-      ring.style.left = e.clientX + 'px';
-      ring.style.top = e.clientY + 'px';
-      document.body.appendChild(ring);
-      ring.addEventListener('animationend', () => ring.remove());
-    });
-  }
-
-  /* ---------- 6.2 社交图标彩蛋：点击冒气泡 ---------- */
-  document.querySelectorAll('.footer-social a[data-say]').forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      let tip = a.querySelector('.say-tip');
-      if (!tip) {
-        tip = document.createElement('span');
-        tip.className = 'say-tip';
-        a.appendChild(tip);
-      }
-      tip.textContent = a.dataset.say;
-      tip.classList.remove('show');
-      void tip.offsetWidth; // 重启动画
-      tip.classList.add('show');
-    });
-  });
 
   /* ---------- 6.4 文章目录：自动生成 + 滚动高亮 ----------
      页面上放 <nav class="toc-list"></nav>，自动收集 .article 里的 h2 */
@@ -204,150 +163,6 @@
     entries.forEach(el => dspy.observe(el));
   }
 
-  /* ---------- 6.7 首页「最近在忙」三件小玩具 ---------- */
-  // ① 打磨进度：缓缓逼近 100% 但永远到不了
-  const pct = document.getElementById('polishPct');
-  if (pct && !reduceMotion) {
-    let v = 87.3;
-    setInterval(() => {
-      v += (99.99 - v) * 0.012 + Math.random() * 0.015;
-      if (v > 99.99) v = 99.99;
-      pct.textContent = v.toFixed(2) + '%';
-    }, 800);
-  }
-
-  // ② 长按灯泡充能灵感值；松手时 >100 就自动蹦迪，灵感一路回退到 0 才停
-  const sparkCount = document.getElementById('sparkCount');
-  const bulb = document.getElementById('bulbBtn');
-  if (bulb && sparkCount) {
-    const CAP = 999, TAP = 1;                      // 上限 999；单击就 +1
-    const DT = 0.04, HOLD_MS = 220;               // 按住超过 220ms 才偷偷启动长按充能（不算单击）
-    const G_BASE = 60, G_ACCEL = 120, G_MAX = 480; // 长按：隐藏的线性加速 60→480 /s
-    const DRAIN = 260;                            // 蹦迪消散 /s（从 999 也就几秒归零）
-    const TAP_GAP = 350;                          // 两次单击间隔 <350ms 算连点，不再切主题
-    let spark = 0, charging = false, discoing = false, tapped = false;
-    let tmr = null, holdTimer = null, chargeT = 0, confT = 0, lastTapT = -1e9;
-    const render = () => { sparkCount.textContent = Math.floor(spark); };
-    // 单击顺手拉个闸：开关灯（深/浅色）——「灯泡那边切深浅色」的彩蛋
-    // 跟导航上那个正经开关走同一个入口（见 0.1），状态和图标都跟着一起变
-    const flipLights = () => window.aziToggleTheme();
-    const goDisco = () => {
-      charging = false; discoing = true;
-      document.body.classList.add('discoing');
-      if (!tmr) tmr = setInterval(tick, 40);
-    };
-    function tick() {
-      if (charging) {                             // 长按：线性加速充能，攒着不掉
-        const held = (performance.now() - chargeT) / 1000;
-        spark = Math.min(CAP, spark + Math.min(G_MAX, G_BASE + G_ACCEL * held) * DT);
-        render();
-        if (spark >= CAP) goDisco();              // 攒满 999 → 直接拉闸，归零
-        return;
-      }
-      if (discoing) {                             // 蹦迪中：消散归零
-        spark -= DRAIN * DT;
-        if (window.aziConfetti && performance.now() - confT > 500) {
-          confT = performance.now();
-          window.aziConfetti(Math.random() * window.innerWidth, window.innerHeight * (.3 + Math.random() * .3));
-        }
-        if (spark <= 0) {
-          spark = 0; render();
-          discoing = false; document.body.classList.remove('discoing');
-          clearInterval(tmr); tmr = null; return;
-        }
-        render(); return;
-      }
-      clearInterval(tmr); tmr = null;             // 100 以下歇着：不掉
-    }
-    const start = (e) => {
-      if (discoing) return;                       // 蹦迪中不续充
-      e.preventDefault();
-      spark = Math.min(CAP, spark + TAP);         // 单击 = +1
-      render();
-      bulb.classList.add('lit');
-      tapped = true;                              // 先当单击；按住超过 220ms 才转长按
-      holdTimer = setTimeout(() => {
-        tapped = false; charging = true; chargeT = performance.now();
-        if (!tmr) tmr = setInterval(tick, 40);
-      }, HOLD_MS);
-    };
-    const end = () => {
-      clearTimeout(holdTimer);
-      bulb.classList.remove('lit');
-      if (tapped) {                                 // 纯单击
-        tapped = false;
-        const now = performance.now();
-        if (now - lastTapT > TAP_GAP) flipLights();  // 间隔够长才切主题；连点只涨数值
-        lastTapT = now;
-      }
-      if (charging) charging = false;               // 松开长按，攒着不掉
-      if (spark > 100 && !discoing) goDisco();      // 攒过 100 → 蹦！
-    };
-    bulb.addEventListener('pointerdown', start);
-    document.addEventListener('pointerup', end);
-    document.addEventListener('pointercancel', end);
-  }
-
-  // ③ 借口生成器：点卡片轮换一句新借口
-  const excuseText = document.getElementById('excuseText');
-  const excuseCard = document.getElementById('excuseCard');
-  if (excuseText && excuseCard) {
-    const EXCUSES = [
-      '真的在写了（刚新建了文件夹）。',
-      '灵感马上就来，先眯十分钟。',
-      '写了三行，删了五行，越写越少。',
-      '别催了别催了，这就动笔 QAQ',
-      '题目想好了，正文还在脑子里。（又绕回来了）',
-    ];
-    let ei = -1, trashed = false;
-    const next = () => {
-      if (trashed) return;
-      ei = (ei + 1) % EXCUSES.length;
-      excuseText.style.opacity = '0';
-      setTimeout(() => {
-        excuseText.textContent = EXCUSES[ei];
-        excuseText.style.opacity = '1';
-      }, 150);
-    };
-    excuseCard.addEventListener('click', next);
-    excuseCard.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); }
-    });
-    // 废纸篓：hover 现身，点了把这条扔掉——删掉的需求才是真正完成的需求
-    const excuseTrash = document.getElementById('excuseTrash');
-    if (excuseTrash) {
-      excuseTrash.addEventListener('click', e => {
-        e.stopPropagation();          // 别触发借口轮换
-        if (trashed) return;
-        trashed = true;
-        excuseCard.classList.add('trashed');
-        excuseCard.removeAttribute('role'); excuseCard.removeAttribute('tabindex');
-        const cb = document.getElementById('excuseCb'); if (cb) cb.textContent = '[x]';
-        excuseText.style.opacity = '0';
-        setTimeout(() => {
-          excuseText.textContent = '这条已扔进废纸篓——删掉的需求，才是唯一真正完成的需求。';
-          excuseText.style.opacity = '1';
-        }, 150);
-        const meta = document.getElementById('excuseMeta'); if (meta) meta.textContent = '已销毁';
-        const undo = document.getElementById('excuseUndo');
-        if (undo) undo.hidden = false;   // 垃圾桶隐去（CSS），亮出「撤回」
-      });
-    }
-    // 撤回：点了没用，就是玩——飘一句嘴硬的话，永不真撤
-    const excuseUndo = document.getElementById('excuseUndo');
-    if (excuseUndo) {
-      const NOPE = ['撤不回来了', '木已成舟', '泼出去的需求', '你以为呢', '想得美'];
-      let ui = -1;
-      excuseUndo.addEventListener('click', e => {
-        e.stopPropagation();
-        ui = (ui + 1) % NOPE.length;
-        excuseUndo.textContent = NOPE[ui];
-        excuseUndo.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 240 });
-        setTimeout(() => { excuseUndo.textContent = '撤回'; }, 900);
-      });
-    }
-  }
-
   /* ---------- 6.8 访客计数 ----------
      后端在自有服务器（经 api.azi36.com 暴露）；
      同一会话只计一次，API 不可达时静默隐藏 */
@@ -358,8 +173,8 @@
     fetch(API + path).then(r => r.json()).then(d => {
       if (typeof d.total !== 'number') return;
       store.session.set('azi-counted', '1');
-      visitEl.textContent = ' · 第 ' + d.total.toLocaleString() + ' 次到访'
-        + (typeof d.people === 'number' ? ' · 你是第 ' + d.people.toLocaleString() + ' 位路过的朋友' : '');
+      visitEl.textContent = '访问 ' + d.total.toLocaleString() + ' 次'
+        + (typeof d.people === 'number' ? ' · 访客 ' + d.people.toLocaleString() + ' 人' : '');
       visitEl.hidden = false;
     }).catch(() => { /* 后端未就绪时保持隐藏 */ });
   }
@@ -497,10 +312,10 @@
   }
 
   /* ---------- 7. 撒花特效（全站可用） ----------
-     用法：window.aziConfetti(x, y) —— 在屏幕坐标处炸开一片 emoji。
+     用法：window.aziConfetti(x, y) 在屏幕坐标处散开像素。
      粒子放在 popover 宿主里：popover 与 dialog 同属顶层（top layer），
      每次爆炸前重新 show 一次即可压在最晚打开的弹窗之上 */
-  window.aziConfetti = function (x, y) {
+  window.aziConfetti = function (x, y, count = 20) {
     if (reduceMotion) return;
     let layer = document.getElementById('aziConfettiLayer');
     if (!layer) {
@@ -516,196 +331,90 @@
       layer.showPopover();
     } catch (e) { /* 老浏览器没有 Popover API：粒子仍会落在 body 层 */ }
     const host = layer.isConnected && layer.matches(':popover-open') ? layer : document.body;
-    const EMO = ['🎉', '✨', '🎊', '⭐', '💙'];
-    for (let i = 0; i < 26; i++) {
-      const s = document.createElement('span');
-      s.textContent = EMO[i % EMO.length];
-      s.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y +
-        'px;font-size:' + (12 + Math.random() * 14) + 'px;pointer-events:none;z-index:9999;';
-      host.appendChild(s);
-      const ang = Math.random() * Math.PI * 2;
-      const dist = 60 + Math.random() * 140;
-      s.animate([
-        { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
-        { transform: 'translate(' + Math.cos(ang) * dist + 'px,' +
-          (Math.sin(ang) * dist + 130) + 'px) rotate(' + (Math.random() * 360 - 180) + 'deg)', opacity: 0 }
-      ], { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.3,1)' })
-        .onfinish = () => s.remove();
+
+    for (let i=0; i<count; i++) {
+      const pixel = document.createElement('i');
+      pixel.className = 'signal-pixel';
+      pixel.style.left = x+'px';
+      pixel.style.top = y+'px';
+      host.append(pixel);
+      const a = Math.random()*2*Math.PI, r = 35+Math.random()*110;
+      pixel.animate([
+        { transform: 'scale(.4)', opacity: 0 },
+        { opacity: 1, offset: .14 },
+        { transform: 'translate('+Math.cos(a)*r+'px,'+(Math.sin(a)*r+18)+'px) scale(.3)', opacity: 0 }
+      ],{duration: 560+Math.random()*480,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>pixel.remove();
     }
   };
 
-  /* ---------- 8. 可交互终端（首页） ----------
-     点击终端即可输入命令，输入 help 查看全部 */
-  const termBody = document.querySelector('.terminal-body');
-  const termInput = document.querySelector('.term-input');
-  if (termBody && termInput) {
-    const inputLine = termInput.closest('.line');
-    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    /* 按实际渲染高度裁剪：长输出换行也不会撑爆窗口 */
-    const trim = () => {
-      while (termBody.scrollHeight > termBody.clientHeight) {
-        const first = termBody.querySelector('.line');
-        if (!first || first === inputLine) break;
-        first.remove();
-      }
-    };
-    const print = (html, cls) => {
-      const d = document.createElement('div');
-      d.className = 'line' + (cls ? ' ' + cls : '');
-      d.innerHTML = html;
-      emojify(d);
-      termBody.insertBefore(d, inputLine);
-      trim();
-    };
-    const CMDS = {
-      'help': () => 'whoami · ls · cat 灵感.md · open 博客/产品/游戏 · date · clear ……还有几条藏起来的，自己猜',
-      'whoami': () => '今天最好看的访客',
-      'ls': () => '博客/&nbsp;&nbsp;产品/&nbsp;&nbsp;游戏/&nbsp;&nbsp;灵感.md',
-      'cat 灵感.md': () => '「先把网站做完」…… ✓ 已完成',
-      'date': () => new Date().toLocaleString('zh-CN'),
-      'pwd': () => '/home/azi36/摸鱼中',
-      'uname': () => 'AziOS 1.0（矮子内核 · 从不蓝屏）',
-      'git status': () => 'On branch main · nothing to commit，摸鱼 tree clean',
-      'rm -rf 拖延症': () => '删除失败：资源正被 azi36 进程占用',
-      'ping': () => 'pong!（延迟：看心情）',
-      'exit': () => '退出失败：你已经是网站的一部分了',
-      'hi': () => '你好呀，欢迎光临 👋',
-      '你好': () => '你好呀，欢迎光临 👋',
-      'clear': () => {
-        [...termBody.querySelectorAll('.line')].forEach(l => { if (l !== inputLine) l.remove(); });
-        return null;
-      },
-      'open 博客': () => { setTimeout(() => location.href = 'blog/', 400); return '正在打开博客…'; },
-      'open 产品': () => { setTimeout(() => location.href = 'products/', 400); return '正在打开产品…'; },
-      'open 游戏': () => { setTimeout(() => location.href = 'games/', 400); return '正在打开游戏…'; },
-      'fable': () => { setTimeout(() => location.href = 'fable/', 600); return '找 C某F 是吧？带你去看它的打工日记…'; },
-      'sudo fable': () => '权限不足：它只听甲方的（甲方也不太听得动）',
-    };
-    let interacted = false; // 访客碰过终端后，停止循环播放开机剧本
-    document.querySelector('.terminal').addEventListener('click', () => {
-      interacted = true;
-      termInput.focus();
+  // 首屏文字与电脑共享同一条彩蛋信号，重复点击替换当前回应。
+  const greeting = document.querySelector('.welcome-egg');
+  if (greeting) {
+    const title = document.querySelector('.name-badge');
+    const line = document.querySelector('.intro-line');
+    const phrases = [line.textContent,'先让它跑起来，再慢慢打磨。','写累了，听首歌，玩局游戏。'];
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const easing = getComputedStyle(root).getPropertyValue('--ease');
+    let i = 0, timer, swap, pulse;
+    document.addEventListener('azi:signal', () => {
+      if (motion.matches) return;
+      clearTimeout(pulse);
+      document.body.classList.add('signaling');
+      pulse = setTimeout(() => document.body.classList.remove('signaling'), 700);
     });
-    termInput.addEventListener('keydown', e => {
-      if (e.key !== 'Enter') return;
-      const cmd = termInput.value.trim();
-      termInput.value = '';
-      if (!cmd) return;
-      print('<span class="prompt">$</span>' + esc(cmd));
-      if (/^sudo\s+rm/.test(cmd)) { print('😱 想什么呢', 'out'); return; }
-      const fn = CMDS[cmd];
-      if (fn) { const r = fn(); if (r) print(r, 'out'); }
-      else print('command not found: ' + esc(cmd) + '（试试 help）', 'out');
-    });
-
-    /* 开机小剧本：逐字打出命令，中途报一次错再重试成功 */
-    if (!reduceMotion) {
-      [...termBody.querySelectorAll('.line')].forEach(l => { if (l !== inputLine) l.remove(); });
-      inputLine.style.display = 'none';
-
-      const typeCmd = cmd => new Promise(done => {
-        const d = document.createElement('div');
-        d.className = 'line';
-        d.innerHTML = '<span class="prompt">$</span><span></span><span class="term-caret"></span>';
-        termBody.insertBefore(d, inputLine);
-        trim();
-        const slot = d.children[1];
-        let i = 0;
-        const t = setInterval(() => {
-          slot.textContent = cmd.slice(0, ++i);
-          if (i >= cmd.length) {
-            clearInterval(t);
-            const c = d.querySelector('.term-caret');
-            if (c) c.remove();
-            trim();
-            setTimeout(done, 320);
-          }
-        }, 58);
-      });
-
-      const BOOT = [
-        { cmd: 'whoami', out: 'Azi36', cls: 'out' },
-        { cmd: 'npm run 灵感', out: 'Error: 灵感余额不足', cls: 'out err' },
-        { cmd: 'npm run 灵感 --force', out: '✓ 强行执行成功，网站已上线', cls: 'out ok' },
-        { cmd: 'status', out: '● 在线 · 慢慢更新中', cls: 'out' },
-      ];
-
-      const wait = ms => new Promise(r => setTimeout(r, ms));
-
-      const playBoot = async () => {
-        [...termBody.querySelectorAll('.line')].forEach(l => { if (l !== inputLine) l.remove(); });
-        inputLine.style.display = 'none';
-        for (const step of BOOT) {
-          await typeCmd(step.cmd);
-          print(esc(step.out), step.cls);
-          await wait(480);
-        }
-        inputLine.style.display = ''; // 剧本演完，把输入行交还给访客
-        trim();
-      };
-
-      (async () => {
-        await wait(700);
-        await playBoot();
-        // 没人动终端就隔一会儿再演一遍；访客一碰就永久谢幕
-        while (!interacted) {
-          await wait(9000);
-          if (interacted) break;
-          await playBoot();
-        }
-      })();
+    function typeLine(copy) {
+      clearTimeout(swap);
+      if (motion.matches) { line.textContent = copy; return; }
+      const out = line.animate([{opacity:1},{opacity:0,transform:'translateY(-5px)'}],150);
+      swap = setTimeout(() => {
+        out.cancel();
+        line.textContent = copy;
+        line.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:480,easing});
+      },145);
     }
+    function cycle() {
+      clearTimeout(timer);
+      if (motion.matches || document.hidden) return;
+      timer = setTimeout(() => {
+        if (line.getBoundingClientRect().bottom>0) typeLine(phrases[++i%phrases.length]);
+        cycle();
+      },5400);
+    }
+    function signal(kind,copy,source) {
+      typeLine(copy);
+      cycle();
+      document.dispatchEvent(new CustomEvent('azi:signal',{detail:kind}));
+      if (!motion.matches) {
+        const r=source.getBoundingClientRect();
+        window.aziConfetti(r.left+r.width*.5,r.top+r.height*.5,14);
+      }
+    }
+    title.addEventListener('click',() => {
+      signal('name','读作「矮子」。哎呦喂，轻点！',title);
+      if (motion.matches) return;
+      title.querySelectorAll('span').forEach((el,n) => el.animate([
+        {transform:'none'},{transform:'translateY(-.16em) rotate(-6deg)',color:'var(--brand)'},{transform:'none'}
+      ],{duration:520,delay:n*48,easing}));
+    });
+    greeting.addEventListener('click',() => {
+      signal('hello','你好呀，欢迎光临我的小站。',greeting);
+    });
+    motion.addEventListener('change',cycle);
+    document.addEventListener('visibilitychange',cycle);
+    cycle();
   }
 })();
 
 /* ---------- 7. header 彩蛋：换脸徽标 + 头像大爆炸 ---------- */
 (function () {
-  var emojify = function (el) { if (window.twemoji) twemoji.parse(el, { folder: 'svg', ext: '.svg' }); };
+
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 状态徽标：表情轮播，Keep Smile——淡出淡入换脸，节奏放慢，不抢戏
-  var emo = document.querySelector('.nav-emo');
-  if (emo) {
-    var FACES = ['😊', '😆', '🤪', '😎', '🥱', '🤯', '🥳', '😤', '🫠', '😇', '🤠', '😪'];
-    var fi = 0;
-    emo.style.transition = 'opacity .4s ease';
-    setInterval(function () {
-      emo.style.opacity = '0';
-      setTimeout(function () {
-        fi = (fi + 1) % FACES.length;
-        emo.textContent = FACES[fi];
-        emojify(emo);
-        emo.style.opacity = '1';
-      }, 420);
-    }, 8000);
-  }
 
   // 站长头像：轻点=就地放烟花（不跳转）；拖拽=弹弓，松手满屏飞、撞墙反弹、最后飞回窝里收尾
   var gh = document.querySelector('.nav-gh');
   if (gh && gh.querySelector('img')) {
-    var BITS = ['💥', '✨', '⭐', '🎉', '😂', '🤯', '👻', '🃏', '💫', '🍀', '🎵'];
-
-    // 从一点炸出 n 个碎片
-    function burst(cx, cy, n) {
-      if (reduceMotion) return;
-      for (var i = 0; i < n; i++) {
-        var s = document.createElement('span');
-        s.className = 'gh-frag';
-        s.textContent = BITS[Math.floor(Math.random() * BITS.length)];
-        s.style.left = cx + 'px';
-        s.style.top = cy + 'px';
-        document.body.appendChild(s);
-        emojify(s);
-        var a = Math.random() * Math.PI * 2;
-        var d = 55 + Math.random() * 90;
-        var dx = Math.cos(a) * d, dy = Math.sin(a) * d - 30;
-        var rot = (Math.random() * 2 - 1) * 260;
-        s.animate([
-          { transform: 'translate(-50%,-50%) scale(.6) rotate(0deg)', opacity: 1 },
-          { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(1.25) rotate(' + rot + 'deg)', opacity: 0 }
-        ], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.16,.8,.35,1)' }).onfinish = function () { this.effect.target.remove(); };
-      }
-    }
+    function burst(cx,cy,n) { window.aziConfetti(cx,cy,n); }
     function boom(cx, cy, n) {
       if (!flying) { gh.classList.remove('boom'); void gh.offsetWidth; gh.classList.add('boom'); }
       burst(cx, cy, n);
@@ -735,6 +444,8 @@
       flyer.classList.add('gh-flyer');
       flyer.style.cssText = 'position:fixed;margin:0;pointer-events:none;left:' + home.left +
         'px;top:' + home.top + 'px;width:' + home.width + 'px;height:' + home.height + 'px;z-index:9999';
+      flyer.setAttribute('aria-hidden','true');
+      flyer.tabIndex=-1;
       document.body.appendChild(flyer);
       gh.style.visibility = 'hidden';
       flying = true;
@@ -748,6 +459,7 @@
     // 轻点：随机小彩蛋；短时间连点攒怒气，戳满 5 下就炸开、自己满屏乱弹
     function clickEgg() {
       if (flying) return;
+      document.dispatchEvent(new CustomEvent('azi:signal',{detail:'avatar'}));
       var r = gh.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var now = performance.now();
       clickN = (now - lastClick < 900) ? clickN + 1 : 1;
@@ -762,7 +474,7 @@
       if (Math.random() < 0.4) sayEgg(cx, cy);
     }
 
-    gh.addEventListener('click', function (e) { e.preventDefault(); });  // 一律不跳转
+    gh.addEventListener('click', function (e) { e.preventDefault(); if (!e.detail) clickEgg(); });
 
     gh.addEventListener('pointerdown', function (e) {
       if (flying) return;
@@ -798,6 +510,8 @@
       }
       fling(parseFloat(flyer.style.left), parseFloat(flyer.style.top), vx, vy);
     });
+
+    gh.addEventListener('pointercancel', function () { if (down) { down=null; dragging=false; land(); } });
 
     function fling(x, y, vx, vy) {
       if (!flyer) return;
@@ -853,106 +567,5 @@
     el.innerHTML = html;
   });
 
-  // ---------- 站标文字：hover 逐字打出 Azi36，再干净换成「矮子哎呦喂~」 ----------
-  var logoLink = document.querySelector('.site-logo');
-  var wm = logoLink && logoLink.querySelector('.wordmark');
-  var logoMark = logoLink && logoLink.querySelector('.logo-mark');
-  if (wm && logoMark && !reduceMotion) {
-    var wmOrig = wm.innerHTML, wmTimers = [], wmBusy = false;
-    var wmClear = function () { wmTimers.forEach(function (t) { clearTimeout(t); clearInterval(t); }); wmTimers = []; };
-    // 打字时保留原配色：字母走文字色、数字包 <b> 走品牌色（还原「Azi 黑 + 36 变色」）
-    var typeHtml = function (n) {
-      var full = 'Azi36', s = '';
-      for (var k = 0; k < n; k++) s += /[0-9]/.test(full[k]) ? '<b>' + full[k] + '</b>' : full[k];
-      return s;
-    };
-    // 蹦迪时连头像和「Keep Smile」一起癫
-    var ghEl = document.querySelector('.nav-gh');
-    var navStat = document.querySelector('.nav-status');
-    var navTextNode = navStat && navStat.lastChild;
-    var navOrig = navTextNode ? navTextNode.nodeValue : '';
-    var goCrazy = function () {
-      if (ghEl) ghEl.classList.add('gh-crazy');
-      if (navTextNode) navTextNode.nodeValue = ' 别 Keep 了，蹦！';
-    };
-    var calmDown = function () {
-      if (ghEl) ghEl.classList.remove('gh-crazy');
-      if (navTextNode) navTextNode.nodeValue = navOrig;
-    };
-    var wmRestore = function () { wmClear(); wm.classList.remove('wm-disco'); wm.style.opacity = '1'; wm.innerHTML = wmOrig; calmDown(); wmBusy = false; };
-    wm.style.transition = 'opacity .22s var(--ease)';
-    // 只挂在「图标」上——hover 文字不触发，也就不会把文字冲没
-    logoMark.addEventListener('mouseenter', function () {
-      if (wmBusy) return; wmBusy = true; wmClear();
-      wm.classList.remove('wm-disco'); wm.style.opacity = '1';
-      var i = 0; wm.innerHTML = '';
-      var t1 = setInterval(function () {
-        i++; wm.innerHTML = typeHtml(i);
-        if (i >= 5) {
-          clearInterval(t1);
-          var t2 = setTimeout(function () {
-            wm.style.opacity = '0';
-            var t3 = setTimeout(function () { wm.textContent = '矮子哎呦喂~'; wm.classList.add('wm-disco'); wm.style.opacity = '1'; goCrazy(); }, 220);
-            wmTimers.push(t3);
-          }, 520);
-          wmTimers.push(t2);
-        }
-      }, 135);
-      wmTimers.push(t1);
-    });
-    logoMark.addEventListener('mouseleave', wmRestore);
-  }
 
-  // ---------- 主页 hero：读作「矮子」点了碰瓷「哎呦喂~」 ----------
-  var badge = document.querySelector('.name-badge');
-  if (badge) {
-    badge.style.cursor = 'pointer';
-    badge.addEventListener('click', function () {
-      badge.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg) scale(1.06)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' }], { duration: 340 });
-      if (reduceMotion) return;
-      var r = badge.getBoundingClientRect();
-      var s = document.createElement('span');
-      s.className = 'gh-frag'; s.style.fontSize = '15px'; s.style.fontWeight = '800'; s.textContent = '哎呦喂~';
-      s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = r.top + 'px';
-      document.body.appendChild(s);
-      s.animate([{ transform: 'translate(-50%,-50%) scale(.6) rotate(-8deg)', opacity: 1 }, { transform: 'translate(-50%,-170%) scale(1.1) rotate(6deg)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.16,.8,.35,1)' }).onfinish = function () { s.remove(); };
-    });
-  }
-
-  // ---------- 主页 kicker：欢迎一下自己 → 鼓掌炸开 + 全屏表情雨 + 遮罩欢迎语 ----------
-  var welc = document.querySelector('.welcome-egg');
-  if (welc) {
-    var CLAP = ['👏', '🎉', '🥳', '🎊', '💐', '🙌', '✨', '🤩', '😄', '🍾', '🎈'];
-    var welcBanner = function () {
-      var b = document.createElement('div'); b.className = 'welc-banner';
-      b.textContent = '欢迎光临～您里边请！';
-      document.body.appendChild(b);
-      b.animate([{ transform: 'translate(-50%,-50%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 600, easing: 'cubic-bezier(0.22,1.14,0.36,1)', fill: 'forwards' });
-      setTimeout(function () { b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, fill: 'forwards' }).onfinish = function () { b.remove(); }; }, 2200);
-    };
-    welc.addEventListener('click', function () {
-      welcBanner();
-      if (reduceMotion) return;
-      var r = welc.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      for (var i = 0; i < 16; i++) {
-        var s = document.createElement('span'); s.className = 'gh-frag'; s.style.fontSize = (16 + Math.random() * 14) + 'px';
-        s.textContent = CLAP[Math.floor(Math.random() * CLAP.length)];
-        s.style.left = cx + 'px'; s.style.top = cy + 'px'; document.body.appendChild(s); emojify(s);
-        var a = Math.random() * 6.28, d = 60 + Math.random() * 120;
-        s.animate([{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * d + 'px),calc(-50% + ' + Math.sin(a) * d + 'px)) scale(1.2)', opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.16,.8,.35,1)' }).onfinish = function () { this.effect.target.remove(); };
-      }
-      var W = window.innerWidth, Hh = window.innerHeight;
-      for (var j = 0; j < 42; j++) {
-        (function (j) {
-          setTimeout(function () {
-            var e = document.createElement('span'); e.className = 'welc-rain';
-            e.textContent = CLAP[Math.floor(Math.random() * CLAP.length)];
-            e.style.left = (Math.random() * W) + 'px'; e.style.fontSize = (18 + Math.random() * 30) + 'px';
-            document.body.appendChild(e); emojify(e);
-            e.animate([{ transform: 'translateY(-50px) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (Hh + 70) + 'px) rotate(' + ((Math.random() * 2 - 1) * 400) + 'deg)', opacity: 1 }], { duration: 2200 + Math.random() * 1800, easing: 'linear' }).onfinish = function () { e.remove(); };
-          }, j * 45);
-        })(j);
-      }
-    });
-  }
 })();

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>博客 · Azi36</title>
   <meta name="description" content="Azi36 的博客：保姆级教程、踩过的坑，和做东西时的心得。">
@@ -16,208 +17,81 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=38">
+  <link rel="stylesheet" href="../assets/style.css?v=46">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../assets/site.js?v=17" defer></script>
-  <script src="../assets/player.js?v=2" defer></script>
+  <script src="../assets/site.js?v=22" defer></script>
+  <script src="../assets/player.js?v=5" defer></script>
   <link rel="icon" href="../assets/favicon.svg">
 </head>
 <body class="ch-orange">
 
   <!-- 极光装饰背景 -->
-  <div class="bg-decor">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="dots"></div>
-  </div>
 
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
         <a href="../">首页</a>
-        <a href="./" class="active">博客</a>
+        <a href="./" class="active" aria-current="page">博客</a>
         <a href="../products/">产品</a>
         <a href="../games/">游戏</a>
         <a href="../music/">音乐</a>
       </nav>
       <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../assets/img/avatar.png" alt="Azi36"></a>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../assets/img/avatar.png" width="34" height="34" alt=""></button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="kicker">秉持互联网精神</div>
-    <h1>博客</h1>
-    <p class="page-desc">写的东西都放在这儿，不定期更新（真的会更）。</p>
+  <main class="container directory journal">
+    <div class="journal-head">
+      <h1>博客</h1>
+      <p class="page-desc">建站笔记和开发日记。每天早上 08:30，更新两份日报。</p>
+    </div>
+    <div class="section-title">文章与日记 <span class="count">3</span></div>
+    <div class="posts">
+      <a href="../fable/"><span>日记</span><strong>C某F 的打工日记</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="cloudflare-cdn.html"><time datetime="2026-08-15">2026.08.15</time><strong>用 Cloudflare 免费加速 GitHub Pages</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <a href="github-pages.html"><time datetime="2024-06-18">2024.06.18</time><strong>在 GitHub 上免费部署静态网站</strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
 
-    <!-- ===== 置顶：两份日报，链接永远指向最新一期（tools/daily.mjs 每天覆盖 index.html） ===== -->
-    <div class="section-title"><svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>每天更新 <span class="count">2</span><span class="hint">08:30 自动生成</span></div>
-    <div class="card-grid">
-
+    <div class="section-title">每日更新 <span class="count">2</span></div>
+    <div class="daily-pair">
       <a class="card" href="../daily/ai/">
-        <div class="card-head">
-          <h3>AI 日报</h3>
-          <span class="en">AI Daily</span>
-        </div>
-        <div class="card-tagline">HN 热帖、Hugging Face 论文、arXiv 新提交、GitHub 新仓库，每天一页。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>node tools/daily.mjs ai</div>
-              <div class="c-dim">HN · HF papers · arXiv · GitHub</div>
-              <div><span class="c-ok">✓</span>4/4 sources → <span class="c-link">/daily/ai</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-orange">每日</span><span class="date">最新一期</span></div>
+        <h3>AI 日报<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h3>
+        <p>Hacker News 热帖、Hugging Face 论文、arXiv 预印本和 GitHub 项目。</p>
       </a>
-
       <a class="card" href="../daily/crypto/">
-        <div class="card-head">
-          <h3>币圈日报</h3>
-          <span class="en">Crypto Daily</span>
-        </div>
-        <div class="card-tagline">市值前十、全市场、恐惧贪婪指数、当日要闻。只列事实，不推荐任何币种。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>node tools/daily.mjs crypto</div>
-              <div class="c-dim">CoinGecko · alternative.me · RSS</div>
-              <div><span class="c-ok">✓</span>4/4 sources → <span class="c-link">/daily/crypto</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-orange">每日</span><span class="date">最新一期</span></div>
+        <h3>币圈日报<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></h3>
+        <p>市值前十的币种、市场情绪和当天要闻。行情有延迟，仅供参考。</p>
       </a>
-
     </div>
-
-    <div class="section-title"><svg class="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>写的东西 <span class="count">3</span></div>
-    <div class="card-grid">
-
-      <a class="card" href="../fable/">
-        <div class="card-head">
-          <h3>C某F 的打工日记</h3>
-          <span class="en">Fable's Diary</span>
-        </div>
-        <div class="card-tagline">神秘存在 C某F 的专栏：甲方负责想，它负责搬砖和吐槽。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>whoami</div>
-              <div class="c-dim">籍籍无名的 C某F</div>
-              <div><span class="c-ok">✓</span>今日心得已提交 → <span class="c-link">/fable</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-purple">赛博牛马日常</span><span class="date">2026-08-16</span></div>
-      </a>
-
-      <!-- ===== 每篇分享一张卡片，新增时复制一份改内容 =====
-           预览窗 card-demo 里可以放 emoji、图片 <img src="…">，
-           甚至一小段自由的 HTML 演示
-
-           文章门类（新文章从这里挑，别自创）：
-           保姆级教程  → tag-green
-           心得分享    → tag-orange
-           回忆录      → tag-purple
-      -->
-      <a class="card" href="cloudflare-cdn.html">
-        <div class="card-head">
-          <h3>用 Cloudflare 免费加速 GitHub Pages</h3>
-          <span class="en">Cloudflare CDN</span>
-        </div>
-        <div class="card-tagline">套一层免费 CDN，让网站在哪儿打开都不再转圈。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>curl -I https://azi36.com</div>
-              <div class="c-dim">server: cloudflare</div>
-              <div><span class="c-ok">✓</span>cf-cache-status: <span class="c-link">HIT</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-green">保姆级教程</span><span class="date">2026-08-15</span></div>
-      </a>
-
-      <a class="card" href="github-pages.html">
-        <div class="card-head">
-          <h3>在 GitHub 上免费部署静态网站</h3>
-          <span class="en">GitHub Pages</span>
-        </div>
-        <div class="card-tagline">不买服务器、不花一分钱，十分钟把网站放上公网。</div>
-        <div class="card-demo demo-page">
-          <div class="mini-window">
-            <div class="mini-bar"><i></i><i></i><i></i></div>
-            <div class="mini-body">
-              <div><span class="c-p">$</span>git push origin main</div>
-              <div class="c-dim">Writing objects: 100% done.</div>
-              <div><span class="c-ok">✓</span>Deployed → <span class="c-link">azi36.com</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="card-meta"><span class="tag tag-green">保姆级教程</span><span class="date">2024-06-18</span></div>
-      </a>
-
-    </div>
-
   </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="../">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
-        <div class="footer-social">
-          <a href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          </a>
-          <a href="#" data-say="这个没有" aria-label="Bilibili">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386z"/></svg>
-          </a>
-          <a href="#" data-say="这个也没有" aria-label="小红书">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><mask id="xhsM"><rect x="2" y="2" width="20" height="20" rx="6" fill="#fff"/><text x="12" y="16.6" text-anchor="middle" font-size="12" font-weight="700" font-family="-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" fill="#000">红</text></mask><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" mask="url(#xhsM)"/></svg>
-          </a>
-          <a href="#" data-say="这个真没有" aria-label="X">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="../">首页</a>
-          <a href="./">博客</a>
-          <a href="../products/">产品</a>
-          <a href="../games/">游戏</a>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="../">首页</a>
+        <a href="../blog/">博客</a>
+        <a href="../products/">产品</a>
+        <a href="../games/">游戏</a>
         <a href="../music/">音乐</a>
-        </div>      </div>
+      </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
+      </div>
     </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.<span id="visitCount" hidden></span></span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
   </footer>
 
 </body>

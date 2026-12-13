@@ -1,98 +1,15 @@
-/* ============================================
-   The Great Fusion · Web 复刻版 v2
-   原作：Carlo（2019，易语言）· 复刻：2026
-   市场随机游走 · 黑市风险 · 澳门皇家 · 社区彩票
-   ============================================ */
+/* 地摊经济大亨 · 灯河夜市。基于 Carlo 2019 版的经营玩法。 */
 (function () {
   'use strict';
 
-  /* ---------- 商品目录 ---------- */
-  // 普通商品池（每局随机抽 12 种上架，价格区间继承 2019 item.ini）
-  const COMMON_POOL = [
-    { id: 'lt',  name: '辣条',     min: 3,      max: 40 },
-    { id: 'dgy', name: '地沟油',   min: 20,     max: 300 },
-    { id: 'zzr', name: '人造肉',   min: 30,     max: 400 },
-    { id: 'lsr', name: '老鼠肉串', min: 30,     max: 350 },
-    { id: 'mm',  name: '微商面膜', min: 20,     max: 500 },
-    { id: 'slj', name: '饲料肉鸡', min: 50,     max: 500 },
-    { id: 'gx',  name: '高档香烟', min: 100,    max: 800 },
-    { id: 'szb', name: '山寨名表', min: 100,    max: 2000 },
-    { id: 'mp',  name: '黄牛门票', min: 200,    max: 5000 },
-    { id: 'gd',  name: '高仿古董', min: 200,    max: 5000 },
-    { id: 'hj',  name: '黄金首饰', min: 500,    max: 5000 },
-    { id: 'dc',  name: '电动车',   min: 1000,   max: 5000 },
-    { id: 'wrj', name: '无人机',   min: 800,    max: 6000 },
-    { id: 'dn',  name: '组装电脑', min: 800,    max: 12000 },
-    { id: 'pb',  name: '平板电脑', min: 1000,   max: 15000 },
-    { id: 'sj',  name: '水果手机', min: 3000,   max: 18000 },
-    { id: 'btc', name: '比特币',   min: 20000,  max: 150000 },
+  const ALLEY=NightMarket.alley;
+  const WH=[
+    {name:'摊边货箱',cap:100}, {name:'瓦檐小仓',cap:300},
+    {name:'河口货栈',cap:800}, {name:'港口大仓',cap:2000},
   ];
-  // 市场稀货：不定期现身交易市场，量少利润高，无违法风险
-  const MARKET_RARES = [
-    { id: 'mt', name: '茅台酒',   min: 1500, max: 9000, rare: true },
-    { id: 'qx', name: '限量球鞋', min: 800,  max: 6000, rare: true },
-  ];
-  // 黑市货：利润高、波动狂，但交易与持有都有被抓风险
-  const BLACK_POOL = [
-    { id: 'yp',  name: '生肖邮票', min: 2000,   max: 30000,  black: true },
-    { id: 'ysy', name: '走私药品', min: 300,    max: 3000,   black: true },
-    { id: 'wwz', name: '文物字画', min: 5000,   max: 80000,  black: true },
-    { id: 'xy',  name: '野生象牙', min: 30000,  max: 150000, black: true },
-    { id: 'zsb', name: '走私珠宝', min: 50000,  max: 300000, black: true },
-  ];
-
-  /* 仓库档位：租金 = max(保底, 净资产 × 比例)——身家越厚，仓租越疼 */
-  const WH = [
-    { name: '随身背包', cap: 100,  base: 0,    rate: 0 },
-    { name: '小仓库',   cap: 300,  base: 80,   rate: 0.005 },
-    { name: '大仓库',   cap: 800,  base: 350,  rate: 0.012 },
-    { name: '保税仓',   cap: 2000, base: 2000, rate: 0.025 },
-  ];
-
-  /* 难度模式：天数不同，起点不同 */
-  const MODES = {
-    15: { days: 15, cash: 8000, debt: 10000, label: '快闪局' },
-    30: { days: 30, cash: 2000, debt: 5000,  label: '经典局' },
-    60: { days: 60, cash: 500,  debt: 8000,  label: '马拉松' },
-  };
-  let mode = 30;
-  let DAYS = 30;
-  const DEPOSIT_RATE = 0.005;
-  const DEBT_RATE = 0.10;
-  const BLACK_UNLOCK = 50000;   // 黑市门槛：净资产
-  /* 黑市风声：每天一掷，决定被抓概率；可花钱打点压一级 */
-  const HEATS = [
-    { label: '风平浪静', trade: 0.05, hold: 0.03, cls: 'calm' },
-    { label: '有点风声', trade: 0.10, hold: 0.06, cls: 'mid' },
-    { label: '严打进行中', trade: 0.20, hold: 0.14, cls: 'hot' },
-  ];
-  const rollHeat = () => {
-    const r = Math.random();
-    S.heat = r < 0.35 ? 0 : r < 0.8 ? 1 : 2;
-    if (S.blackVip && S.heat === 2) log('🚨 线人来电：今晚严打，黑市谨慎行事！');
-  };
-
-  /* ---------- 文案 ---------- */
-  const SPIKE_MSGS = [
-    '直播间一哥吼了一嗓子「家人们」，{g}价格起飞！',
-    '海外疯抢{g}，出口商加价扫货！',
-    '短视频疯传{g}养生偏方，大妈们杀疯了！',
-    '{g}进了非遗名录，身价暴涨！',
-  ];
-  const CRASH_MSGS = [
-    '监管重拳出击，{g}无人敢收，价格崩了！',
-    '媒体曝光{g}黑作坊，全城甩卖！',
-    '{g}仓库集体到期，市场血流成河！',
-    '有人在{g}里吃出了不可描述之物，价格跳水！',
-  ];
-  const LIFE_EVENTS = [
-    { msg: '路边捡到一个钱包，失主留言「拿去花」。现金 +{v}', cash: [500, 3000] },
-    { msg: '被碰瓷老哥讹了一笔。现金 -{v}', cash: [-2000, -300] },
-    { msg: '吃了自己囤的存货，上吐下泻。健康 -{v}', health: [-15, -5] },
-    { msg: '在天桥下睡了一夜好觉。健康 +{v}', health: [3, 8] },
-    { msg: '手机中了「免费领狗蛋」病毒，被盗刷。现金 -{v}', cash: [-1500, -200] },
-    { msg: '好心扶起摔倒大爷，获得锦旗和红包。现金 +{v}', cash: [200, 1000] },
-  ];
+  const MODES=NightMarket.modes;
+  let mode=30, DAYS=30;
+  const rules=()=>MODES[mode];
 
   /* ---------- 工具 ---------- */
   const $ = (id) => document.getElementById(id);
@@ -101,12 +18,16 @@
   const pick = (arr) => arr[rand(0, arr.length - 1)];
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-  const NAME_A = ['尼古拉斯', '铁柱', '翠花', '二狗', '建国', '阿珍', '富贵', '玛卡巴卡', '奥利给', '赛博'];
-  const NAME_B = ['狗蛋', '发财', '暴富', '斯基', '施瓦辛格', '不亏', '梭哈', '回本', '大聪明', '锦鲤'];
-  const randomName = () => pick(NAME_A) + '·' + pick(NAME_B);
+  const NAME_A=['沈','顾','陆','林','叶','苏','许','姜','程','乔'];
+  const names={
+    hero:['云舟','知远','景行','明川','承风','砚青','时安','怀瑾','望舒','临江'],
+    heroine:['清歌','知夏','映雪','听澜','念安','栀月','如初','南星','晚晴','青萝'],
+  };
+  const randomName=()=>pick(NAME_A)+pick(names[document.body.dataset.role] || names.hero);
+  let autoName=!localStorage.getItem('tgf-name');
 
   /* ---------- 声音：BGM 无缝循环 + WebAudio 合成音效 ----------
-     一个按钮管静音，悬停滑块分管音效/音乐（和斗地主同一套操作习惯） */
+     一个按钮管静音，设置里的滑块分管音效/音乐（和斗地主同一套操作习惯） */
   const SND = (() => {
     const loadV = (k, d) => {
       const v = parseInt(localStorage.getItem(k), 10);
@@ -231,377 +152,206 @@
   })();
   document.addEventListener('pointerdown', () => { SND.resume(); SND.kick(); }, true);
 
-  /* ---------- 状态 ---------- */
-  let S = null;
+  /* 经营局与市场共用一份状态。关摊时先卖货，再扣租金、计息和补货。 */
+  let S = null, market;
   let playerName = localStorage.getItem('tgf-name') || '';
-  let goods = [];      // 本局上架的普通商品
-  let allGoods = [];   // 普通 + 黑市
-  const byId = (id) => allGoods.find((g) => g.id === id);
+  const byId = id => NightMarket.catalog.get(id);
+  const invCount = () => NightMarket.count(S);
+  const capNow = () => WH[S.wh].cap;
+  const netWorth = () => NightMarket.total(S);
+  const signed=n=>(n>0?'+':'')+fmt(n);
 
-  const newGame = () => {
+  function newGame() {
     const M = MODES[mode];
     DAYS = M.days;
-    goods = [...COMMON_POOL].sort(() => Math.random() - 0.5).slice(0, 12)
-      .sort((a, b) => a.min - b.min);
-    allGoods = goods.concat(MARKET_RARES, BLACK_POOL);
     S = {
-      day: 1, cash: M.cash, deposit: 0, debt: M.debt,
-      health: 100, wh: 0, inv: {}, prices: {}, prev: {}, avail: {},
-      hist: {}, tip: null, lotto: { tickets: [], last: null }, over: false,
-      blackVip: false, casinoVip: false, // 验资通过后本局放行
-      heat: 1, bribedDay: 0, karma: 0,
-      casinoPL: 0, diceHist: [], numHist: [], raceLast: null,
-      teaDay: 0, bloodDay: 0,
+      orders: $('orderMode').checked,
+      day:1, days:DAYS, openWorth:M.cash-M.debt, openUnits:0, openProfit:0, cash: M.cash, deposit: 0, debt: M.debt, health: 100, wh: 0, inv: {},
+      lotto: {tickets:[],last:null}, over:false,
+      karma: 0, casinoPL: 0, diceHist: [], numHist: [], raceLast: null,
+      teaDay: 0, workDay: 0, scratchDay: 0, takings:0, units:0,
     };
-    S.stock = {};
-    allGoods.forEach((g) => {
-      S.prices[g.id] = rand(g.min, g.max);
-      S.hist[g.id] = { lo: S.prices[g.id], hi: S.prices[g.id] };
-      S.avail[g.id] = Math.random() < (g.black ? 0.4 : g.rare ? 0.25 : 0.9);
-      S.stock[g.id] = S.avail[g.id] ? supplyFor(g) : 0;
-    });
-    rollHeat();
-    $('gameLog').innerHTML = '';
-    // 记一次开局（游玩统计，静默失败）
-    fetch(API + '/games/tgf/play', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode }),
-    }).catch(() => {});
-    log(`【${M.label}】第 1 天。你揣着 ${fmt(M.cash)} 现金和 ${fmt(M.debt)} 高利贷进了城。债主说：${DAYS} 天后见。`);
-    $('statDayMax').textContent = DAYS;
-    $('barDays').textContent = `TRADE · SURVIVE · ${DAYS} DAYS`;
-    switchTab('market');
-    render();
-  };
+    market = NightMarket.create(S);
+    market.open();
+    market.order(capNow(),DAYS);
+    selling=null;
+    item=sourceItem=null;
+    servingHere=moving=sourcing=false;
+    for (const field of board.querySelectorAll("input")) field.value=field.defaultValue;
+    horses=[];
+    $('gameLog').replaceChildren();
+    $('horseList').replaceChildren();
+    $('gamesAtHall').firstElementChild.click();
+    $('receipt').hidden=true;
+    if (!S.orders) fetch(API+'/games/tgf/play',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode}),
+    }).catch(()=>{});
+    log(M.label+'开张。带着 '+fmt(M.cash)+' 金入场，欠款 '+fmt(M.debt)+' 金。');
+    $('statDayMax').textContent = '/ '+DAYS;
+    renderLotto();
+    board.hidden=false;
+    board.append(fx);
+    place='street';
+    block=0;
+    camera=0;
+    $('saleSlip').hidden=true;
+    visit('street');
+    centerOn(0,false);
+  }
 
-  /* 仓租：保底 + 净资产百分比 */
-  const rentFor = (w) => w.rate === 0 ? 0 : Math.max(w.base, Math.ceil(Math.max(0, netWorth()) * w.rate));
-
-  /* ---------- 价格体系：随机游走 + 软边界 + 事件 ---------- */
-  const rollPrices = () => {
-    rollHeat();
-    S.prev = { ...S.prices };
-    allGoods.forEach((g) => {
-      let p = S.prices[g.id];
-      // 黑市货波动 ±45%，普通货 ±28%
-      const vol = g.black ? 0.45 : 0.28;
-      let f = 1 + (Math.random() * 2 - 1) * vol;
-      // 软边界：越界后强力均值回归，底价顶价不再是铁板
-      if (p < g.min * 0.8) f = Math.max(f, 1.15);
-      if (p > g.max * 1.2) f = Math.min(f, 0.85);
-      p = Math.max(1, Math.round(p * f));
-      p = Math.min(Math.round(g.max * 1.5), Math.max(Math.round(g.min * 0.5), p));
-      S.prices[g.id] = p;
-      S.avail[g.id] = Math.random() < (g.black ? 0.4 : g.rare ? 0.25 : 0.88);
-      S.stock[g.id] = S.avail[g.id] ? supplyFor(g) : 0;
-      S.hist[g.id].lo = Math.min(S.hist[g.id].lo, p);
-      S.hist[g.id].hi = Math.max(S.hist[g.id].hi, p);
-    });
-
-    // 昨日小道消息兑现（75% 灵验）
-    if (S.tip) {
-      const { id, dir } = S.tip;
-      if (Math.random() < 0.75) {
-        const g = byId(id);
-        applyEvent(g, dir);
-        log(`📰 小道消息应验了！【${g.name}】${dir > 0 ? '疯涨' : '崩盘'}！`);
-      } else {
-        log('📰 昨天的小道消息是个屁，白等了。');
-      }
-      S.tip = null;
-    } else if (Math.random() < 0.5) {
-      // 常规市场事件
-      const pool = goods.filter((g) => S.avail[g.id]);
-      if (pool.length) {
-        const g = pick(pool);
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        applyEvent(g, dir);
-        log((dir > 0 ? '📈 ' : '📉 ') + pick(dir > 0 ? SPIKE_MSGS : CRASH_MSGS).replace('{g}', g.name));
-      }
-    }
-
-    // 30% 概率放出明日小道消息
-    if (Math.random() < 0.3) {
-      const g = pick(allGoods);
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      S.tip = { id: g.id, dir };
-      log(`📰 小道消息：明天【${g.name}】可能${dir > 0 ? '大涨' : '大跌'}（仅供参考，别全信）`);
-    }
-
-    MARKET_RARES.forEach((g) => {
-      if (S.avail[g.id]) log(`✨ 市场稀货：今天有人出【${g.name}】，仅 ${S.stock[g.id]} 件`);
-    });
-    BLACK_POOL.forEach((g) => {
-      if (S.avail[g.id] && S.blackVip) log(`🌑 黑市线报：今晚有人出手【${g.name}】`);
-    });
-  };
-
-  /* 每日货源：贵货稀缺——这是 2019 原版就有的「库存」机制回归 */
-  const supplyFor = (g) => {
-    if (g.black) return rand(1, 6);
-    if (g.rare) return rand(2, 10);
-    if (g.max <= 500) return rand(200, 999);
-    if (g.max <= 5000) return rand(60, 300);
-    if (g.max <= 20000) return rand(15, 60);
-    return rand(3, 12); // 比特币 / 进口汽车这类硬通货
-  };
-
-  /* 市场事件强度分层：便宜货能暴涨暴跌，贵货波澜有限 */
-  const applyEvent = (g, dir) => {
-    const p = S.prices[g.id];
-    if (dir > 0) {
-      const mul = g.max <= 5000 ? rand(3, 7) : g.max <= 50000 ? rand(2, 4) : 1 + rand(5, 15) / 10;
-      const cap = g.max * (g.max <= 5000 ? 6 : g.max <= 50000 ? 3 : 2);
-      S.prices[g.id] = Math.min(cap, Math.round(p * mul));
-    } else {
-      const div = g.max <= 5000 ? rand(3, 7) : rand(2, 4);
-      S.prices[g.id] = Math.max(1, Math.floor(p / div));
-    }
-    S.hist[g.id].lo = Math.min(S.hist[g.id].lo, S.prices[g.id]);
-    S.hist[g.id].hi = Math.max(S.hist[g.id].hi, S.prices[g.id]);
-  };
-
-  const invCount = () => Object.values(S.inv).reduce((s, i) => s + i.qty, 0);
-  const capNow = () => WH[S.wh].cap;
-  const netWorth = () =>
-    S.cash + S.deposit - S.debt +
-    Object.entries(S.inv).reduce((s, [id, i]) => s + i.qty * (S.prices[id] || 0), 0);
-  const blackUnlocked = () => netWorth() >= BLACK_UNLOCK;
-  const casinoOpen = () => S.cash > 0 && netWorth() > 0;
-
-  /* 善心减罚：每 1 万善心罚款减 10%，至多减半 */
-  const fineCut = () => Math.min(0.5, Math.floor((S.karma || 0) / 10000) * 0.1);
-  const fineAmt = (base) => Math.ceil(base * (1 - fineCut()));
-  const mercyNote = () => fineCut() > 0 ? `（社区大妈联名求情，罚款已减 ${Math.round(fineCut() * 100)}%）` : '';
-
-  /* ---------- 过一天 ---------- */
-  const nextDay = () => {
-    if (S.over) return;
-    S.day += 1;
-    if (S.day > DAYS) return endGame(null, true); // 按第 40 天收盘价结算
-    SND.play('day');
-
-    S.deposit = Math.floor(S.deposit * (1 + DEPOSIT_RATE));
-    if (S.debt > 0) S.debt = Math.ceil(S.debt * (1 + DEBT_RATE));
-
-    // 仓租：现金 → 存款 → 挂账进高利贷
-    const rent = rentFor(WH[S.wh]);
-    if (rent > 0) {
-      if (S.cash >= rent) S.cash -= rent;
-      else if (S.cash + S.deposit >= rent) { S.deposit -= rent - S.cash; S.cash = 0; log(`🏪 仓租 ${fmt(rent)}：现金不够，从存款里扣了`); }
-      else { S.debt += rent; log(`🏪 仓租 ${fmt(rent)} 付不出！房东把账卖给了你的债主（欠债 +${fmt(rent)}）`); }
-    }
-
-    // 彩票开奖（昨日购买，今日开）
-    drawLottery();
-
-    const nightHold = HEATS[S.heat].hold; // 昨夜的风声决定今晨查抄概率
-    rollPrices();
-
-    // 隔夜持有黑货被查
-    const blackHeld = BLACK_POOL.filter((g) => S.inv[g.id]?.qty > 0);
-    if (blackHeld.length && Math.random() < nightHold) {
-      const fine = fineAmt(Math.ceil(S.cash * 0.3));
-      let seized = 0;
-      blackHeld.forEach((g) => { seized += S.inv[g.id].qty; delete S.inv[g.id]; });
-      S.cash -= fine;
-      S.health -= rand(5, 12);
-      SND.play('bust');
-      log(`🚨 凌晨突击检查！${seized} 件黑货全部没收，罚款 ${fmt(fine)}，还挨了两下${mercyNote()}`);
-    }
-
-    if (Math.random() < 0.35) {
-      const ev = pick(LIFE_EVENTS);
-      if (ev.cash) {
-        const v = rand(Math.min(...ev.cash), Math.max(...ev.cash));
-        S.cash = Math.max(0, S.cash + v);
-        SND.play(v >= 0 ? 'luck' : 'ouch');
-        log((v >= 0 ? '🍀 ' : '💸 ') + ev.msg.replace('{v}', fmt(Math.abs(v))));
-      } else {
-        const v = rand(Math.min(...ev.health), Math.max(...ev.health));
-        S.health = Math.min(100, S.health + v);
-        SND.play(v >= 0 ? 'luck' : 'ouch');
-        log((v >= 0 ? '💪 ' : '🤢 ') + ev.msg.replace('{v}', Math.abs(v)));
-      }
-    }
-
-    if (S.debt >= 50000 && Math.random() < 0.5) {
-      const dmg = rand(8, 18);
-      S.health -= dmg;
-      SND.play('ouch');
-      log(`👊 债主带着两位纹身壮汉来「关心」你。健康 -${dmg}`);
-    }
-
-    if (S.health <= 0) return endGame('猝死街头', false);
-    render();
-  };
-
-  /* ---------- 交易（Popover） ---------- */
-  let trade = null;
-
-  const openTrade = (mode, id, anchor) => {
-    if (S.over) return;
-    const g = byId(id);
-    const price = S.prices[id];
-    const held = S.inv[id]?.qty || 0;
-    if (mode === 'buy' && !S.avail[id]) return log('🚫 ' + g.name + ' 今天没货');
-
-    const affordable = Math.floor((S.cash + S.deposit) / price); // 存款可自动取出补足
-    const maxQty = mode === 'buy'
-      ? Math.min(affordable, capNow() - invCount(), S.stock[id])
-      : held;
-    if (mode === 'buy' && maxQty <= 0) {
-      return log(
-        affordable <= 0 ? `💰 就算掏空银行也买不起一件 ${g.name}`
-        : S.stock[id] <= 0 ? `📭 ${g.name} 今日货源已被扫空`
-        : `📦 仓储满了（${capNow()} 件），去租仓库`
-      );
-    }
-    if (mode === 'sell' && maxQty <= 0) return log('🎒 你没有 ' + g.name);
-
-    trade = { mode, id, price, maxQty };
-    $('popTitle').innerHTML = (mode === 'buy' ? '买入' : '卖出') + ' · ' + g.name + (g.black ? ' <i class="badge black">黑</i>' : '');
-    const h = S.hist[id];
-    const avg = held ? Math.round(S.inv[id].cost / held) : null;
-    $('popMeta').innerHTML =
-      `<span>现价 <b>${fmt(price)}</b></span>` +
-      `<span>本局波动 ${fmt(h.lo)} ~ ${fmt(h.hi)}</span>` +
-      (held ? `<span>持仓 ×${held} · 均价 <b class="${price >= avg ? 'up' : 'down'}">${fmt(avg)}</b></span>` : '') +
-      (g.black ? `<span class="bad">⚠ 风声「${HEATS[S.heat].label}」：被抓概率 ${Math.round(HEATS[S.heat].trade * 100)}%（罚款+没收）</span>` : '');
-    $('popQty').value = maxQty;
-    $('popQty').max = maxQty;
-    updatePopTotal();
-
-    const pop = $('tradePop');
-    pop.hidden = false;
-    const r = anchor.getBoundingClientRect();
-    const pw = 280;
-    pop.style.left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.right - pw)) + 'px';
-    pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
-    $('popQty').focus();
-    $('popQty').select();
-  };
-
-  const updatePopTotal = () => {
-    if (!trade) return;
-    const qty = Math.max(1, Math.min(trade.maxQty, Number($('popQty').value) || 0));
-    const total = qty * trade.price;
-    const needBank = trade.mode === 'buy' && total > S.cash;
-    $('popTotal').innerHTML =
-      `${trade.mode === 'buy' ? '花费' : '进账'} <b>${fmt(total)}</b>` +
-      (needBank ? ` <em class="dim">（现金不足，自动从存款取 ${fmt(total - S.cash)}）</em>` : '');
-    $('popOk').textContent = trade.mode === 'buy' ? `买入 ${qty} 件` : `卖出 ${qty} 件`;
-  };
-
-  const closeTrade = () => { $('tradePop').hidden = true; trade = null; };
-
-  const doTrade = () => {
-    if (!trade) return;
-    const qty = Math.max(1, Math.min(trade.maxQty, Number($('popQty').value) || 0));
-    const g = byId(trade.id);
-    const total = trade.price * qty;
-
-    // 黑市交易风险（概率随当日风声浮动）
-    if (g.black && Math.random() < HEATS[S.heat].trade) {
-      SND.play('bust');
-      const fine = fineAmt(Math.ceil((S.cash + S.deposit) * 0.2));
-      if (trade.mode === 'buy') {
-        payFrom(total + fine);
-        log(`🚨 交易黑【${g.name}】时被便衣抓个正着！货款打水漂，再罚 ${fmt(fine)}${mercyNote()}`);
-      } else {
-        const slot = S.inv[trade.id];
-        slot.qty -= qty; slot.cost = Math.max(0, slot.cost - Math.round((slot.cost / (slot.qty + qty)) * qty));
-        if (slot.qty <= 0) delete S.inv[trade.id];
-        payFrom(fine);
-        log(`🚨 出手【${g.name}】时对方是钓鱼执法！${qty} 件全部没收，罚款 ${fmt(fine)}${mercyNote()}`);
-      }
-      closeTrade();
-      render();
+  function renderOrder() {
+    const o=S.order;
+    $('orderStrip').hidden=!o || o.filled || S.over;
+    if (!o || o.filled || S.over) {
+      $('deliverBtn').hidden=true;
       return;
     }
+    const held=S.inv[o.id]?.qty||0;
+    $('orderTitle').textContent='订单 · '+byId(o.id).name+' ×'+o.qty;
+    $('orderText').textContent='单价 '+fmt(o.unit)+' · 已有 '+held+' · 第 '+o.until+' 夜截止';
+    $('seekOrder').disabled=held>=o.qty;
+    $('deliverBtn').hidden=held<o.qty;
+    $('deliverBtn').dataset.goods=byId(o.id).name+' ×'+o.qty;
+    $('deliverBtn').textContent='交货 +'+fmt(o.unit*o.qty);
+  }
 
-    if (trade.mode === 'buy') {
-      payFrom(total);
-      S.stock[trade.id] = Math.max(0, S.stock[trade.id] - qty);
-      const slot = S.inv[trade.id] || { qty: 0, cost: 0 };
-      slot.qty += qty; slot.cost += total;
-      S.inv[trade.id] = slot;
-      SND.play('buy');
-      log(`🛒 买入 ${g.name} ×${qty}，花费 ${fmt(total)}`);
-    } else {
-      const slot = S.inv[trade.id];
-      const costPart = Math.round((slot.cost / slot.qty) * qty);
-      slot.qty -= qty; slot.cost -= costPart;
-      if (slot.qty <= 0) delete S.inv[trade.id];
-      S.cash += total;
-      const profit = total - costPart;
-      SND.play(profit >= 0 ? 'sell' : 'ouch');
-      log(`💰 卖出 ${g.name} ×${qty}，进账 ${fmt(total)}（${profit >= 0 ? '赚' : '亏'} ${fmt(Math.abs(profit))}）`);
-    }
-    closeTrade();
+  $('seekOrder').addEventListener('click',()=>{
+    if (S.order && !S.order.filled && !readyToDeliver(S.order.id)) shop(byId(S.order.id).stall,S.order.id);
+  });
+  function sparkline(id) {
+    const data = S.history[id];
+    if (data.length < 2) return '';
+    const lo = Math.min(...data), hi = Math.max(...data);
+    const points = data.map((p,i) => [i*48/(data.length-1),hi === lo ? 9 : 16-14*(p-lo)/(hi-lo)].join(','));
+    return '<svg class="spark" role="img" aria-label="近期价格 ' + data.join('、') +
+      '" viewBox="0 0 48 18"><polyline points="' + points.join(' ') + '"/></svg>';
+  }
+
+  function deliverOrder(automatic=false) {
+    const sale=NightMarket.deliver(S);
+    if (!sale) return;
+    const text=(automatic?'到期交货 ':'交货 ')+byId(sale.id).name+' ×'+sale.units+' · +'+fmt(sale.money)+' 金 · 毛利 '+fmt(sale.profit);
+    if (automatic) return log(text,false);
+    SND.play('sell');
+    message(text);
     render();
-  };
+    welcomeVisitors();
+  }
+  $('deliverBtn').onclick=()=>deliverOrder();
 
-  // 花钱：现金优先，不够自动从存款取
-  const payFrom = (amount) => {
-    if (S.cash >= amount) { S.cash -= amount; return; }
-    const fromBank = amount - S.cash;
-    S.cash = 0;
-    S.deposit = Math.max(0, S.deposit - fromBank);
-  };
+  function billText({rent,interest,savings,unpaid}) {
+    return [rent?'仓租 −'+fmt(rent):'',interest?'欠息 −'+fmt(interest):'',savings?'存息 +'+fmt(savings):'',
+      unpaid?'租金缺口 '+fmt(unpaid)+' 记入欠款':''].filter(Boolean).join(' · ');
+  }
 
-  /* ---------- 银行 / 还债 / 医院 / 仓库 ---------- */
-  const bank = (kind, amount) => {
-    if (S.over) return;
-    const v = amount ?? (Number($('bankAmount').value) || 0);
-    if (v <= 0) return;
-    if (kind === 'in') { const put = Math.min(v, S.cash); if (put > 0) { S.cash -= put; S.deposit += put; log(`🏦 存入 ${fmt(put)}`); } }
-    if (kind === 'out') { const take = Math.min(v, S.deposit); if (take > 0) { S.deposit -= take; S.cash += take; log(`🏦 取出 ${fmt(take)}`); } }
-    renderBank(); render();
-  };
+  function nextDay() {
+    if (!S || S.over || !['street','counter','own'].includes(place) || (place==='own' && (moving || S.offer))) return;
+    clearTimeout(greetingTimer);
+    clearTimeout(guestTimer);
+    $('saleSlip').hidden=true;
+    if (S.order?.until===S.day) deliverOrder(true);
+    market.close().forEach(recordSale);
+    const bill=NightMarket.settleNight(S);
+    const units=S.units-S.openUnits, profit=S.profit-S.openProfit;
+    const net=netWorth()-S.openWorth;
+    const report='售出 '+units+' 件 · 毛利 '+fmt(profit)+' · 净资产 '+signed(net);
+    log('收摊 · '+report+(billText(bill)?' · '+billText(bill):''),false);
+    if (S.day===DAYS) return endGame(bill);
+    S.day++;
+    S.openWorth=netWorth();
+    S.openProfit=S.profit;
+    S.openUnits=S.units;
+    SND.play('day');
+    drawLottery();
+    const tip=market.open();
+    if (tip) log('茶馆回访 · '+byId(tip.id).name+' 今夜'+(tip.delta?'变动 '+fmt(tip.delta)+' 金':'价格不变'));
+    if (S.order && !S.order.filled && S.day>S.order.until) log('上一份街坊订单已到期，预留的货已放回库存。');
+    market.order(capNow(),DAYS);
+    if (S.rare) log('珍品到货 · '+shops[S.rare.stall].name+' · '+S.rare.name+' ×'+S.stock[S.rare.id]);
+    if (S.collector) log('藏家求购 '+S.collector.name+' · 每件 '+fmt(S.bid[S.collector.id])+' 金');
+    log(S.news.name+'，'+S.news.line+'。');
+    sourceItem=null;
+    if (place==='own') {
+      // 次夜仍在自家店里，昨日的柜台与商品已刷新，不能再返回旧报价。
+      trail.length=0;
+      visit('own');
+    } else visit('street');
+    flash('上夜'+report+(bill.unpaid?' · 未付仓租 '+fmt(bill.unpaid):''));
+    if (!reduced.matches) $('river').animate([{filter:'brightness(.46)'},{filter:'brightness(1)'}],{duration:540});
+    document.dispatchEvent(new Event('game:dawn'));
+  }
 
-  const repay = () => {
-    if (S.over) return;
-    if (S.debt <= 0) return log('🤝 你没有欠债，债主甚至有点想你。');
-    const pay = Math.min(S.cash + S.deposit, S.debt);
-    if (pay <= 0) return log('💸 身无分文，拿什么还债？');
-    payFrom(pay);
-    S.debt -= pay;
-    log(`🤝 还债 ${fmt(pay)}${S.debt === 0 ? '，无债一身轻！' : `，还欠 ${fmt(S.debt)}`}`);
+  /* 钱庄的存取款与还款都按预览的金额操作。 */
+  const bankNames={in:'存入',out:'取出',repay:'还款'};
+  let business='in';
+  const bankLimit=()=>business==='in'?S.cash:business==='out'?S.deposit:Math.min(S.cash,S.debt);
+  function chooseBank(action,amount) {
+    business=action;
+    $('bankAmount').value=amount || '';
+    renderBank();
+  }
+  function renderBank() {
+    const limit=bankLimit(), amount=Number($('bankAmount').value);
+    $('bankCash').textContent=fmt(S.cash);
+    $('bankSaved').textContent=fmt(S.deposit);
+    $('bankDebt').textContent=fmt(S.debt);
+    for (const tab of $('bankActions').children) tab.setAttribute('aria-pressed',String(tab.dataset.bank===business));
+    $('bankRepay').disabled=!S.debt;
+    $('bankHalf').disabled=limit<2;
+    $('bankMax').disabled=!limit;
+    const valid=Number.isSafeInteger(amount) && amount>0 && amount<=limit;
+    $('bankAmount').max=limit;
+    $('bankAmount').placeholder='最多'+bankNames[business]+' '+fmt(limit);
+    const cash=S.cash+(business==='out'?amount:-amount);
+    const balance=business==='repay'?'余欠 '+fmt(S.debt-amount):'存款 '+fmt(S.deposit+(business==='out'?-amount:amount));
+    $('bankPreview').textContent=valid?'办理后现金 '+fmt(cash)+' · '+balance+(cash===0?' · 将用尽现金':'')
+      :!limit?(business==='out'?'当前没有存款':'目前没有可用现金'):!amount?'输入金额或选取比例':'请输入 1 至 '+fmt(limit)+' 的整数';
+    $('bankConfirm').disabled=!valid;
+    $('bankConfirm').textContent='确认'+bankNames[business]+(valid?' '+fmt(amount)+' 金':'');
+  }
+  function bank() {
+    const amount=Number($('bankAmount').value);
+    if (place!=='bank' || !NightMarket.transfer(S,business,amount)) return;
+    const text=bankNames[business]+' '+fmt(amount)+' 金 · 现金余 '+fmt(S.cash);
+    chooseBank(business==='repay' && !S.debt?'in':business);
     render();
-  };
+    message(text);
+  }
 
-  const heal = () => {
-    if (S.over || S.health >= 100) return;
-    const price = 120;
-    const points = Math.min(100 - S.health, Math.floor((S.cash + S.deposit) / price));
-    if (points <= 0) return log('🏥 医生看了看你的钱包，摇了摇头。');
-    payFrom(points * price);
-    S.health += points;
-    log(`🏥 治疗 ${points} 点健康，花费 ${fmt(points * price)}`);
+  function restPoints() {
+    return Math.min(100-S.health,10,Math.floor(S.cash/rules().rest));
+  }
+  function heal() {
+    const points=restPoints();
+    if (S.over || !points) return;
+    S.cash-=points*rules().rest;
+    S.health+=points;
+    message('恢复 '+points+' 点体力，花费 '+fmt(points*rules().rest)+' 金');
     render();
-  };
+  }
 
-  const renderBank = () => { $('bankCash').textContent = fmt(S.cash); $('bankSaved').textContent = fmt(S.deposit); };
+  function renderWh() {
+    const used=invCount();
+    $('warehouseHint').textContent='现有 '+used+' 件货。按收摊时的仓库扣现金，租金不足的部分计入欠款。';
+    $('whList').innerHTML=WH.map((w,i)=>{
+      const here=i===S.wh, full=used>w.cap, rent=rules().rents[i];
+      return `<button class="storehouse" data-wh="${i}" aria-current="${here}" ${here||full?'disabled':''}>
+        <i aria-hidden="true" style="background-position:${i%2*100}% ${Math.floor(i/2)*100}%"></i>
+        <span><strong>${w.name}</strong><b>容量 ${fmt(w.cap)} 件</b>
+        <small>${rent?'本夜租金 '+fmt(rent)+' 金':'免租'}</small>
+        <em>${here?'使用中':full?'多出 '+(used-w.cap)+' 件':i>S.wh?'租下':'换回'}</em></span></button>`;
+    }).join('');
+  }
 
-  const renderWh = () => {
-    $('whList').innerHTML = WH.map((w, i) => `
-      <div class="wh-row ${i === S.wh ? 'on' : ''}">
-        <b>${w.name}</b>
-        <span>容量 ${w.cap} 件 · ${w.rate ? `租金 净资产的 ${(w.rate * 100).toFixed(1)}%/天（现约 ${fmt(rentFor(w))}，保底 ${fmt(w.base)}）` : '免费'}</span>
-        ${i === S.wh ? '<em>使用中</em>' : `<button data-wh="${i}">${i > S.wh ? '租用' : '换回'}</button>`}
-      </div>`).join('');
-  };
+  function switchWh(i) {
+    if (S.over || !WH[i] || i===S.wh || invCount()>WH[i].cap) return;
+    S.wh=i;
+    message(WH[i].name+' · 可存 '+capNow()+' 件 · 每晚租金 '+fmt(rules().rents[i])+' 金');
+    render();
+  }
 
-  const switchWh = (i) => {
-    if (invCount() > WH[i].cap) return log(`📦 货太多（${invCount()} 件），塞不进${WH[i].name}`);
-    S.wh = i;
-    log(`🏪 切换为【${WH[i].name}】容量 ${WH[i].cap}${WH[i].rate ? ` · 租金约 ${fmt(rentFor(WH[i]))}/天` : ''}`);
-    renderWh(); render();
-  };
 
-  /* ---------- 澳门皇家 ---------- */
+  /* ---------- 灯河游艺厅 ---------- */
   let horses = [];
   const HORSE_NAMES = ['追风少年', '老骥伏枥', '咖喱盖饭', '一马平川', '蜗牛快跑'];
   const horseMood = (s) => s >= 85 ? '状态神勇' : s >= 60 ? '跃跃欲试' : s >= 40 ? '心不在焉' : '昨晚喝多了';
@@ -617,9 +367,9 @@
   const raceBet = () => {
     if (!guardCasino()) return;
     const sel = document.querySelector('input[name=horse]:checked');
-    const bet = Number($('raceBet').value) || 0;
+    const bet = Number($('raceBet').value);
     if (!sel) return log('🏇 先选一匹马');
-    if (bet <= 0 || bet > S.cash) return log('🏇 下注金额不对（只收现金）');
+    if (!Number.isSafeInteger(bet) || bet <= 0 || bet > S.cash) return log('🏇 下注金额不对（只收现金）');
     const total = horses.reduce((s, h) => s + h.strength, 0);
     let r = Math.random() * total, winner = horses[0];
     for (const h of horses) { r -= h.strength; if (r <= 0) { winner = h; break; } }
@@ -642,8 +392,8 @@
 
   const diceBet = (big) => {
     if (!guardCasino()) return;
-    const bet = Number($('diceBet').value) || 0;
-    if (bet <= 0 || bet > S.cash) return log('🎲 下注金额不对');
+    const bet = Number($('diceBet').value);
+    if (!Number.isSafeInteger(bet) || bet <= 0 || bet > S.cash) return log('🎲 下注金额不对');
     const d = rand(1, 6);
     S.cash -= bet;
     S.diceHist = S.diceHist.concat(d >= 4 ? '大' : '小').slice(-10);
@@ -656,9 +406,9 @@
   const numBet = () => {
     if (!guardCasino()) return;
     const guess = Number($('numGuess').value);
-    const bet = Number($('numBet').value) || 0;
-    if (!(guess >= 0 && guess <= 9)) return log('🔢 猜 0-9 之间的数字');
-    if (bet <= 0 || bet > S.cash) return log('🔢 下注金额不对');
+    const bet = Number($('numBet').value);
+    if (!/^[0-9]$/.test($('numGuess').value)) return log('🔢 猜 0-9 之间的数字');
+    if (!Number.isSafeInteger(bet) || bet <= 0 || bet > S.cash) return log('🔢 下注金额不对');
     const n = rand(0, 9);
     S.cash -= bet;
     S.numHist = S.numHist.concat(n).slice(-10);
@@ -669,22 +419,23 @@
 
   const guardCasino = () => {
     if (S.over) return false;
-    if (!casinoOpen()) { log('🎰 门卫拦住了你：「本店只接待资产为正的客人。」'); return false; }
+    if (!S.cash) { log('现金不足，可以到钱庄取款或去驿站送货。'); return false; }
     return true;
   };
 
   /* ---------- 社区服务 ---------- */
   const scratch = () => {
-    if (S.over) return;
+    if (S.over || S.scratchDay===S.day) return;
     const price = 20;
     if (S.cash < price) return log('🎫 刮刮乐 20 一张，你摸了摸口袋走开了');
     S.cash -= price;
+    S.scratchDay=S.day;
     const r = Math.random();
     let win = 0;
-    if (r < 0.001) win = 100000;
-    else if (r < 0.02) win = 2000;
-    else if (r < 0.10) win = 200;
-    else if (r < 0.25) win = 50;
+    if (r < 0.001) win = 1000;
+    else if (r < 0.02) win = 250;
+    else if (r < 0.10) win = 65;
+    else if (r < 0.25) win = 36;
     else if (r < 0.45) win = 10;
     S.cash += win;
     SND.play(win >= 2000 ? 'jackpot' : win > 0 ? 'win' : 'lose');
@@ -693,9 +444,10 @@
   };
 
   const buyLottery = () => {
-    if (S.over) return;
-    const num = ($('lottoNum').value || '').padStart(3, '0');
-    const qty = Math.max(1, Math.min(50, Number($('lottoQty').value) || 1));
+    if (S.over || S.day===DAYS) return;
+    const num = $('lottoNum').value;
+    const qty=Number($('lottoQty').value);
+    if (!Number.isSafeInteger(qty) || qty<1 || qty>50) return log('每次可买 1 到 50 注');
     if (!/^\d{3}$/.test(num)) return log('🎟️ 号码要三位数字（000-999）');
     const cost = qty * 2;
     if (S.cash < cost) return log('🎟️ 2 元一注，现金不够');
@@ -725,75 +477,51 @@
     $('lottoLast').textContent = S.lotto.last || '—';
   };
 
-  /* 茶馆·包打听：花钱买明日内幕（走小道消息机制，75% 灵验） */
   const buyTip = () => {
-    if (S.over) return;
-    if (S.teaDay === S.day) return log('☕ 茶博士摆摆手：「今天说得够多了，明天请早。」');
-    if (S.cash + S.deposit < 500) return log('☕ 打听消息要 500，你连茶钱都掏不出来');
-    payFrom(500);
-    S.teaDay = S.day;
-    const g = pick(allGoods);
-    const dir = Math.random() < 0.5 ? 1 : -1;
-    S.tip = { id: g.id, dir };
-    log(`☕ 茶博士压低声音：「明天【${g.name}】怕是要${dir > 0 ? '起飞' : '砸手里'}……」（信不信由你）`);
+    if (S.over || S.day===DAYS || S.teaDay===S.day) return;
+    const price=rules().tea;
+    if (S.cash<price) return log('茶钱还差 '+fmt(price-S.cash)+' 金。');
+    const g=pick(S.shelves.slice(0,ALLEY).flat().filter(g=>!g.rare && S.stock[g.id]));
+    if (!g) return log('摊位全卖空了，明晚再来。');
+    S.cash-=price;
+    S.teaDay=S.day;
+    S.tip={id:g.id,dir:Math.random()<.5?1:-1};
+    log('茶钱 −'+fmt(price)+' · 明晚'+g.name+(S.tip.dir>0?'买家会增多':'有大批货到店'));
     render();
   };
 
-  /* 献血站：救急的 800 块 */
-  const donateBlood = () => {
-    if (S.over) return;
-    if (S.bloodDay === S.day) return log('🩸 护士：「一天最多抽一次，想钱想疯了？」');
-    if (S.health <= 30) return log('🩸 护士看了眼你的脸色，直接拒收：「先去治病吧。」');
-    S.bloodDay = S.day;
-    S.health -= 12;
-    S.cash += 800;
-    log('🩸 献血 400cc，领到营养补贴 800。健康 -12，头有点晕');
+  const canWork=()=>S.workDay!==S.day && S.health>=6;
+  function work() {
+    if (S.over || !canWork()) return;
+    S.workDay=S.day;
+    S.health-=6;
+    S.cash+=rules().wage;
     render();
-  };
+    message('同城订单已送达 · +'+fmt(rules().wage)+' 金 · 体力 −6');
+  }
 
-  /* 慈善捐款：攒善心，黑市罚款打折 */
-  const donate = () => {
-    if (S.over) return;
-    const v = Math.floor(Number($('donateAmt').value) || 0);
-    if (v <= 0) return log('❤️ 献爱心也得先填个数');
-    if (S.cash + S.deposit < v) return log('❤️ 心意到了，钱没到');
-    payFrom(v);
-    S.karma += v;
-    $('donateAmt').value = '';
-    const cut = Math.round(fineCut() * 100);
-    log(`❤️ 捐出 ${fmt(v)}，累计善心 ${fmt(S.karma)}${cut ? `（黑市罚款已减 ${cut}%）` : ''}`);
+  function donate() {
+    const value=Number($('donateAmt').value);
+    if (S.over || S.day===DAYS) return;
+    if (!Number.isSafeInteger(value) || value<=0 || value>S.cash) return log('请输入现金以内的整数金额');
+    const remaining=rules().charity*3-S.karma;
+    if (value>remaining) return log('再捐 '+fmt(remaining)+' 金就能完成募集了');
+    S.cash-=value;
+    S.karma+=value;
+    $('donateAmt').value='';
+    message('捐出 '+fmt(value)+' 金 · 累计善心 '+fmt(S.karma));
     render();
-  };
+  }
 
-  /* 打点治安队：压一级风声，每天一次 */
-  const bribe = () => {
-    if (S.over) return;
-    if (S.heat === 0) return log('🥃 今晚本来就风平浪静，钱留着吧');
-    if (S.bribedDay === S.day) return log('🥃 今天已经打点过了，做人不能太贪');
-    const cost = Math.max(2000, Math.ceil(Math.max(0, netWorth()) * 0.02));
-    if (S.cash + S.deposit < cost) return log(`🥃 打点一次要 ${fmt(cost)}，你掏不出来`);
-    payFrom(cost);
-    S.heat -= 1;
-    S.bribedDay = S.day;
-    log(`🥃 你请治安队喝了顿好的（-${fmt(cost)}），今夜风声降为「${HEATS[S.heat].label}」`);
-    render();
-  };
-
-  /* ---------- 智能提醒 ---------- */
-  const notice = () => {
-    const left = DAYS - S.day;
-    const stock = invCount();
-    const blackHeld = BLACK_POOL.some((g) => S.inv[g.id]?.qty > 0);
-    if (S.health <= 30) return ['bad', `🚑 健康仅剩 ${S.health}，再不治疗就要猝死了`];
-    if (left <= 0 && stock > 0) return ['bad', `⏰ 最后一天！${stock} 件存货今晚按收盘价折算，能出手的赶紧出手`];
-    if (left <= 2 && stock > 0) return ['warn', `⏰ 只剩 ${left + 1} 天，手里 ${stock} 件货记得找高点清仓`];
-    if (blackHeld) return ['warn', `🌑 你正持有黑货，今夜风声「${HEATS[S.heat].label}」——${Math.round(HEATS[S.heat].hold * 100)}% 概率被突击检查（没收+罚款）`];
-    if (S.debt >= 50000) return ['bad', `👊 欠债 ${fmt(S.debt)} 已引起债主注意——快还债！`];
-    if (S.debt > 0 && S.cash + S.deposit >= S.debt) return ['warn', `💡 你的钱已够还清 ${fmt(S.debt)} 欠债（日息 10%），早还早解脱`];
-    if (S.deposit === 0 && S.cash > 20000 && S.debt === 0) return ['tip', '💡 现金闲着也是闲着，存银行每天躺赚 0.5%'];
-    if (stock >= capNow()) return ['warn', `📦 仓储满了（${stock}/${capNow()}），租个仓库吃大行情？`];
-    return null;
-  };
+  function notice() {
+    if (S.day===DAYS) return '今夜结算，剩余商品按回收价计入净资产。';
+    if (S.offer) return '有位客人等你回复。收摊时剩余客人按标价选购。';
+    if (!S.trading) return '已暂停营业，收摊时不会自动零售。';
+    if (invCount()>=capNow()) return '库存已满，可以先出货或去仓库扩容。';
+    if (S.order && !S.order.filled) return '订单用货已优先预留，截止夜备齐会自动交货。';
+    if (S.order?.filled) return '累计完成 '+S.filled+' 单。'+(S.order.until<DAYS?'第 '+(S.order.until+1)+' 夜有新订单。':'本局订单已完成。');
+    return '收摊时剩余客人按标价选购，存款只在取出后可用。';
+  }
 
   /* ---------- 结算与排行 ---------- */
   const API = 'https://api.azi36.com';
@@ -801,49 +529,62 @@
   const rankHtml = (list) => list.length
     ? list.map((r, i) => {
         const m = r.mode || 30;
-        const died = r.day && r.day < m ? `·第${r.day}天卒` : '';
-        return `<li><b>${i + 1}.</b> ${esc(r.name)}<em>${m}天局${died}</em> <span class="${r.score >= 0 ? 'up' : 'down'}">${fmt(r.score)}</span> <em>${esc(r.date || '')}</em></li>`;
+        const died = r.day && r.day < m ? `·第${r.day}夜收摊` : '';
+        return `<li><b>${i + 1}.</b> ${esc(r.name)}<em>${m}夜局${died}</em> <span class="${r.score >= 0 ? 'up' : 'down'}">${fmt(r.score)}</span> <em>${rankDate(r.date)}</em></li>`;
       }).join('')
     : '<li>暂无记录，等你开张。</li>';
 
-  const endGame = (deathReason, natural) => {
+  const endGame = bill => {
     S.over = true;
-    closeTrade();
+    clearTimeout(guestTimer);
+    board.hidden=true;
+    document.querySelector('.world').append(fx);
     const score = netWorth();
-    SND.play(deathReason || score < 0 ? 'dead' : 'end');
-    const day = natural ? DAYS : S.day;
-    const best = JSON.parse(localStorage.getItem('tgf-rank') || '[]');
-    best.push({ name: playerName, score, day, mode, date: new Date().toISOString().slice(0, 10) });
+    SND.play(score < 0 ? 'dead' : 'end');
+    const day=S.day, finished=S;
+    const book = S.orders ? 'tgf-order-rank-' + mode : 'tgf-rank';
+    const best = JSON.parse(localStorage.getItem(book) || '[]');
+    best.push({ name: playerName, score, day, mode, date: new Date().toLocaleDateString('sv-SE') });
     best.sort((a, b) => b.score - a.score);
-    localStorage.setItem('tgf-rank', JSON.stringify(best.slice(0, 10)));
+    localStorage.setItem(book, JSON.stringify(best.slice(0, 10)));
 
-    $('endTitle').textContent = deathReason ? '💀 ' + deathReason
-      : score >= 100000000 ? '🐲 富可敌国！'
+    $('endTitle').textContent = score >= 100000000 ? '🐲 富可敌国！'
       : score >= 10000000 ? '👑 商界传奇'
       : score >= 1000000 ? '🏆 财务自由！'
-      : score >= 0 ? '🎉 活着回来了' : '🕳️ 血本无归';
+      : score >= 0 ? '灯河夜市 · 收摊' : '🕳️ 血本无归';
+    const gain=score-rules().cash+rules().debt;
     $('endDetail').innerHTML =
-      `最终净资产：<b class="${score >= 0 ? 'up' : 'down'}">${fmt(score)}</b>（存货按当日行情折算）<br>` +
-      (deathReason ? `你倒在了第 ${S.day} 天。` : `${DAYS} 天贸易生涯结束。`) +
-      (S.karma > 0 ? `<br>行善积德 ${fmt(S.karma)}——好人有好报（大概）。` : '');
-
+      '净资产 <strong>'+fmt(score)+'</strong> · 比开局 '+signed(gain)+' 金'+
+      '<div class="wallet-totals">'+
+      '<span>现金 <b>'+fmt(S.cash)+'</b></span><span>存款 <b>'+fmt(S.deposit)+'</b></span>'+
+      '<span>库存折价 <b>'+fmt(NightMarket.stockValue(S))+'</b></span><span>欠款 <b>'+fmt(S.debt)+'</b></span></div>'+
+      DAYS+' 夜售出 '+S.units+' 件 · 收入 '+fmt(S.takings)+' · 毛利 '+signed(S.profit)+
+      (bill.rent?'<small>末夜仓租 '+fmt(bill.rent)+' 金已计入结算</small>':'')+
+      (S.karma?'<small>累计捐出 '+fmt(S.karma)+' 金</small>':'');
+    $('endScores').scrollTop=0;
     $('endRankNote').textContent = '正在上传战绩……';
-    $('endRank').innerHTML = rankHtml(best.slice(0, 5));
+    $('endRank').innerHTML = rankHtml(best.filter(row=>(row.mode||30)===mode).slice(0,5));
     // 只在盖棺定论这一刻上传一次，之后没有任何补交入口
-    if (!S.uploaded) {
+    if (S.orders) {
+      $('endRankNote').textContent = '完成 ' + S.filled + ' 单 · ' + DAYS + ' 夜订单榜（本机）';
+    } else if (!S.uploaded) {
       S.uploaded = true;
       fetch(API + '/games/tgf/rank', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: playerName, score, day, mode }),
       }).then((r) => r.json()).then((d) => {
+        if (S!==finished) return;
         if (!d.ok) throw 0;
         $('endRankNote').textContent = `🌍 ${MODES[mode].label}全球第 ${d.rank} 名！`;
         $('endRank').innerHTML = rankHtml(d.top.slice(0, 5));
-      }).catch(() => { $('endRankNote').textContent = '💾 本机记录（全球榜暂时联系不上）'; });
+      }).catch(() => { if (S===finished) $('endRankNote').textContent = '💾 本机记录（全球榜暂时联系不上）'; });
     }
 
-    $('endModal').showModal();
+    win.classList.add('settled');
+    $('endModal').hidden = false;
+    $('endModal').scrollTop=0;
+    if (score > 0) document.dispatchEvent(new Event('game:celebrate'));
     render();
   };
 
@@ -854,7 +595,7 @@
   const rankRow = (r, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
     const m = r.mode || 30;
-    const died = r.day && r.day < m ? `<i class="badge poor">第${r.day}天卒</i>` : '';
+    const died = r.day && r.day < m ? `<i class="badge poor">第${r.day}夜收摊</i>` : '';
     return `<tr class="${i < 3 ? 'r' + (i + 1) : ''}">
       <td class="r-no">${medal}</td>
       <td>${esc(r.name)} ${died}</td>
@@ -871,113 +612,899 @@
   };
 
   const loadRank = (tab) => {
+    document.querySelector('.rank-sub').textContent=['local','orders'].includes(tab)?'保存在这台设备上':'同一 IP 只计最高战绩 · 前 50 名';
+    const current=()=>document.querySelector('.rank-tabs .on')?.dataset.rank===tab;
     document.querySelectorAll('.rank-tabs button').forEach((b) =>
       b.classList.toggle('on', b.dataset.rank === tab));
-    if (tab === 'local') {
-      renderRankRows(JSON.parse(localStorage.getItem('tgf-rank') || '[]'), '本机还没有战绩，去闯一局');
+    if (tab === 'local' || tab === 'orders') {
+      const list=tab==='orders'?[15,30,60].flatMap(n=>JSON.parse(localStorage.getItem('tgf-order-rank-'+n)||'[]')).sort((a,b)=>b.score-a.score)
+        :JSON.parse(localStorage.getItem('tgf-rank')||'[]');
+      renderRankRows(list,tab==='orders'?'勾选街坊订单后开摊，完成一局即可上榜。':'本机还没有战绩，去闯一局');
       return;
     }
     renderRankRows([], '加载中……');
     fetch(`${API}/games/tgf/rank?mode=${tab}`).then((r) => r.json())
-      .then((d) => renderRankRows(d.top || [], '虚位以待——第一个上榜的会是你吗？'))
-      .catch(() => renderRankRows([], '全球榜暂时联系不上'));
+      .then((d) => current() && renderRankRows(d.top || [], '虚位以待——第一个上榜的会是你吗？'))
+      .catch(() => current() && renderRankRows([], '全球榜暂时联系不上'));
   };
 
   const showRank = () => {
     $('rankModal').showModal();
-    loadRank(String(mode));
+    loadRank(S?.orders && $('startPanel').hidden ? 'orders' : String(mode));
   };
 
-  /* ---------- 页签 ---------- */
-  let tab = 'market';
-  const switchTab = (t) => {
-    tab = t;
-    document.querySelectorAll('.tgf-tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-    document.querySelectorAll('.tgf-panel').forEach((p) => { p.hidden = p.id !== 'tab-' + t; });
-    if (t === 'casino' && S?.casinoVip && !horses.length) rollHorses();
-    render();
-  };
+  /* 街景、库存和摊位。点击区域与整张街景使用同一坐标系，横向滚动不改变落点。 */
+  const board=document.querySelector('.market-board');
+  const fx=document.querySelector('.world-fx');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const pan=$('pan'), river=$('river');
+  const shops=NightMarket.stalls;
+  const centers=[.142,.378,.617,.857];
+  let place='street', camera=0, vendor=0, item=null, messageTimer;
+  const sideTitles={own:'我的小店',ledger:'经营账本',inventory:'库存',warehouse:'码头仓库',bank:'灯河钱庄',service:'街坊巷',community:'街坊巷',casino:'灯河游艺厅'};
 
-  /* ---------- 渲染 ---------- */
-  const log = (msg) => {
-    const el = document.createElement('div');
-    el.textContent = `[第${Math.min(S.day, DAYS)}天] ${msg}`;
-    $('gameLog').prepend(el);
-    while ($('gameLog').children.length > 80) $('gameLog').lastChild.remove();
-  };
+  function flash(text) {
+    const note=$('receipt');
+    clearTimeout(messageTimer);
+    // 交易回执跟随摊主，不挡店牌或下方的进货操作。
+    (place==='counter'?$('keeper').querySelector('.talk'):board).append(note);
+    note.textContent=text;
+    note.hidden=false;
+    messageTimer=setTimeout(()=>note.hidden=true,2500);
+  }
+  function log(text,show=true) {
+    const row=document.createElement('div');
+    row.textContent='第 '+S.day+' 夜 · '+text;
+    const book=$('gameLog');
+    book.prepend(row);
+    if (book.children.length>80) book.lastChild.remove();
+    if (show && sideTitles[place]) flash(text);
+  }
+  function message(text) {
+    log(text,false);
+    flash(text);
+  }
 
-  const marketRow = (g) => {
-    const p = S.prices[g.id];
-    const prev = S.prev[g.id];
-    const held = S.inv[g.id];
-    const avail = S.avail[g.id];
-    const avg = held ? Math.round(held.cost / held.qty) : null;
-    const pct = prev ? Math.round(((p - prev) / prev) * 100) : 0;
-    const trend = !prev || p === prev ? '' : p > prev
-      ? ` <span class="up">▲${pct}%</span>` : ` <span class="down">▼${Math.abs(pct)}%</span>`;
-    const cantAfford = avail && p > S.cash + S.deposit;
-    const stock = S.stock[g.id] || 0;
-    const soldOut = avail && stock <= 0;
-    const badge = (g.black ? '<i class="badge black">黑</i>' : g.rare ? '<i class="badge rare">稀</i>' : '')
-      + (!avail ? '<i class="badge out">断货</i>' : soldOut ? '<i class="badge out">已扫空</i>' : '')
-      + (cantAfford ? '<i class="badge poor">买不起</i>' : '');
-    const holdCell = held
-      ? `×${held.qty} <em class="${p >= avg ? 'up' : 'down'}">均 ${fmt(avg)}</em>`
-      : '<em class="dim">—</em>';
-    return `<tr class="${held ? 'held' : ''} ${!avail ? 'na' : ''}">
-      <td>${g.name}${badge}</td>
-      <td class="num"><b>${fmt(p)}</b>${trend}</td>
-      <td class="num">${avail ? (stock > 0 ? stock : '<em class="dim">0</em>') : '<em class="dim">—</em>'}</td>
-      <td class="num">${holdCell}</td>
-      <td class="ops">
-        <button data-buy="${g.id}" ${avail && !cantAfford && stock > 0 ? '' : 'disabled'}>买</button>
-        <button data-sell="${g.id}" ${held ? '' : 'disabled'}>卖</button>
-      </td>
-    </tr>`;
-  };
-
-  const render = () => {
-    $('statDay').textContent = Math.min(S.day, DAYS);
-    $('statCash').textContent = fmt(S.cash);
-    $('statDeposit').textContent = fmt(S.deposit);
-    $('statDebt').textContent = S.debt > 0 ? fmt(S.debt) : '已还清';
-    $('statDebt').className = S.debt > 0 ? 'bad' : 'good';
-    const worth = netWorth();
-    $('statWorth').textContent = fmt(worth);
-    $('statWorth').className = worth >= 0 ? 'brand' : 'bad';
-    $('statHealth').textContent = S.health;
-    $('healthBar').style.width = Math.max(0, S.health) + '%';
-    $('healthBar').className = S.health < 40 ? 'low' : '';
-    const cnt = invCount();
-    $('statCap').textContent = `${cnt}/${capNow()}`;
-    $('capBar').style.width = Math.min(100, (cnt / capNow()) * 100) + '%';
-
-    const n = S.over ? null : notice();
-    $('noticeBar').hidden = !n;
-    if (n) { $('noticeBar').className = 'tgf-notice ' + n[0]; $('noticeBar').textContent = n[1]; }
-
-    const marketList = goods.concat(MARKET_RARES.filter((g) => S.avail[g.id] || S.inv[g.id]));
-    $('marketBody').innerHTML = marketList.map(marketRow).join('');
-
-    // 黑市 / 赌场：验资通过前只见门房
-    $('blackGate').hidden = S.blackVip;
-    $('blackFloor').hidden = !S.blackVip;
-    if (S.blackVip) {
-      $('blackBody').innerHTML = BLACK_POOL.filter((g) => S.avail[g.id] || S.inv[g.id]).map(marketRow).join('')
-        || '<tr><td colspan="5" class="dim" style="text-align:center;padding:24px">今晚黑市静悄悄，明天再来</td></tr>';
+  // 图集按商品编号分段，货柜与摊位使用同一格。
+  const atlases=[
+    [77,'extra',2,2], [61,'daily',4,4], [45,'boutique',4,4], [36,'rare-art',3,3], [20,'modern',4,4], [0,'',5,4],
+  ];
+  function picture(g) {
+    const [offset,name,cols,rows]=atlases.find(([first])=>g.sprite>=first);
+    const n=g.sprite-offset;
+    return `<i aria-hidden="true" class="ware ${name}" style="background-position:${n%cols*100/(cols-1)}% ${Math.floor(n/cols)*100/(rows-1)}%"></i>`;
+  }
+  let block=0;
+  function streetView() {
+    const path=inLane?'lane':block?'east':'street';
+    const image=river.querySelector('img');
+    if (board.dataset.view===path) return;
+    board.dataset.view=path;
+    image.src='../../assets/img/market-'+path+'.webp';
+    const fronts=shops.slice(block*4,block*4+4);
+    if (!inLane) {
+      $('shopfront').innerHTML=fronts.map((s,i)=>
+        `<button class="door" data-stall="${block*4+i}" style="left:${centers[i]*100}%"><span>${s.name}</span><em></em></button>`).join('');
+      for (const b of $('district').children) b.setAttribute('aria-pressed',String(+b.dataset.block===block));
     }
-    $('casinoGate').hidden = S.casinoVip;
-    $('casinoFloor').hidden = !S.casinoVip;
+    const shortNames=inLane?neighborNames.map(n=>n.slice(-2)):fronts.map(s=>s.name.slice(0,2));
+    $('mapStops').innerHTML=shortNames.map((name,i)=>`<button data-stop="${i}">${name}</button>`).join('');
+    centerOn(0,false);
+    if (!reduced.matches) river.animate([{opacity:.55},{opacity:1}],{duration:320});
+  }
+  function switchStreet(next) {
+    if (next===block || place!=='street') return;
+    block=next;
+    streetView();
+    render();
+  }
+  function centerOn(i,smooth=true) {
+    camera=i;
+    const left=centers[i]*river.offsetWidth-pan.clientWidth/2;
+    pan.scrollTo({left,behavior:smooth && !reduced.matches?'smooth':'instant'});
+    const w=river.offsetWidth, view=pan.clientWidth;
+    const z=Math.max(1.22,Math.min(2.56,2.62*view/w));
+    const dx=pan.scrollLeft+view*.5-w*centers[i];
+    const min=pan.scrollLeft+view-w-(1-centers[i])*w*(z-1);
+    const max=pan.scrollLeft+centers[i]*w*(z-1);
+    river.style.setProperty('--anchor',centers[i]*100+'%');
+    river.style.setProperty('--shift',Math.max(min,Math.min(max,dx))+'px');
+    river.style.setProperty('--zoom',z);
+    updateWalk();
+  }
+  function updateWalk() {
+    const max=pan.scrollWidth-pan.clientWidth;
+    $('walk').hidden=!['street','community'].includes(place)||max<3;
+    if ($('walk').hidden) return;
+    const x=(pan.scrollLeft+pan.clientWidth/2)/river.offsetWidth;
+    camera=centers.reduce((best,p,i)=>Math.abs(x-p)<Math.abs(x-centers[best])?i:best,camera);
+    $('walkLeft').disabled=pan.scrollLeft<2;
+    $('walkRight').disabled=pan.scrollLeft>max-2;
+    for (const b of $('mapStops').children) b.classList.toggle('here',+b.dataset.stop===camera);
+  }
+  new ResizeObserver(()=>{if (!board.hidden) centerOn(place==='counter' && vendor<ALLEY?vendor%4:place==='service'?service:camera,false);}).observe(pan);
+  pan.addEventListener('scroll',updateWalk,{passive:true});
+  $('walkLeft').onclick=()=>centerOn(Math.max(0,camera-1));
+  $('walkRight').onclick=()=>centerOn(Math.min(camera+1,3));
 
-    // 黑市风声条
-    const H = HEATS[S.heat];
-    $('heatStrip').className = 'heat-strip ' + H.cls;
-    $('heatState').textContent = H.label;
-    $('heatOdds').textContent = `交易被抓 ${Math.round(H.trade * 100)}% · 持货过夜 ${Math.round(H.hold * 100)}%`;
-    const bribeCost = Math.max(2000, Math.ceil(Math.max(0, netWorth()) * 0.02));
-    $('bribeBtn').textContent = `🥃 打点治安队（${fmt(bribeCost)}）`;
-    $('bribeBtn').disabled = S.over || S.heat === 0 || S.bribedDay === S.day;
+  const neighborNames=['速递驿站','好运票亭','听风茶馆','暖心小铺'];
+  const activities=['work','ticket','tea','donate'];
+  let service=0, inLane=false;
+  const trail=[];
+  const pages=board.querySelector('.book-pages');
+  const shopsInLane=$('neighbors');
+  shopsInLane.innerHTML=neighborNames.map((name,i)=>
+    `<button class="door" data-visit="${i}" style="left:${centers[i]*100}%"><span>${name}</span></button>`).join('');
 
+  // 商铺是一排并列的门面。换摊不入栈，进库存、仓库等地点才记住来路。
+  function returnLabel() {
+    const last=trail.at(-1)?.place;
+    return '回'+(last==='counter'?shops[vendor].name:last==='ledger'?'账本':sideTitles[last] || '街上');
+  }
+  function goBack() {
+    if (place==='street' || S.over) return;
+    if (place==='own' && moving) return cancelMove();
+    const previous=trail.pop();
+    visit(previous?.place || 'street',previous);
+  }
+  function visit(next,previous) {
+    if (S.over) return;
+    if (next==='black') return shop(ALLEY);
+    if (next==='casino' && !horses.length) rollHorses();
+    const from=place;
+    clearTimeout(greetingTimer);
+    if (next==='bank') chooseBank(!S.cash && S.deposit?'out':'in');
+    servingHere=false;
+    if (next==='own') {
+      moving=false;
+      sourcing=previous?.sourcing || false;
+      lastDeal='';
+      if (!previous) sourceItem=from==='counter' && !item.black ? item : null;
+    }
+    if (next!==from) $('receipt').hidden=$('saleSlip').hidden=true;
+    if (next==='street' || next==='counter') trail.length=0;
+    else if (!previous && next!==from) {
+      trail.push({place:from,camera,scroll:pages.scrollTop,selling,stockRoom:!$('stockRoom').hidden,qty:$('sellQty').value,
+        sourcing,buyQty:$('popQty').value,list:$('listOnBuy').checked});
+    }
+    if (previous && (next==='counter' || next==='own')) {
+      $('popQty').value=previous.buyQty;
+      $('listOnBuy').checked=previous.list;
+    }
+    inLane=next==='community' || next==='service' || trail.some(step=>step.place==='community');
+    place=next;
+    board.dataset.place=place;
+    if (place==='counter') dock('displayStand','counter');
+    $('backTo').hidden=place==='street';
+    $('backTo').querySelector('span').textContent=returnLabel();
+    const walking=place==='street'||place==='community';
+    const inRoom=!walking && place!=='counter';
+    const alley=place==='counter' && vendor===ALLEY;
+    board.classList.toggle('in-lane',inLane);
+    board.classList.toggle('in-room',inRoom);
+    board.classList.toggle('in-alley',alley);
+    streetView();
+    if (place==='counter' && !alley) centerOn(vendor%4,false);
+    else if (walking && previous) centerOn(previous.camera,false);
+    $('laneNav').hidden=place!=='community';
+    $('neighbors').hidden=!inLane;
+    $('shopfront').hidden=inLane;
+    $('counter').hidden=place!=='counter';
+    $('sideStreet').hidden=!inRoom;
+    pan.inert=!walking;
+    board.querySelector('.wallet button').inert=inRoom || inLane;
+    if (inRoom) {
+      if (place==='inventory' || place==='warehouse' && previous?.stockRoom) {
+        const selected=from==='counter'?item.id:from==='own' && sourcing?sourceItem?.id:null;
+        const id=previous?previous.selling:S.inv[selected]?selected:S.offer?.id;
+        showStock(S.inv[id]?id:null);
+        if (previous && selling) {
+          $('sellQty').value=Math.max(1,Math.min(+previous.qty,+$('sellQty').max));
+        }
+      }
+      else if (place==='warehouse') {
+        $('shedsView').hidden=false;
+        $('stockRoom').hidden=true;
+      }
+      if (place==='service') {
+        board.dataset.visit=activities[service];
+        centerOn(service,false);
+        for (const card of $('tab-service').querySelectorAll('.casino-card')) {
+          card.hidden=!card.classList.contains('c-'+activities[service]) &&
+            !(service===1 && card.matches('.c-scratch,.c-lotto'));
+        }
+      }
+      $('bookTitle').textContent=place==='service'?neighborNames[service]:sideTitles[place];
+      for (const p of board.querySelectorAll('.tgf-panel')) p.hidden=p.id!=='tab-'+place;
+    }
+    updateWalk();
+    render();
+    if (inRoom) pages.scrollTop=previous?.scroll || 0;
+    if (previous && place==='counter') {
+      // 保留输入数量，新上限和实际扣款已由 renderDeal 重新计算。
+      pose('');
+      speak();
+      $('stallGoods').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    }
+    welcomeVisitors();
+    if (place==='own' && S.site!==null) greetSoon();
+    if (walking && from!==place) {
+      (inLane?shopsInLane:$('shopfront')).children[camera]?.focus({preventScroll:true});
+    } else if (inRoom) $('backTo').focus({preventScroll:true});
+  }
+  function enterNeighbor(i) {
+    service=i;
+    visit('service');
+  }
+  $('backTo').onclick=goBack;
+  $('gamesAtHall').addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if (!b) return;
+    for (const tab of $('gamesAtHall').children) tab.setAttribute('aria-pressed',String(tab===b));
+    $('casinoFloor').querySelector('.casino-grid').dataset.game=b.dataset.game;
+  });
+  // 同一位店主的三张立绘共用锚点，下一张解码完成才换下当前动作。
+  let poseRequest=0;
+  const portraits=new Map();
+  function pose(action) {
+    const host=$('keeper').querySelector('.portrait'), revision=++poseRequest;
+    if (vendor===ALLEY) return;
+    const filename=(block?'hostseast':'hosts')+action;
+    if (!portraits.has(filename)) {
+      const image=new Image();
+      image.src='../../assets/img/market-'+filename+'.webp';
+      portraits.set(filename,image.decode().then(()=>image.src));
+    }
+    portraits.get(filename).then(url=>{
+      if (revision!==poseRequest || place!=='counter') return;
+      host.style.backgroundImage='url("'+url+'")';
+      if (!reduced.matches) host.animate([{opacity:.82,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:190});
+    }).catch(()=>portraits.delete(filename));
+  }
+
+  const salesLines=[
+    '包好啦，趁热送到街坊手里！','包裹扎紧了，雪天路滑，慢慢走。','开机试过了，电也充满了。','给你系了根红绳，讨个好彩头。',
+    '衣料都用绵纸隔好了，回去挂着。','垫了软布，瓶瓶罐罐也不怕碰。','新出炉的香味，隔着纸袋都闻得到。','替我给你家的小家伙问好呀。','钱货两清，走好。',
+  ];
+  const advice=[
+    '这一笼刚出锅，夜游的客人都爱买。','山上刚落了雪，滑雪的客人会来补货。','挑数码，记得看看这几夜的行情。','买来送人的多，搭个花灯也好看。',
+    '你看针脚，灯下才能看清这层暗纹。','凑近闻闻，后调里有一缕梅香。','来杯热咖啡？我留了靠炭火的位置。','这都是我家橘猫亲自挑过的。','后巷的宝贝不摆到街上卖。',
+  ];
+
+  function introduce() {
+    board.dataset.shop=vendor;
+    $('keeper').querySelector('.portrait').style.backgroundImage='';
+    pose('wave');
+    const corner=vendor%4;
+    board.style.setProperty('--col',(corner%2)*100+'%');
+    board.style.setProperty('--row',Math.floor(corner/2)*100+'%');
+    $('keeperName').textContent=shops[vendor].owner;
+    if (!reduced.matches) {
+      $('keeper').animate([{opacity:.4,translate:'-16px 0'},{opacity:1,translate:'0'}],{duration:340});
+      $('shopInterior').animate([{filter:'brightness(.64)'},{filter:'brightness(1)'}],{duration:380});
+    }
+  }
+
+  function speak(line) {
+    const el=$('keeperLine');
+    const {id,name}=item, need=NightMarket.owing(S,id)-(S.inv[id]?.qty||0);
+    if (!line) {
+      if (item.black && S.booking?.id===id) line='这件明晚有人收，进货后留到明晚再去库存卖。';
+      else if (need>0) line='街坊的单子还差 '+need+' 件'+name+'，我帮你数好了。';
+      else if (!S.stock[id]) line=name+'今晚卖完啦，再看看别的？';
+      else if (item.rare) line='这批'+name+'只剩 '+S.stock[id]+' 件，先给你留着看。';
+      else if (S.news.items.includes(item.sprite)) line=S.news.name+'，今天好多人问起'+name+'。';
+      else line=advice[vendor];
+    }
+    if (el.textContent===line) return;
+    el.textContent=line;
+    if (!reduced.matches) el.animate([{opacity:.35,translate:'0 4px'},{opacity:1,translate:'0'}],{duration:190});
+  }
+
+  function shop(index,id) {
+    if (S.over) return;
+    vendor=index;
+    if (index!==ALLEY) block=Math.floor(index/4);
+    const group=S.shelves[index];
+    item=group.find(g=>g.id===id) || group.find(g=>NightMarket.owing(S,g.id))
+      || group.find(g=>g.id===S.booking?.id && S.stock[g.id])
+      || group.find(g=>NightMarket.quote(S,g.id,capNow()).max && S.news.items.includes(g.sprite))
+      || group.find(g=>supplyQuote(g.id).limit) || group.find(g=>S.stock[g.id]) || group[0];
+    introduce();
+    visit('counter');
+    choose(item.id,true);
+    $('counter').scrollTop=0;
+    $('stallGoods').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  }
+
+  // 存款只扩大可选数量。必须先由玩家取出差额，进货仍只扣现金。
+  function supplyQuote(id) {
+    const capacity=capNow(), q=NightMarket.quote(S,id,capacity);
+    const budget=Math.floor((S.cash+S.deposit)/q.price);
+    q.limit=S.available[id]?Math.max(0,Math.min(capacity-invCount(),S.stock[id],budget)):0;
+    return q;
+  }
+  const shortfall=(q,qty)=>Number.isSafeInteger(qty) && qty>q.max && qty<=q.limit ? qty*q.price-S.cash : 0;
+  function resetSelection(g) {
+    $('listOnBuy').checked=S.inv[g.id]?.listed ?? (!g.rare && !g.black);
+    const q=supplyQuote(g.id);
+    $('popQty').value=q.needed>0 ? Math.min(q.needed,q.limit)||1 : 1;
+  }
+  function choose(id,greeting=false) {
+    const g=byId(id);
+    resetSelection(g);
+    if (place==='own') {
+      sourceItem=g;
+      lastDeal='';
+      return storeView();
+    }
+    item=g;
+    if (servingHere) closeOffer();
+    for (const el of $('stallGoods').children) el.setAttribute('aria-pressed',String(el.dataset.good===id));
+    renderDeal();
+    if (!greeting) pose('');
+    speak(greeting && !item.rare && !NightMarket.owing(S,id) ? shops[vendor].line : '');
+  }
+
+  function lineOfGoods(g) {
+    const mark=!S.stock[g.id]?'售罄':NightMarket.owing(S,g.id)?'订单':S.booking?.id===g.id?'明晚收':g.rare?'珍品':S.news.items.includes(g.sprite)?'热卖':'';
+    return `<button class="merch${g.rare?' rare-ware':''}" data-good="${g.id}" aria-pressed="${currentGood()===g}">
+      ${mark?'<em>'+mark+'</em>':''}${picture(g)}<span>${g.name}</span><b>¥ ${fmt(S.prices[g.id])}</b>
+    </button>`;
+  }
+  function renderShop() {
+    $('shopName').textContent=shops[vendor].name;
+    $('shopPrev').hidden=$('shopNext').hidden=vendor===ALLEY;
+    $('stallGoods').innerHTML=S.shelves[vendor].map(lineOfGoods).join('');
+    renderDeal();
+  }
+  // 招呼的是自己小店的顾客。柜台、库存和仓库就地应答，不向供货商回售。
+  const currentGood=()=>place==='own'?sourceItem:item;
+  function retailAction(id) {
+    if (NightMarket.pending(S,id)) return '继续议价';
+    if (!NightMarket.freeUnits(S,id) || byId(id).black) return '';
+    if (S.offer) return '继续议价';
+    if (!S.visitsLeft || !S.customers[id]) return '';
+    if (!S.inv[id].listed) return S.trading?'上架并接客':'上架并开门';
+    if (!S.trading) return '开门接客';
+    return place==='counter'?'小店接客':'招呼客人';
+  }
+  function serve(id) {
+    if (S.over || (!S.offer && id && !retailAction(id))) return;
+    clearTimeout(greetingTimer);
+    clearTimeout(guestTimer);
+    if (!S.offer) {
+      if (id) S.inv[id].listed=true;
+      S.trading=true;
+      if (!market.arrive(id)) return;
+    }
+    $('receipt').hidden=$('saleSlip').hidden=true;
+    servingHere=place!=='own';
+    render();
+    if (servingHere) $(place==='counter'?'counterReply':'stockReply').scrollIntoView({block:'nearest'});
+  }
+
+  function counterPlan(q,qty) {
+    const {id,black}=currentGood();
+    if (S.offer) return ['serve','继续议价'];
+    if (!Number.isSafeInteger(qty) || qty<1) return ['',''];
+    if (q.needed && qty===q.needed && qty<=q.max) return ['fulfill','进货并交单'];
+    const retail=q.held && retailAction(id);
+    if (retail) return ['serve',retail];
+    if (q.held && black) return ['stock','查看库存'];
+    if (invCount()>=capNow() && S.stock[id]) return ['warehouse','去扩仓'];
+    if (S.stock[id] && !q.limit && S.cash<q.price && canWork()) return ['work','送货 +'+fmt(rules().wage)];
+    if (q.held) return ['stock','查看库存'];
+    if (q.needed && q.suggested && q.suggested!==qty) return ['fill','补单 ×'+q.suggested];
+    if (!black && $('listOnBuy').checked && q.suggested>1 && q.suggested!==qty) return ['fill','按需 ×'+q.suggested];
+    return ['',''];
+  }
+  $('counterAction').onclick=()=>{
+    const q=supplyQuote(currentGood().id), qty=Number($('popQty').value);
+    const [action]=counterPlan(q,qty);
+    if (action==='fulfill') return doTrade(true);
+    if (action==='serve') serve(currentGood().id);
+    if (action==='warehouse') visit('warehouse');
+    if (action==='work') enterNeighbor(0);
+    if (action==='fill') quantity(q.suggested);
+  };
+  function renderDeal() {
+    const {id,black}=currentGood();
+    const q=supplyQuote(id);
+    const field=$('popQty'), qty=Number(field.value);
+    const valid=Number.isSafeInteger(qty) && qty>0 && qty<=q.max;
+    const diff=S.prev[id]?Math.round((q.price/S.prev[id]-1)*100):0;
+    $('itemName').textContent=byId(id).name;
+    $('delta').textContent=diff?(diff>0?'↑':'↓')+Math.abs(diff)+'%':'';
+    $('curve').innerHTML=sparkline(id);
+    $('itemStock').textContent='余货 '+S.stock[id]+' · 已有 '+q.held;
+    $('unitCost').textContent='进价 '+fmt(q.price);
+    const gap=shortfall(q,qty);
+    $('popOk').disabled=!valid && !gap;
+    $('popOk').textContent=gap?'取款 '+fmt(gap):valid ? (qty===q.needed?'只进货 −':'进货 −')+fmt(q.price*qty) : !q.limit?q.reason:'限 1–'+q.limit+' 件';
+    field.max=Math.max(1,q.limit);
+    $('popLess').disabled=qty<=1;
+    $('popMore').disabled=qty>=q.limit;
+    $('popMax').disabled=!q.limit;
+    const willList=S.inv[id]?.listed ?? $('listOnBuy').checked;
+    $('listChoice').hidden=black || (q.held ? !NightMarket.freeUnits(S,id) : !q.limit || q.needed>=qty);
+    $('listText').textContent=q.held?'在售':'进货后上架';
+    $('listOnBuy').disabled=!!NightMarket.pending(S,id);
+    if (q.held) $('listOnBuy').checked=willList;
+    const price=market.storePrice(id);
+    let note;
+    if (black) {
+      note=S.booking?.id===id ? '明晚保底收 '+fmt(S.booking.price)+' / 件'
+        : '库存回收 '+fmt(q.bid)+(S.day===DAYS?' · 最后一夜':' · 隔夜价浮动');
+    } else if (q.needed) {
+      note=valid && qty===q.needed?'进货 −'+fmt(qty*q.price)+' · 交货 +'+fmt(S.order.unit*S.order.qty)
+        :'订单还差 '+q.needed+' 件 · 交货价 '+fmt(S.order.unit);
+    } else {
+      const state=!willList?'入库留存':market.protectedStock(id)?'暂停自动卖':!S.trading?'歇业中':!S.visitsLeft?'客人已散':!q.demand?'今夜已备足':'可补 '+q.demand+' 件';
+      note='零售 '+fmt(price)+' · 每件 '+signed(price-q.price)+' · '+state;
+    }
+    $('dealNote').textContent=gap?'货款 '+fmt(q.price*qty)+' · 存款 '+fmt(S.deposit):note;
+    const [action,label]=counterPlan(q,qty);
+    $('toStock').hidden=action!=='stock';
+    $('toStock').textContent='查看库存';
+    $('counterAction').hidden=!label || action==='stock';
+    $('counterAction').textContent=label;
+    const proceed=action==='fulfill' || action==='serve';
+    $('counterAction').classList.toggle('primary',proceed);
+    $('popOk').classList.toggle('buy-only',proceed);
+  }
+
+  $('listOnBuy').onchange=()=>{
+    const id=currentGood().id;
+    if (S.inv[id]) listGoods(id);
+    else renderDeal();
+  };
+  function doTrade(fulfill=false) {
+    if (S.over || servingHere || !(place==='counter' || place==='own' && !$('shopSupply').hidden && !moving)) return;
+    const {id,name,black}=currentGood(), qty=Number($('popQty').value);
+    const deal=NightMarket.trade(S,id,'buy',qty,capNow(),$('listOnBuy').checked);
+    if (!deal) return;
+    SND.play('buy');
+    if (place==='counter') pose('sold');
+    const reserved=NightMarket.owing(S,id);
+    const filled=reserved && S.inv[id].qty>=reserved;
+    const state=reserved?(filled?'订单已备齐':'已留给订单'):black?'已入库':S.inv[id].listed?(S.trading?'已上架':'已上架，待开门'):'已留存';
+    const firstRetail=S.inv[id].listed && S.trading && !reserved && S.units===0 && invCount()===qty;
+    if (place==='counter') speak(filled?'货齐了，可以交给街坊啦。':black && S.booking?.id===id?'明晚点街上的求购牌，就能出货。'
+      :firstRetail?'可以自己接客，收摊时剩下的街坊会按标价挑货。':salesLines[vendor]);
+    $('popQty').value=1;
+    const receipt=name+' ×'+qty+' · −'+fmt(-deal.money)+' 金 · '+state;
+    if (fulfill && filled) {
+      log(receipt,false);
+      if (place==='counter') speak('街坊把货取走了，钱已经收齐了。');
+      else lastDeal='街坊把货取走了，钱已经收齐了。';
+      return deliverOrder();
+    }
+    if (place==='own') {
+      lastDeal=receipt;
+      log(receipt,!$('proposal').getClientRects().length);
+    } else message(receipt);
+    render();
+    if (!reduced.matches) $('statCash').animate([{scale:'1.22'},{scale:'1'}],{duration:380});
+  }
+
+  let selling=null;
+  function showStock(id) {
+    selling=id;
+    $('sellQty').value=1;
+    $('stockRoom').hidden=false;
+    $('shedsView').hidden=true;
+    $('whBtn').hidden=place==='warehouse';
+    $('sheds').hidden=place!=='warehouse';
+    $('tab-'+place).append($('stockRoom'));
+    renderInventory();
+  }
+  function readyToDeliver(id) {
+    const need=NightMarket.owing(S,id);
+    return need && S.inv[id]?.qty>=need;
+  }
+  function drawSale() {
+    const slot=S.inv[selling];
+    $('outgoing').hidden=!slot || servingHere;
+    for (const b of $('cabinet').querySelectorAll('[data-stock]')) b.setAttribute('aria-pressed',String(b.dataset.stock===selling));
+    if (!slot) { selling=null; return; }
+    const price=S.bid[selling], reserve=Math.min(slot.qty,NightMarket.owing(S,selling)), held=NightMarket.pending(S,selling);
+    const max=NightMarket.freeUnits(S,selling), qty=Number($('sellQty').value);
+    const valid=Number.isSafeInteger(qty) && qty>0 && qty<=max;
+    const collector=S.collector?.id===selling;
+    const tag=collector?'藏家出价':'回收价';
+    $('sellName').textContent=byId(selling).name+' · '+tag+' '+fmt(price);
+    const profit=qty*price-Math.round(slot.cost*qty/slot.qty);
+    const booking=S.booking?.id===selling?'明晚保底收 '+fmt(S.booking.price)+' · ':'';
+    $('sellValue').textContent=booking+(reserve?'留单 '+reserve+' 件 · ':'')+(held?'议价 '+held+' 件 · ':'')+
+      (valid?'本次'+(profit<0?'亏损 ':'赚 ')+fmt(Math.abs(profit))+' 金':'可回收 '+max+' 件');
+    $('sellQty').max=Math.max(1,max);
+    $('sellLess').disabled=qty<=1;
+    $('sellMore').disabled=qty>=max;
+    $('sellMax').disabled=!max;
+    $('sellOk').disabled=!valid;
+    $('sellOk').textContent=valid?(collector?'售予藏家':'回收')+' +'+fmt(price*qty):'限 1–'+max+' 件';
+    $('sellOk').hidden=$('sellQty').parentElement.hidden=!max;
+    const label=readyToDeliver(selling)?'交货 +'+fmt(S.order.qty*S.order.unit):retailAction(selling);
+    $('stockAction').hidden=!label;
+    $('stockAction').textContent=label;
+    $('sellOk').classList.toggle('primary',!!collector || !label && profit>=0);
+  }
+  $('stockAction').onclick=()=>{
+    if (readyToDeliver(selling)) deliverOrder();
+    else serve(selling);
+  };
+  function sellNow() {
+    if (S.over || servingHere || !['inventory','warehouse'].includes(place)) return;
+    const deal=NightMarket.trade(S,selling,'sell',Number($('sellQty').value),capNow());
+    if (!deal) return;
+    SND.play('sell');
+    message('售出 '+byId(selling).name+' ×'+deal.units+' · +'+fmt(deal.money)+' 金 · 毛利 '+signed(deal.profit));
+    if (!S.inv[selling]) selling=null;
+    $('sellQty').value=1;
+    render();
+    welcomeVisitors();
+  }
+  $('sellQty').oninput=drawSale;
+  $('sellQty').onkeydown=e=>{ if(e.key==='Enter') sellNow(); };
+  $('sellOk').onclick=sellNow;
+  $('sellLess').onclick=()=>{ $('sellQty').stepDown(); drawSale(); };
+  $('sellMore').onclick=()=>{ $('sellQty').stepUp(); drawSale(); };
+  $('sellMax').onclick=()=>{ $('sellQty').value=$('sellQty').max; drawSale(); };
+  $('stockAtDock').onclick=()=>showStock(null);
+  $('sheds').onclick=()=>{
+    if (servingHere) closeOffer();
+    $('shedsView').hidden=false;
+    $('stockRoom').hidden=true;
+    renderWh();
+  };
+
+  function cast(role) {
+    document.body.dataset.role=role==='heroine'?'heroine':'hero';
+    for (const button of $('casting').children) button.setAttribute('aria-pressed',String(button.dataset.role===document.body.dataset.role));
+  }
+  cast(localStorage.getItem('tgf-role'));
+  $('casting').onclick=e=>{
+    const button=e.target.closest('[data-role]');
+    if (!button) return;
+    cast(button.dataset.role);
+    localStorage.setItem('tgf-role',button.dataset.role);
+    if (autoName) $('playerName').value=randomName();
+    const actor=$('startPanel').querySelector('.actor');
+    if (!reduced.matches) actor.animate([{opacity:.6,translate:'12px 0'},{opacity:1,translate:'0'}],{duration:320});
+  };
+
+  // 店内议价由玩家决定，报价只对眼前这一单有效，离店不擅自接受报价。
+  const sites=NightMarket.sites;
+  let moving=false, greetingTimer, lastDeal='', sourcing=false, sourceItem=null, servingHere=false;
+  $('siteChoices').innerHTML=sites.map((site,i)=>`<button data-site="${i}"><span><strong>${site.name}</strong>${site.line}</span></button>`).join('');
+  $('supplier').innerHTML=shops.slice(0,ALLEY).map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+
+  // 复用进货柜台，切换货源不换场景、不重新随机报价。后巷仍需亲自前往。
+  function suggestedGood() {
+    const goods=S.shelves.slice(0,ALLEY).flat().filter(g=>!g.rare && S.customers[g.id] && supplyQuote(g.id).limit);
+    return goods.find(g=>NightMarket.quote(S,g.id,capNow()).needed)
+      || goods.find(g=>S.news.items.includes(g.sprite)) || goods[0] || S.shelves[0][0];
+  }
+  function selectSource(index) {
+    const shelf=S.shelves[index];
+    const canBuy=g=>supplyQuote(g.id).limit;
+    const g=shelf.find(g=>NightMarket.quote(S,g.id,capNow()).needed)
+      || shelf.find(g=>canBuy(g) && S.news.items.includes(g.sprite))
+      || shelf.find(canBuy) || shelf[0];
+    choose(g.id);
+  }
+  $('supplier').onchange=e=>selectSource(+e.target.value);
+  $('prevSource').onclick=()=>selectSource((sourceItem.stall+ALLEY-1)%ALLEY);
+  $('nextSource').onclick=()=>selectSource((sourceItem.stall+1)%ALLEY);
+  $('restock').onclick=()=>{
+    clearTimeout(greetingTimer);
+    lastDeal='';
+    sourcing=!sourcing;
+    storeView();
+  };
+  $('shopOrder').onclick=()=>{
+    clearTimeout(greetingTimer);
+    if (!S.order || S.order.filled) return;
+    if (readyToDeliver(S.order.id)) return deliverOrder();
+    sourcing=true;
+    choose(S.order.id);
+  };
+  $('emptyStock').onclick=()=>{
+    if (trail.at(-1)?.place==='counter') return goBack();
+    const g=suggestedGood();
+    shop(g.stall,g.id);
+  };
+  $('finishShop').onclick=nextDay;
+
+  function dock(element,parent) {
+    if ($(element).parentNode!==$(parent)) $(parent).append($(element));
+  }
+  // 同一笔报价和同一组操作只挂在玩家正在用的柜台上。
+  function drawGuest() {
+    const o=S.offer;
+    const counter=servingHere && !!o && place==='counter';
+    const stock=servingHere && !!o && (place==='inventory' || place==='warehouse');
+    $('counterReply').hidden=!counter;
+    $('stockReply').hidden=!stock;
+    $('tradeDesk').hidden=counter;
+    dock('guestPanel',counter?'counterReply':stock?'stockReply':'shopDialogue');
+    $('later').hidden=!servingHere;
+    $('bargain').hidden=$('visitor').hidden=$('offerValue').hidden=!o;
+    if (!o) return;
+    $('speaker').textContent=(servingHere?'小店 · ':'')+NightMarket.visitors[o.buyer];
+    $('visitor').style.backgroundPosition=(o.buyer%2*100)+'% '+(Math.floor(o.buyer/2)*100)+'%';
+    const line=o.final?'最多给这么多。':o.price<o.tag?'便宜些行吗？':o.price>o.tag?'急用，加点钱。':'按标价来。';
+    const slot=S.inv[o.id], profit=o.units*o.price-Math.round(o.units*slot.cost/slot.qty);
+    $('proposal').textContent=line+byId(o.id).name+' ×'+o.units+'，每件 '+fmt(o.price)+' 金。';
+    $('offerValue').textContent='标价 '+fmt(o.tag)+' / 件 · 本单毛利 '+signed(profit);
+    const ask=$('bargain').querySelector('[data-reply=bargain]');
+    ask.hidden=o.final;
+    ask.textContent='还到 '+fmt(Math.ceil(o.price*1.1))+'/件';
+    ask.title='加价 10%，对方同意就成交，也可能还价或离开';
+    $('bargain').querySelector('[data-reply=accept]').textContent='成交 +'+fmt(o.units*o.price);
+  }
+  function closeOffer() {
+    const inline=servingHere;
+    servingHere=false;
+    render();
+    if (inline) {
+      const anchor=place==='counter'?'tradeDesk':selling?'outgoing':'cabinet';
+      $(anchor).scrollIntoView({block:'nearest'});
+    }
+  }
+  $('later').onclick=closeOffer;
+
+  function storeView() {
+    $('sites').hidden=!moving;
+    $('myStore').hidden=moving;
+    const site=sites[S.site];
+    board.dataset.shopfront=moving?'plan':!site?'stall':S.site?'peak':'pier';
+    $('bookTitle').textContent=moving?'小店选址':site?site.name+' · 小店':'我的街边摊';
+    if (moving) return;
+    const o=S.offer, opened=S.trading;
+    const ids=Object.keys(S.inv).filter(id=>!byId(id).black);
+    const ready=ids.some(id=>S.inv[id].listed && S.customers[id] && NightMarket.freeUnits(S,id));
+    if (o) sourcing=false;
+    else if (!ids.length) sourcing=true;
+    const buying=sourcing;
+    $('myStore').classList.toggle('buying',buying);
+    $('patrons').textContent=(opened?'营业中':'歇业中')+' · 余客 '+(S.visitsLeft+Number(!!o));
+    $('relocate').hidden=$('openShop').hidden=$('finishShop').hidden=!!o;
+    $('relocate').textContent=site?'迁店':'选店铺';
+    $('openShop').textContent=opened?'歇业':'开门';
+    $('finishShop').textContent=S.day===DAYS?'本局结算':'收摊过夜';
+    $('stockDesk').hidden=!!o;
+    $('storeShelf').hidden=buying;
+    $('shopSupply').hidden=$('supplyNav').hidden=!buying;
+    $('restock').hidden=!ids.length;
+    $('restock').textContent=buying?'货架 '+ids.length:'进货';
+    $('greet').hidden=!ready || !S.visitsLeft;
+    $('greet').textContent=buying && opened?'接客':opened?'招呼客人':'开门接客';
+    const order=S.order;
+    $('shopOrder').hidden=!order || order.filled;
+    if (order && !order.filled) {
+      $('shopOrder').innerHTML=readyToDeliver(order.id)?'交货<span> +'+fmt(order.qty*order.unit)+'</span>':'备订单';
+    }
+    if (buying) {
+      dock('displayStand','shopSupply');
+      if (!sourceItem) {
+        sourceItem=suggestedGood();
+        resetSelection(sourceItem);
+      }
+      $('supplier').value=sourceItem.stall;
+      $('stallGoods').innerHTML=S.shelves[sourceItem.stall].map(lineOfGoods).join('');
+      renderDeal();
+      // 同一批货只显示一个接客入口。
+      if (retailAction(sourceItem.id)) $('greet').hidden=true;
+    } else {
+      $('stockDisplay').innerHTML=ids.map(id=>{
+        const g=byId(id), slot=S.inv[id], units=NightMarket.freeUnits(S,id)+NightMarket.pending(S,id);
+        const toggle=!units?'留单':slot.listed?'下架':'上架';
+        const action=retailAction(id);
+        return `<div class="rack-item${slot.listed?'':' kept'}">
+          <button class="merch" data-display="${id}" aria-pressed="${o?.id===id}" aria-label="${g.name} ${action || '暂无顾客'}" ${o||!action?'disabled':''}>
+            ${picture(g)}<em>×${units||slot.qty}</em><span>${g.name}</span><b>¥ ${fmt(market.storePrice(id))}</b></button>
+          ${o?'':`<button data-list="${id}" aria-label="${toggle}${g.name}" ${!units?'disabled':''}>${toggle}</button>`}
+        </div>`;
+      }).join('');
+      const current=$('stockDisplay').querySelector('[aria-pressed=true]');
+      if (current) {
+        const rack=$('stockDisplay');
+        rack.scrollLeft+=current.getBoundingClientRect().left-rack.getBoundingClientRect().left+(current.offsetWidth-rack.clientWidth)/2;
+      }
+    }
+    if (o) return;
+    $('speaker').textContent=playerName;
+    $('proposal').textContent=lastDeal || (buying
+      ? !ids.length?'货架空着，选一家供货商进点货吧。':'挑好货就能直接上架，也可以留在库存里。'
+      :!opened?'已暂停营业，开门就能接客。'
+      :!S.visitsLeft?'客人都回家了，可以收摊了。'
+      :!ready?'看看留存的货，或者再进些别的。'
+      :'点货物招呼客人，点上架或下架就能调整摆货。');
+  }
+
+  function greetSoon(delay=2000) {
+    clearTimeout(greetingTimer);
+    if (place!=='own' || !S.trading || S.offer || moving || sourcing) return;
+    greetingTimer=setTimeout(()=>{
+      if (place!=='own' || S.over || moving || sourcing || S.offer) return;
+      if (document.hidden || document.querySelector('dialog[open]')) return greetSoon(1200);
+      if (market.arrive()) render();
+    },delay);
+  }
+  function chooseSite(index) {
+    if (S.offer || !moving || !sites[index]) return;
+    S.site=index;
+    S.trading=true;
+    cancelMove();
+    message('在'+sites[index].name+'开张了，街坊喜欢的货能多卖 8%。');
+  }
+  function cancelMove() {
+    moving=false;
+    $('backTo').querySelector('span').textContent=returnLabel();
+    render();
+    if (S.site!==null) greetSoon();
+  }
+  $('cancelSite').onclick=cancelMove;
+  function reply(action) {
+    const sale=market.respond(action);
+    if (!sale) return;
+    if (sale.final) return drawGuest();
+    if (sale.left) lastDeal=action==='decline'?'这笔没谈成，货先留下。':'客人摇摇头走了，货还在。';
+    else {
+      SND.play('sell');
+      recordSale(sale);
+      lastDeal=NightMarket.visitors[sale.buyer]+' 买走 '+byId(sale.id).name+' ×'+sale.units+'，到账 '+fmt(sale.money)+' 金。';
+    }
+    if (place==='own' && sourceItem?.id===sale.id && !S.inv[sale.id]) resetSelection(sourceItem);
+    closeOffer();
+    if (place==='own') {
+      if (!$('proposal').getClientRects().length) flash(lastDeal);
+      greetSoon(3100);
+    } else {
+      flash(lastDeal);
+      welcomeVisitors();
+    }
+  }
+  $('relocate').onclick=()=>{
+    clearTimeout(greetingTimer);
+    moving=true;
+    $('backTo').querySelector('span').textContent='回小店';
+    storeView();
+  };
+  $('openShop').onclick=()=>{
+    if (S.offer) return;
+    S.trading=!S.trading;
+    lastDeal='';
+    render();
+    greetSoon(420);
+  };
+  $('greet').onclick=()=>serve();
+
+  let guestTimer, slipTimer;
+  function recordSale(sale) {
+    const {id,buyer,units,money,profit}=sale;
+    log(NightMarket.visitors[buyer]+' 买走 '+byId(id).name+' ×'+units+' · +'+fmt(money)+' 金，毛利 '+fmt(profit)+' 金',false);
+  }
+  // 买卖过程中不打断输入。逛街、看货柜时展示来客，收摊会结算其他客单。
+  function welcomeVisitors() {
+    clearTimeout(guestTimer);
+    if (!S || S.over || !S.trading || S.offer || selling && place==='inventory' || !['street','inventory','community'].includes(place) || !S.visitsLeft ||
+      !Object.keys(S.inv).some(market.canAutoSell)) return;
+    guestTimer=setTimeout(()=>{
+      if (document.hidden || document.querySelector('dialog[open],[popover][data-open="true"]')) return welcomeVisitors();
+      const sale=market.purchase();
+      if (!sale) return;
+      recordSale(sale);
+      const {id,buyer,units,money}=sale, slip=$('saleSlip');
+      slip.querySelector('i').style.backgroundPosition=(buyer%2*100)+'% '+(Math.floor(buyer/2)*100)+'%';
+      slip.querySelector('span').textContent=NightMarket.visitors[buyer]+' 买走 '+byId(id).name+' ×'+units;
+      slip.querySelector('b').textContent='+'+fmt(money)+' 金';
+      slip.hidden=false;
+      clearTimeout(slipTimer);
+      slipTimer=setTimeout(()=>slip.hidden=true,3350);
+      SND.play('sell');
+      render();
+      welcomeVisitors();
+    },5400+Math.random()*2100);
+  }
+
+  function listGoods(id) {
+    const slot=S.inv[id], g=byId(id);
+    if (!slot || g.black || S.over || NightMarket.pending(S,id)) return;
+    slot.listed=!slot.listed;
+    if (place==='own') {clearTimeout(greetingTimer);lastDeal='';}
+    const reserve=NightMarket.owing(S,id);
+    message(g.name+(slot.listed?' 开放零售'+(reserve?'，为订单留 '+reserve+' 件':''):' 已留存，顾客无法购买'));
+    render();
+    welcomeVisitors();
+  }
+
+  function renderInventory() {
+    const stock=Object.entries(S.inv);
+    const cols=innerWidth<=570?3:innerWidth<=840?4:5;
+    const size=Math.max(2,Math.ceil(stock.length/cols))*cols;
+    $('capacityNote').textContent=WH[S.wh].name+' · '+invCount()+' / '+capNow()+' 件';
+    $('sellingNote').textContent=stock.length ? (S.offer?'客人正在等你回复，议价中的货物已留好。':!S.trading?'小店已歇业，开门才能零售。':S.visitsLeft?'余客 '+S.visitsLeft+' 位 · 自动零售不亏本，点货物可议价或回收。':'客人已散，可留到明晚或按回收价变现。') : '货柜空着。进货后普通商品自动上架，珍品留存。';
+    const focus=document.activeElement?.closest('#cabinet button')?.dataset;
+    $('emptyStock').hidden=!!stock.length;
+    $('cabinet').style.setProperty('--cols',cols);
+    $('cabinet').innerHTML=Array.from({length:size},(_,i)=>{
+      if (!stock[i]) return '<div class="vacant" aria-hidden="true"></div>';
+      const [id,slot]=stock[i], g=byId(id);
+      const reserved=NightMarket.owing(S,id);
+      const tag=NightMarket.pending(S,id)?'议价':reserved?'留单 '+Math.min(reserved,slot.qty):S.collector===g?'高价收':slot.listed && market.protectedStock(id)?'保本停售':S.booking?.id===id?'明晚收':g.rare?'珍品':'';
+      return `<div class="cubicle"><button data-stock="${id}">
+        ${picture(g)}<em>×${slot.qty}</em>
+        <strong>${g.name}</strong>
+        <small>本 ${fmt(slot.cost/slot.qty)} · 收 ${fmt(S.bid[id])}</small>
+        ${tag?'<span>'+tag+'</span>':''}</button>
+        ${g.black?'<small>'+(S.booking?.id===id?'约收 '+fmt(S.booking.price):'仅库存出货')+'</small>':`<button data-list="${id}" aria-label="${g.name} 开放零售" aria-pressed="${slot.listed}" ${NightMarket.pending(S,id)?'disabled':''}>${(slot.listed?'在售 ':'上架 ')+fmt(market.storePrice(id))}</button>`}</div>`;
+    }).join('');
+    drawSale();
+    if (focus) ($('cabinet').querySelector(focus.stock?'[data-stock='+focus.stock+']':'[data-list='+focus.list+']')||$('whBtn')).focus({preventScroll:true});
+  }
+  window.addEventListener('resize',()=>{if (S && !S.over && (place==='inventory' || (place==='warehouse' && $('shedsView').hidden))) renderInventory();});
+
+
+  function render() {
+    if (S.over) return;
+    $('statDay').textContent=S.day;
+    $('statCash').textContent=fmt(S.cash);
+    $('statDeposit').textContent=fmt(S.deposit);
+    $('statDebt').textContent=fmt(S.debt);
+    $('statWorth').textContent=fmt(netWorth());
+    $('statHealth').textContent=S.health+' / 100';
+    $('statCap').textContent=invCount()+'/'+capNow();
+    const bill=NightMarket.expenses(S);
+    $('stockWorth').textContent=fmt(NightMarket.stockValue(S));
+    $('closePreview').textContent='今夜售出 '+(S.units-S.openUnits)+' 件 · 毛利 '+signed(S.profit-S.openProfit)
+      +'。收摊预估 '+(billText(bill) || '无额外费用');
+    $('noticeBar').hidden=false;
+    $('noticeBar').textContent=notice();
+    $('cashHelp').hidden=S.cash>=rules().wage || !S.deposit && !canWork();
+    $('cashHelp').textContent=S.deposit?'去取款':'去送货 +'+fmt(rules().wage);
+    $('repayBtn').disabled=!S.debt;
+    const points=restPoints();
+    $('healBtn').disabled=!points;
+    $('healBtn').textContent=points?'恢复 '+points+' 点 −'+fmt(points*rules().rest):S.health===100?'体力充足':'需 '+rules().rest+' 金/点';
+    const news=S.news;
+    const feature=S.collector || (S.rare && S.stock[S.rare.id] ? S.rare : null);
+    $('bulletin').innerHTML=S.offer
+      ? '<b>继续议价</b><span>'+byId(S.offer.id).name+' ×'+S.offer.units+' ›</span>'
+      : feature
+      ? '<b>'+(S.collector?'藏家求购':'珍品到货')+'</b><span>'+feature.name+(S.collector?' '+fmt(S.bid[feature.id]):' ×'+S.stock[feature.id])+' ›</span>'
+      : '<b>'+news.name+'</b><span>'+news.line+' ›</span>';
+    for (const btn of $('shopfront').children) {
+      const n=+btn.dataset.stall;
+      const order=S.order && !S.order.filled && byId(S.order.id).stall===n;
+      const rare=S.rare?.stall===n && S.stock[S.rare.id]>0;
+      btn.querySelector('em').textContent=[order?'订单':'',rare?'珍品':n===news.stall?'热卖':''].filter(Boolean).join(' · ');
+      btn.classList.toggle('treasure',rare);
+    }
+    renderOrder();
+    drawGuest();
+    if (place==='counter') renderShop();
+    $('cashHere').textContent=fmt(S.cash);
+    if (place==='inventory') renderInventory();
+    if (place==='warehouse') $('shedsView').hidden ? renderInventory() : renderWh();
+    if (place==='own') storeView();
+    if (place==='bank') renderBank();
+    const remaining=S.visitsLeft+Number(!!S.offer);
+    const closeNote=S.offer?'按标价卖':S.trading?(remaining?'余客 '+remaining+' 位':'客已散'):'已歇业';
+    $('nextDayBtn').innerHTML='<span>'+(S.day===DAYS?'本局结算':'收摊过夜')+'</span><small>'+closeNote+'</small>';
+    $('nextDayBtn').title=(S.trading?'剩余客人按标价选购。':'已歇业。')+(S.day===DAYS?'结算本局':'收摊进入下一夜');
+    $('workBtn').disabled=!canWork();
+    $('workBtn').textContent=S.workDay===S.day?'已送达':!canWork()?'体力不足':'去送货';
+    $('wage').textContent='+'+fmt(rules().wage);
+    $('teaPrice').textContent=fmt(rules().tea)+'/次';
+    $('scratchBtn').disabled=S.scratchDay===S.day;
+    $('teaBtn').disabled=S.teaDay===S.day||S.day===DAYS;
+    $('lottoBuy').disabled=S.day===DAYS;
+    $('donateBtn').disabled=S.day===DAYS || NightMarket.bonusGuests(S)>=3;
+    $('charityRule').textContent='每累计 '+fmt(rules().charity)+' 善心，次夜起每晚多来 1 位街坊，最多 3 位。';
+    $('karmaVal').textContent=fmt(S.karma)+' · 额外客流 +'+NightMarket.bonusGuests(S);
     // 赌场：战绩 + 路子
     const pl = S.casinoPL;
     $('casinoPL').innerHTML = pl === 0 ? '<em class="dim">未开张</em>'
@@ -991,67 +1518,111 @@
       : '<span class="dim">暂无记录</span>';
 
     // 社区
-    $('teaNote').textContent = S.teaDay === S.day ? '已买，明日见分晓' : '未买';
-    $('karmaVal').textContent = fmt(S.karma) + (fineCut() ? `（罚款减 ${Math.round(fineCut() * 100)}%）` : '');
+    $('teaNote').textContent = S.tip ? byId(S.tip.id).name+(S.tip.dir>0?' · 需求升温':' · 大量到货') : S.day===DAYS?'今夜收摊':'未买';
 
     $('nextDayBtn').disabled = S.over;
   };
 
-  /* ---------- 事件绑定 ---------- */
-  document.querySelectorAll('.tgf-tab').forEach((b) =>
-    b.addEventListener('click', () => switchTab(b.dataset.tab)));
-
-  document.addEventListener('click', (e) => {
-    const buy = e.target.dataset?.buy;
-    const sell = e.target.dataset?.sell;
-    if (buy) return openTrade('buy', buy, e.target);
-    if (sell) return openTrade('sell', sell, e.target);
-    // 点击 Popover 外部时关闭
-    if (trade && !$('tradePop').contains(e.target)) closeTrade();
+  /* 柜台内直接选货、定量和成交。返回街上不会刷新价格。 */
+  board.addEventListener('click',e=>{
+    if (!S || S.over || !board.contains(e.target)) return;
+    const b=e.target.closest('button');
+    if (!b) {
+      // 只有进货商铺的场景底图可点空白回街。店内交谈、整理和输入时都不会触发导航。
+      if (place==='counter' && !servingHere && (e.target===board || e.target===$('counter'))) goBack();
+      return;
+    }
+    const {place:next,stall,good,stock}=b.dataset;
+    if (next) visit(next);
+    else if (b.dataset.block!=null) switchStreet(+b.dataset.block);
+    else if (b.dataset.visit!=null) enterNeighbor(+b.dataset.visit);
+    else if (b.dataset.stop!=null) {
+      const i=+b.dataset.stop;
+      if (inLane) enterNeighbor(i);
+      else shop(block*4+i);
+    }
+    else if (b.dataset.list) listGoods(b.dataset.list);
+    else if (stall!=null) shop(+stall);
+    else if (good && (good!==currentGood().id || servingHere)) choose(good);
+    else if (stock) {
+      if (servingHere) closeOffer();
+      selling=selling===stock?null:stock;
+      $('sellQty').value=1;
+      drawSale();
+      if (selling) $('outgoing').scrollIntoView({block:'nearest'});
+      welcomeVisitors();
+    }
+    else if (b.dataset.site!=null) chooseSite(+b.dataset.site);
+    else if (b.dataset.reply) reply(b.dataset.reply);
+    else if (b.dataset.display && !S.offer) serve(b.dataset.display);
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTrade(); });
-
-  $('popQty').addEventListener('input', updatePopTotal);
-  $('popQty').addEventListener('keydown', (e) => { if (e.key === 'Enter') doTrade(); });
-  $('popMax').addEventListener('click', () => { $('popQty').value = trade.maxQty; updatePopTotal(); });
-  $('popOk').addEventListener('click', doTrade);
-  $('popCancel').addEventListener('click', closeTrade);
+  document.addEventListener('keydown',e=>{
+    if (!S || S.over || document.querySelector('dialog[open],[popover][data-open="true"]')) return;
+    if (e.key==='Escape' && !e.repeat && !document.fullscreenElement) return servingHere?closeOffer():goBack();
+    if (e.target.matches('input,textarea,select')) return;
+    const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+    if (dir && place==='counter' && vendor<ALLEY) shop((vendor+ALLEY+dir)%ALLEY);
+    else if (dir && (place==='street'||place==='community')) {
+      e.preventDefault();
+      const i=(camera+4+dir)%4;
+      centerOn(i);
+      (inLane?shopsInLane:$('shopfront')).children[i].focus({preventScroll:true});
+    }
+  });
+  $('bulletin').onclick=()=>{
+    if (S.offer) return visit('own');
+    const g=S.collector || (S.rare && S.stock[S.rare.id] ? S.rare : null);
+    if (S.collector) {
+      visit('inventory');
+      showStock(g.id);
+      $('sellQty').value=$('sellQty').max;
+      drawSale();
+      welcomeVisitors();
+    } else if (g) shop(g.stall,g.id);
+    else shop(S.news.stall);
+  };
+  $('shopPrev').onclick=()=>shop((vendor+ALLEY-1)%ALLEY);
+  $('shopNext').onclick=()=>shop((vendor+1)%ALLEY);
+  $('popQty').oninput=renderDeal;
+  $('popQty').onkeydown=e=>{if(e.key==='Enter') doTrade();};
+  function quantity(amount) {
+    $('popQty').value=Math.max(1,Math.min(Math.floor(amount),Number($('popQty').max)));
+    renderDeal();
+  }
+  $('popMore').onclick=()=>quantity(Number($('popQty').value)+1);
+  $('popLess').onclick=()=>quantity(Number($('popQty').value)-1);
+  $('popMax').onclick=()=>quantity(Number($('popQty').max));
+  $('popOk').onclick=()=>{
+    if (S.over || servingHere) return;
+    const gap=shortfall(supplyQuote(currentGood().id),Number($('popQty').value));
+    if (!gap) return doTrade();
+    if (NightMarket.transfer(S,'out',gap)) {
+      message('取出 '+fmt(gap)+' 金 · 现金 '+fmt(S.cash));
+      render();
+    }
+  };
 
   $('nextDayBtn').addEventListener('click', nextDay);
-  $('bankBtn').addEventListener('click', () => { renderBank(); $('bankModal').showModal(); });
-  $('bankIn').addEventListener('click', () => bank('in'));
-  $('bankOut').addEventListener('click', () => bank('out'));
-  $('bankAllIn').addEventListener('click', () => bank('in', S.cash));
-  $('bankAllOut').addEventListener('click', () => bank('out', S.deposit));
-  $('repayBtn').addEventListener('click', repay);
+  $('bankBtn').onclick=()=>visit('bank');
+  $('repayBtn').onclick=()=>{ visit('bank'); chooseBank('repay'); };
+  $('bankActions').onclick=e=>{
+    const action=e.target.closest('button')?.dataset.bank;
+    if (action && action!==business) chooseBank(action);
+  };
+  $('bankAmount').oninput=renderBank;
+  $('bankHalf').onclick=()=>chooseBank(business,Math.floor(bankLimit()/2));
+  $('bankMax').onclick=()=>chooseBank(business,bankLimit());
+  $('bankConfirm').onclick=bank;
+  $('cashHelp').onclick=()=>{
+    if (S.deposit) { visit('bank'); chooseBank('out'); }
+    else enterNeighbor(0);
+  };
   $('healBtn').addEventListener('click', heal);
-  $('whBtn').addEventListener('click', () => { renderWh(); $('whModal').showModal(); });
-  $('whList').addEventListener('click', (e) => { const i = e.target.dataset?.wh; if (i != null) switchWh(Number(i)); });
+  $('whList').addEventListener('click',e=>{
+    const i=e.target.closest('[data-wh]')?.dataset.wh;
+    if (i!=null) switchWh(Number(i));
+  });
   $('rankBtn').addEventListener('click', showRank);
-
-  /* 验资仪式 */
-  $('blackVerify').addEventListener('click', () => {
-    const w = netWorth();
-    if (w >= BLACK_UNLOCK) {
-      S.blackVip = true;
-      log('🌑 门房清点完你的家底，掀开了门帘：「大哥里边请，都是自己人。」');
-      render();
-    } else {
-      $('blackGateMsg').textContent = `门房用鼻孔看了你一眼：「净资产 ${fmt(w)}？先去攒攒吧。」（还差 ${fmt(BLACK_UNLOCK - w)}）`;
-    }
-  });
-  $('casinoVerify').addEventListener('click', () => {
-    if (casinoOpen()) {
-      S.casinoVip = true;
-      log('🎰 门卫微微欠身：「欢迎光临澳门皇家，祝您手气亨通。」');
-      if (!horses.length) rollHorses();
-      render();
-    } else {
-      $('casinoGateMsg').textContent = netWorth() <= 0
-        ? '门卫瞥了眼你的负资产：「先去把债还了吧，朋友。」'
-        : '门卫：「兜里连现金都没有，进去看别人玩吗？」';
-    }
-  });
 
   $('raceGo').addEventListener('click', raceBet);
   $('diceBig').addEventListener('click', () => diceBet(true));
@@ -1060,9 +1631,8 @@
   $('scratchBtn').addEventListener('click', scratch);
   $('lottoBuy').addEventListener('click', buyLottery);
   $('teaBtn').addEventListener('click', buyTip);
-  $('bloodBtn').addEventListener('click', donateBlood);
+  $('workBtn').addEventListener('click', work);
   $('donateBtn').addEventListener('click', donate);
-  $('bribeBtn').addEventListener('click', bribe);
   document.querySelectorAll('dialog .tgf-close').forEach((b) =>
     b.addEventListener('click', () => b.closest('dialog').close()));
 
@@ -1070,6 +1640,8 @@
   const win = document.querySelector('.tgf-window');
 
   const showStart = () => {
+    $('endModal').hidden = true;
+    win.classList.remove('settled');
     win.classList.add('pre');
     $('startPanel').hidden = false;
   };
@@ -1077,13 +1649,12 @@
   const start = () => {
     playerName = ($('playerName').value.trim() || randomName()).slice(0, 12);
     localStorage.setItem('tgf-name', playerName);
-    $('barName').textContent = '👤 ' + playerName;
+    $('barName').querySelector('span').textContent = playerName;
     win.classList.remove('pre');
     $('startPanel').hidden = true;
     SND.bgm();   // 进城，起乐
     newGame();
-    // 开局自动把游戏窗口滚到视口顶部
-    win.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   };
 
   document.querySelectorAll('.mode-card').forEach((c) =>
@@ -1091,22 +1662,27 @@
       document.querySelectorAll('.mode-card').forEach((x) => x.classList.remove('on'));
       c.classList.add('on');
       mode = Number(c.dataset.mode);
+      $('openingCash').textContent=fmt(MODES[mode].cash);
+      $('openingDebt').textContent=fmt(MODES[mode].debt);
+      for (const item of document.querySelectorAll('.mode-card')) item.setAttribute('aria-pressed', String(item === c));
     }));
 
   $('startBtn').addEventListener('click', start);
   $('playerName').addEventListener('keydown', (e) => { if (e.key === 'Enter') start(); });
-  $('randomName').addEventListener('click', () => { $('playerName').value = randomName(); });
-  $('restartBtn').addEventListener('click', () => { $('endModal').close(); showStart(); });
+  $('playerName').addEventListener('input',()=>{ autoName=false; });
+  $('randomName').addEventListener('click',()=>{
+    autoName=true;
+    $('playerName').value=randomName();
+    if (!reduced.matches) $('randomName').animate([{rotate:'-18deg'},{rotate:'24deg'},{rotate:'0deg'}],{duration:285});
+  });
+  $('restartBtn').addEventListener('click', showStart);
 
   document.querySelectorAll('.rank-tabs button').forEach((b) =>
     b.addEventListener('click', () => loadRank(b.dataset.rank)));
 
-  /* 声音总台：点按钮静音，悬停滑块调音量 */
-  const ICN_VOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-  const ICN_VOLX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+  /* 声音总台：设置里分别调节音效和音乐 */
   const renderSndBtn = () => {
-    $('sndBtn').innerHTML = (SND.muted() ? ICN_VOLX : ICN_VOL) + ' 声音';
-    $('sndBtn').title = SND.muted() ? '已静音，点击恢复' : '点击静音 · 悬停调音量';
+    $('sndBtn').setAttribute('aria-pressed',String(!SND.muted()));
   };
   $('sndBtn').addEventListener('click', () => { SND.setMuted(!SND.muted()); renderSndBtn(); if (!SND.muted()) SND.play('win'); });
   $('volSfx').value = Math.round(SND.vSfx() * 100);
@@ -1119,10 +1695,10 @@
   $('playerName').value = playerName || randomName();
   showStart();
 
-  // 开局面板的游玩统计（静默失败）
+  // 排行榜附带的游玩统计（静默失败）
   fetch(API + '/games/tgf/play').then((r) => r.json()).then((d) => {
-    if (typeof d.plays !== 'number') return;
-    $('startStats').textContent = `这座城已被闯荡 ${d.plays.toLocaleString('zh-CN')} 次 · ${d.players.toLocaleString('zh-CN')} 位玩家来过`;
+    if (typeof d.plays !== 'number' || typeof d.players !== 'number') return;
+    $('startStats').textContent = `夜市已开张 ${d.plays.toLocaleString('zh-CN')} 次 · ${d.players.toLocaleString('zh-CN')} 位玩家来过`;
     $('startStats').hidden = false;
   }).catch(() => {});
 })();

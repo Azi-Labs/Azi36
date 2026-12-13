@@ -47,6 +47,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: 同步日报归档的共享资源版本
+        run: node tools/daily.mjs --sync-assets
+
       - name: 体检（发布闸门）
         run: node tools/check.mjs
 

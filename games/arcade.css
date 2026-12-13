@@ -1,0 +1,354 @@
+/* 游戏入口、推荐封面 */
+.cover {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--bg-soft);
+  aspect-ratio: 3/2;
+}
+
+.shelf .cover { aspect-ratio: 16/9; }
+.shelf .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.arcade .card-grid { display: grid; gap: clamp(14px, 1.65vw, 24px); }
+.arcade .play-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.arcade .shelf { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 30px; }
+.arcade .play {
+  padding: 0;
+  display: block;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.arcade .play::after { content: none; }
+.arcade .play-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 13px;
+  font-size: clamp(17px,1.5vw,20px);
+  font-weight: 660;
+  letter-spacing: -.02em;
+}
+.play-title::after {
+  content: "";
+  display: block;
+  width: 19px;
+  height: 19px;
+  background: var(--muted);
+  clip-path: polygon(26% 12%, 89% 50%, 26% 88%);
+  transition: transform .25s var(--ease);
+}
+.shelf .play-title::after {
+  clip-path: polygon(24% 13%, 87% 13%, 87% 76%, 77% 76%, 77% 30%, 20% 87%, 13% 80%, 70% 23%, 24% 23%);
+}
+.arcade .play-desc { display: block; margin-top: 4px; font-size: 14px; color: var(--text-2); }
+
+.play:is(:hover,:focus-visible) .play-title { color: var(--brand); }
+.play:is(:hover,:focus-visible) .play-title::after { background: currentColor; transform: translateX(-3px); }
+@media (max-width: 900px) {
+  .arcade .play-grid, .arcade .shelf { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 24px; }
+}
+@media (max-width: 580px) {
+  .arcade .play-title { font-size: 16px; margin-top: 8px; }
+  .arcade .play-title::after { width: 14px; height: 14px; }
+  .arcade .play-desc { font-size: 12px; line-height: 1.6; }
+  .arcade .card-grid { gap: 18px 12px; align-items: start; }
+}
+
+@media (prefers-reduced-motion: reduce) { .arcade .play:hover { transform: none; } }
+
+/* 所有景深层固定到视口，内容独立滚动。柔光从天际线延伸到导航与页脚。 */
+body.ch-purple::before { content: none; }
+body.ch-purple {
+  --scene-hue: var(--play-violet);
+  --scene-rim: var(--play-pink);
+  --scene-paper: color-mix(in srgb, var(--surface) 89%,var(--scene-hue));
+  --scene-ink: color-mix(in srgb,var(--text) 85%,var(--scene-hue));
+  --scene-grid: color-mix(in srgb,var(--scene-hue) 32%, transparent);
+  --skyline: clamp(380px, 49svh, 520px);
+}
+.game-sky {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 40% at 78% var(--skyline), color-mix(in srgb,var(--scene-rim) 55%,transparent), transparent),
+    radial-gradient(ellipse 44% 44% at 25% 17%, color-mix(in srgb,var(--scene-hue) 28%,transparent), transparent),
+    linear-gradient(to bottom,
+      color-mix(in srgb,var(--bg) 87%,var(--scene-hue)),
+      color-mix(in srgb,var(--bg) 65%,var(--scene-hue)) calc(var(--skyline) - 95px),
+      color-mix(in srgb,var(--bg) 47%,var(--scene-rim)) var(--skyline),
+      color-mix(in srgb,var(--bg) 69%,var(--scene-hue)) calc(var(--skyline) + 12px),
+      color-mix(in srgb,var(--bg) 94%,var(--scene-hue)) calc(var(--skyline) + 57vh));
+}
+.game-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to bottom,var(--bg) 0%,transparent 24%,transparent 80%,var(--bg));
+  opacity: .21;
+}
+.game-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity .6s var(--ease);
+}
+.ch-purple:has(.site-header.scrolled) .game-sky::after { opacity: .55; }
+.game-sky svg { position: absolute; width: 100%; top: 0; height: var(--skyline); }
+.game-sky .tower { fill: color-mix(in srgb,var(--bg) 83%,var(--scene-hue)); }
+.game-sky .glint { fill: var(--play-fg); }
+.game-sky .beam { fill: var(--scene-rim); }
+.game-floor {
+  position: absolute;
+  top: var(--skyline);
+  left: -15%;
+  width: 130%;
+  height: 48vh;
+  background-image: linear-gradient(var(--scene-grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--scene-grid) 1px,transparent 1px);
+  background-size: 58px 24px;
+  transform-origin: 50% 0;
+  border-top: 3px solid var(--play-outline);
+  transform: perspective(400px) rotateX(62deg);
+  mask-image: linear-gradient(var(--play-bg),transparent min(390px,46vh));
+}
+.ch-purple .site-header:not(.scrolled) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.ch-purple .site-header.scrolled {
+  background: color-mix(in srgb,var(--scene-paper) 83%,transparent);
+  border-color: var(--scene-grid);
+}
+.ch-purple .site-nav { background: color-mix(in srgb,var(--scene-paper) 68%,transparent); }
+.ch-purple .site-nav > a.active { color: var(--scene-ink); background: color-mix(in srgb,var(--scene-hue) 25%,var(--surface)); border-color: var(--scene-grid); }
+.ch-purple .site-footer { background: linear-gradient(transparent,color-mix(in srgb,var(--bg) 65%,transparent)); }
+/* 旋转光环的透明边角可以伸出视口，不应撑宽页面。 */
+main.arcade { padding-top: 4px; overflow-x: clip; overflow-clip-margin: max(0px, (100vw - var(--maxw)) / 2); }
+.arcade-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(var(--skyline) - 44px);
+}
+.arcade-light {
+  position: absolute;
+  width: 49%;
+  aspect-ratio: 1;
+  right: 2%;
+  border: 1px solid var(--play-outline);
+  border-radius: var(--radius-round);
+  transform: rotate(-19deg) scaleY(.45);
+  box-shadow: 0 0 60px var(--play-outline),inset 0 0 42px var(--play-outline);
+  background: radial-gradient(ellipse at center,var(--play-violet),transparent 68%);
+}
+.arcade-light::after, .arcade-light::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  border-radius: inherit;
+  border: 3px solid transparent;
+  border-left-color: var(--play-accent);
+  border-right-color: var(--play-pink);
+  filter: drop-shadow(0 0 8px var(--play-accent));
+}
+.arcade-light::after { inset: 7%; rotate: 92deg; opacity: .65; }
+.arcade-intro { position: relative; z-index: 1; padding-inline-start: 4%; }
+.arcade-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: color-mix(in srgb,var(--brand) 55%,var(--text));
+  font: 750 clamp(12px,1.2vw,16px) var(--mono);
+  letter-spacing: .18em;
+}
+.arcade-kicker i {
+  width: 25px; height: 12px;
+  background: repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 9px);
+  transform: skewX(-24deg);
+}
+.arcade-stage h1 {
+  color: var(--play-title);
+  font-size: clamp(72px,7.4vw,106px);
+  font-weight: 1000;
+  line-height: 1.22;
+  letter-spacing: .01em;
+  transform: skew(-9deg) rotate(-3deg);
+  text-shadow: 0 3px var(--play-violet),0 6px var(--play-violet),1px 9px var(--play-pink),0 6px 32px var(--play-outline);
+  -webkit-text-stroke: 1px var(--play-outline);
+  margin: 6px 0 35px;
+}
+.quick-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 26px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--play-accent);
+  color: var(--play-bg);
+  font-weight: 770;
+  font-size: 16px;
+  box-shadow: 0 4px 0 var(--play-key),0 8px 28px var(--play-outline);
+  transition: transform .2s var(--ease),box-shadow .2s var(--ease);
+}
+.quick-play svg { width: 17px; height: 17px; }
+.quick-play:is(:hover,:focus-visible) { transform: translateY(-2px); }
+.quick-play:active { transform: translateY(4px); box-shadow: none; }
+.handheld {
+  background: none;
+  border: none;
+  position: absolute;
+  right: 2%;
+  width: 49%; height: 100%;
+  cursor: pointer;
+  isolation: isolate;
+}
+.handheld::before {
+  position: absolute;
+  content: "";
+  width: 66%; height: 9%;
+  left: 17%; bottom: 5%;
+  background: var(--play-bg);
+  border-radius: var(--radius-round);
+  filter: blur(15px);
+  opacity: .45;
+  transform: rotate(-5deg);
+}
+.console-face {
+  position: absolute;
+  width: 92%; aspect-ratio: 1;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-51%);
+  pointer-events: none;
+}
+.console-face :is(img,canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arcade .section-title { margin-top: 38px; padding: 0 0 18px; border-top: 0; }
+.arcade .section-title::before {
+  width: 6px;
+  position: static;
+  height: 20px;
+  transform: skewX(-14deg);
+  box-shadow: 8px 0 var(--accent);
+  margin-inline-end: 10px;
+  background: var(--brand);
+}
+.play-grid { perspective: 1600px; }
+.play-grid .play {
+  --glow: var(--play-blue);
+  background: linear-gradient(140deg,color-mix(in srgb,var(--glow) 10%,var(--surface)),var(--surface));
+  border: 1px solid color-mix(in srgb,var(--glow) 24%,var(--rule));
+  border-radius: var(--radius-panel);
+  padding: 7px 7px 15px;
+  box-shadow: 0 5px 0 color-mix(in srgb,var(--glow) 23%,var(--bg-soft)),var(--shadow-card);
+  transform-origin: center;
+  text-decoration: none;
+}
+.play-grid .play:nth-child(2) { --glow: var(--play-accent); }
+.play-grid .play:nth-child(3) { --glow: var(--sun); }
+.play-grid .play:nth-child(4) { --glow: var(--play-violet); }
+.play-grid .play-title, .play-grid .play-desc { padding-inline: 10px; }
+.play-grid .play-title::after { background: color-mix(in srgb,var(--glow) 75%,var(--text)); }
+.play-grid .play:is(:hover,:focus-visible) {
+  border-color: var(--glow);
+  box-shadow: 0 7px 0 color-mix(in srgb,var(--glow) 48%,var(--surface)),0 10px 32px color-mix(in srgb,var(--glow) 30%,transparent);
+}
+.play-grid .play:is(:hover,:focus-visible) .play-title { color: var(--text); }
+@media (prefers-reduced-motion:no-preference) {
+  .play-grid .play:hover { transform: translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); }
+  .play-grid .play:active { transform: translateY(3px); }
+  .arcade-light::before { animation: orbit 13s linear infinite; }
+  .arcade-light::after { animation: orbit 18s linear infinite reverse; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+}
+@media (max-width: 960px) {
+  body.game-hall { --skyline: 332px; }
+  .arcade-stage { height: 284px; }
+  .arcade-intro { padding-inline-start: 6%; }
+  .arcade-stage h1 { font-size: clamp(60px,8.5vw,80px); }
+  .handheld { width: 55%; right: 0; }
+  .arcade-light { right: 3%; }
+}
+@media (max-width: 680px) {
+  body.game-hall { --skyline: 286px; }
+  .arcade-stage { height: 232px; }
+  .arcade-stage h1 { font-size: 8.8vw; margin: 6px 0 25px; text-shadow: 0 2px var(--play-violet),0 4px var(--play-pink); }
+  .arcade-kicker { font-size: 10px; gap: 5px; letter-spacing: .13em; }
+  .arcade-kicker i { width: 12px; height: 8px; background-size: 7px; }
+  .quick-play { font-size: 14px; padding: 9px 14px; }
+  .arcade .section-title { margin-top: 30px; padding-bottom: 12px; }
+  .play-grid .play { padding: 4px 4px 10px; border-radius: var(--radius-lg); }
+  .play-grid .play-title, .play-grid .play-desc { padding-inline: 4px; }
+  .play-grid .play-desc { font-size: clamp(12px,3.2vw,13px); }
+}
+@media (max-width: 510px) {
+  body.game-hall { --skyline: clamp(340px,96vw,442px); }
+  .arcade-stage { height: clamp(286px,81vw,382px); align-items: start; }
+  .arcade-intro { padding: 22px 6% 0; width: 100%; }
+  .arcade-stage h1 { width: fit-content; font-size: 11vw; margin-bottom: 0; }
+  .quick-play { position: absolute; top: 42%; right: 6%; font-size: 13px; padding: 9px 11px; gap: 4px; }
+  .quick-play svg { width: 13px; height: 13px; }
+  .arcade-light { top: 18%; width: 85%; right: 7%; }
+  .handheld { width: 86%; height: 68%; top: 31%; right: 7%; }
+  .shelf .play-desc { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .play-grid .play-title { font-size: 14px; }
+}
+
+/* 体感卡带。三维物件下方的投影和台面独立于网格。 */
+.cover[data-toy] {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 108%,color-mix(in srgb,var(--glow) 60%,transparent),transparent 58%),
+    radial-gradient(ellipse at 36% 0%,color-mix(in srgb,var(--glow) 34%,transparent),transparent 80%),
+    var(--play-bg);
+}
+.cover[data-toy]::before, .cover[data-toy]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 74%;
+  left: 13%;
+  height: 15%;
+  bottom: 5%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb,var(--glow) 69%,transparent);
+  background: color-mix(in srgb,var(--play-bg) 48%,transparent);
+  box-shadow: 0 3px 16px color-mix(in srgb,var(--glow) 50%,transparent);
+  z-index: -1;
+}
+.cover[data-toy]::after {
+  width: 63%; left: 18.5%; height: 10%; bottom: 7%; opacity: .48;
+  background: transparent; box-shadow: none;
+}
+.cover[data-toy] :is(img,canvas) {
+  display:block;
+  pointer-events: none;
+  position: absolute;
+  height: 101%;
+  width: auto;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%,-50%);
+}
+.shelf .play-desc { text-wrap: balance; }
+.arcade .shelf .play { overflow: visible; }
+.arcade .shelf .play:is(:hover,:focus-visible) .cover {
+  box-shadow: 0 2px 24px var(--scene-grid);
+}
+.arcade .play-grid .play {
+  background: linear-gradient(136deg,color-mix(in srgb,var(--glow) 13%,var(--surface)),var(--scene-paper));
+  border-color: color-mix(in srgb,var(--glow) 41%,var(--rule));
+}
+.arcade .play-grid .play:hover { border-color: var(--glow); }
+.game-hall .shelf .play-desc, .game-hall .count, .game-hall .section-title { color: var(--scene-ink); }

@@ -16,6 +16,7 @@
     4: { name: '直线追踪', dur: 30 },
     5: { name: '瞬闪点射', dur: 45 },
     6: { name: '无尽热身', dur: 0 },   // 不限时不上榜，专职调枪
+    7: { name: '数字接力', dur: 30 },
   };
   const ENDLESS = (m) => m === 6;
   const TRACKY = (m) => m === 2 || m === 4;      // 跟枪类：贴靶计时，不吃点击
@@ -27,10 +28,7 @@
   const NAMES = ['稳如老狗', '人体描边大师', '八倍镜近战', '枪枪咬肉', '蜻蜓点水', '闪电五连鞭', '预判了预判', '手比脑快'];
   const randomName = () => NAMES[Math.floor(Math.random() * NAMES.length)];
 
-  const GHOST_SVG =
-    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" fill="#a7b3ff"/>' +
-    '<circle cx="9.5" cy="10" r="1.2" fill="#251f33"/><circle cx="14.5" cy="10" r="1.2" fill="#251f33"/></svg>';
+  const GHOST_SVG = '<img src="../../assets/img/ghost.svg" alt="" draggable="false">';
 
   /* ---------- 声音总台：BGM 无缝循环 + 合成音效，同全站操作习惯 ---------- */
   const SND = (() => {
@@ -143,11 +141,8 @@
   })();
   document.addEventListener('pointerdown', () => { SND.resume(); SND.kick(); }, true);
 
-  const ICN_VOL = '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
-  const ICN_VOLX = '<svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
   const renderSnd = () => {
-    $('sndBtn').innerHTML = (SND.muted() ? ICN_VOLX : ICN_VOL) + ' 声音';
-    $('sndBtn').title = SND.muted() ? '已静音，点击恢复' : '点击静音 · 悬停调音量';
+    $('sndBtn').setAttribute('aria-pressed', String(!SND.muted()));
   };
   $('sndBtn').addEventListener('click', () => { SND.setMuted(!SND.muted()); renderSnd(); if (!SND.muted()) SND.play('hit'); });
   $('volSfx').value = Math.round(SND.vSfx() * 100);
@@ -158,7 +153,8 @@
   renderSnd();
 
   /* ---------- 状态 ---------- */
-  let mode = 1;
+  let mode = 7;
+  let step = 0, remainingMs, deadline, pausedAt;
   let running = false;
   let over = null;          // 本轮结算数据
   let timeLeft = 0;
@@ -174,9 +170,17 @@
 
   const fieldSize = () => ({ w: field.clientWidth, h: field.clientHeight });
 
-  const spawnPos = (pad) => {
+  const spawnPos = (pad, current) => {
     const { w, h } = fieldSize();
-    return { x: rand(pad, w - pad), y: rand(pad, h - pad) };
+    let best, space = -1;
+    for (let i=0; i<24; i++) {
+      const x = rand(pad,w-pad), y = rand(pad,h-pad);
+      const clearance = Math.min(...ghosts.filter(g => g !== current && !g.el.hidden)
+        .map(g => Math.hypot(g.x-x,g.y-y)));
+      if (clearance > space) { best = {x,y}; space = clearance; }
+      if (space > 88) break;
+    }
+    return best;
   };
 
   /* ---------- 靶皮与手感设置（本机记忆） ---------- */
@@ -204,6 +208,10 @@
     $('xhair').style.left = cx + 'px';
     $('xhair').style.top = cy + 'px';
   };
+  function requestLock() {
+    if (!canLock()) return;
+    try { field.requestPointerLock()?.catch(() => {}); } catch { /* 受限的浏览器保留普通指针。 */ }
+  }
   const canLock = () => OPT.lock && matchMedia('(pointer: fine)').matches && field.requestPointerLock;
   document.addEventListener('pointerlockchange', () => {
     plOn = document.pointerLockElement === field;
@@ -238,18 +246,40 @@
 
   const placeGhost = (g) => {
     const pad = mode === 3 ? 30 : 46;
-    const p = spawnPos(pad);
+    const p = spawnPos(pad,g);
     g.x = p.x; g.y = p.y;
     g.el.style.left = p.x + 'px';
     g.el.style.top = p.y + 'px';
     g.born = performance.now();
   };
 
+  function nextGroup() {
+    step = 0;
+    ghosts.forEach(g => { g.el.hidden = true; });
+    ghosts.forEach((g,i) => {
+      g.el.className = 'ghost-t number';
+      g.el.textContent = i + 1;
+      g.el.classList.toggle('current',i === 0);
+      placeGhost(g);
+      g.el.hidden = false;
+    });
+  }
+
+  new ResizeObserver(() => {
+    if (!running || !field.clientWidth) return;
+    const {w,h} = fieldSize();
+    for (const g of ghosts) {
+      if (g.x > w-34 || g.y > h-34) placeGhost(g);
+    }
+    cx = Math.min(cx,w); cy = Math.min(cy,h);
+    moveXhair();
+  }).observe(field);
+
   const popText = (x, y, txt, bad) => {
     const el = document.createElement('span');
     el.className = 'ghost-pop' + (bad ? ' bad' : '');
     el.textContent = txt;
-    el.style.left = x + 'px';
+    el.style.left = Math.max(22,Math.min(x,field.clientWidth-22)) + 'px';
     el.style.top = y + 'px';
     field.appendChild(el);
     setTimeout(() => el.remove(), 500);
@@ -273,6 +303,7 @@
     score = 0; hits = 0; misses = 0; combo = 0; bestCombo = 0;
     reactSum = 0; reactN = 0; contactMs = 0;
     timeLeft = MODES[mode].dur;
+    remainingMs = timeLeft * 1000;
     ghosts.forEach((g) => g.el.remove());
     ghosts = [];
     field.querySelectorAll('.ghost-pop').forEach((e) => e.remove());
@@ -282,15 +313,18 @@
     $('rangeView').hidden = false;
     $('quitBtn').hidden = false;
 
-    const n = (mode === 1 || ENDLESS(mode)) ? 3 : 1;
+    $('accLabel').textContent = TRACKY(mode) ? '追踪' : '命中率';
+    $('povTarget').closest('label').hidden = mode === 7;
+    const n = (mode === 1 || mode === 7 || ENDLESS(mode)) ? 3 : 1;
     for (let i = 0; i < n; i++) {
       const g = { el: mkGhost(mode === 3 ? 'small' : TRACKY(mode) ? 'big' : ''), vx: 0, vy: 0, x: 0, y: 0, born: 0 };
       placeGhost(g);
       ghosts.push(g);
     }
+    if (mode === 7) nextGroup();
     if (TRACKY(mode)) newDrift(ghosts[0]);
     if (FLICKY(mode)) armFlickTTL();
-    if (canLock()) { try { field.requestPointerLock(); } catch (e) { /* 锁不上就用系统指针 */ } }
+    requestLock();
     paused = false;
     $('pauseOv').hidden = true;
 
@@ -302,7 +336,7 @@
     if (TRACKY(mode)) { lastT = performance.now(); rafId = requestAnimationFrame(tickTrack); }
 
     // 开局计一次（静默失败）
-    fetch(API + '/games/aim/play', {
+    if (mode !== 7) fetch(API + '/games/aim/play', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode }),
@@ -311,12 +345,15 @@
 
   const armTimer = () => {
     if (ENDLESS(mode)) return;   // 无尽热身：时间不存在
+    deadline = performance.now() + remainingMs;
     timerId = setInterval(() => {
-      timeLeft -= 1;
+      const seconds = Math.max(0,Math.ceil((deadline-performance.now())/1000));
+      if (seconds === timeLeft) return;
+      timeLeft = seconds;
       if (timeLeft <= 5 && timeLeft > 0) SND.play('tick');
       renderHud();
       if (timeLeft <= 0) end();
-    }, 1000);
+    }, 50);
   };
 
   const stopLoops = () => {
@@ -330,6 +367,8 @@
   const pauseRound = () => {
     if (!running || paused) return;
     paused = true;
+    pausedAt = performance.now();
+    remainingMs = Math.max(0,deadline - pausedAt);
     stopLoops();
     if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (e) { /* 无所谓 */ } }
     syncTune();
@@ -339,12 +378,17 @@
     if (!running || !paused) return;
     paused = false;
     $('pauseOv').hidden = true;
+    const elapsed = performance.now() - pausedAt;
+    ghosts.forEach(g => { g.born += elapsed; if (g.nextTurn) g.nextTurn += elapsed; });
     armTimer();
-    if (FLICKY(mode)) { ghosts[0].born = performance.now(); armFlickTTL(); }
+    if (FLICKY(mode)) armFlickTTL();
     if (TRACKY(mode)) { lastT = performance.now(); rafId = requestAnimationFrame(tickTrack); }
-    if (canLock()) { try { field.requestPointerLock(); } catch (e) { /* 锁不上就裸奔 */ } }
+    requestLock();
   };
   $('resumeBtn').addEventListener('click', resumeRound);
+  $('pauseBtn').addEventListener('click', pauseRound);
+  $('settingsBtn').addEventListener('click', pauseRound);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRound(); });
   $('pauseQuit').addEventListener('click', () => end(true));
 
   /* 暂停界面的调枪台：与开始面板同一份存储，改完立即生效 */
@@ -366,7 +410,8 @@
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (!running) return;
+    if (!running || document.querySelector('dialog[open],[popover][data-open="true"]')) return;
+    if (e.key === 'Escape' && !paused) { pauseRound(); return; }
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;   // 调枪台里打字不触发
     if (e.code === 'Space' || e.code === 'KeyP') {
       e.preventDefault();
@@ -412,7 +457,12 @@
       (!ENDLESS(mode) ? st('本机最佳', Math.max(prevBest, finalScore)) : '');
 
     $('endPanel').hidden = false;
+    if (isBest) document.dispatchEvent(new Event('game:celebrate'));
 
+    if (mode === 7) {
+      $('endNote').textContent = '完成 ' + Math.floor(hits/3) + ' 组 · 仅记录本机成绩';
+      return;
+    }
     if (ENDLESS(mode)) { $('endNote').textContent = '热身不计成绩，榜单不收——调好了就去打计时靶'; return; }
 
     // 上传成绩（打满一轮才有资格；每轮只交一次）
@@ -432,15 +482,25 @@
 
   /* ---------- 模式 1 / 3：点击命中 ---------- */
   const hitGhost = (g, ev) => {
+    if (mode === 7 && ghosts[step] !== g) return missShot(g.x,g.y);
     hits += 1; combo += 1;
     bestCombo = Math.max(bestCombo, combo);
     const react = Math.round(performance.now() - g.born);
     reactSum += react; reactN += 1;
-    const gain = (mode === 3 ? 15 : mode === 5 ? 12 : 10) + Math.min(10, combo);
+    const gain = (mode === 3 ? 15 : mode === 5 ? 12 : 10) + Math.min(10, combo)
+      + (mode === 7 && step === 2 ? 15 : 0);
     score += gain;
     popText(g.x, g.y - 20, '+' + gain);
     SND.play(combo >= 5 ? 'hit2' : 'hit');
-    placeGhost(g);
+    if (mode === 7) {
+      g.el.hidden = true;
+      g.el.classList.remove('current');
+      if (++step === 3) nextGroup();
+      else {
+        ghosts[step].born = performance.now();
+        ghosts[step].el.classList.add('current');
+      }
+    } else placeGhost(g);
     if (FLICKY(mode)) armFlickTTL();
     renderHud();
   };
@@ -466,19 +526,20 @@
       placeGhost(g);
       armFlickTTL();
       renderHud();
-    }, mode === 5 ? 900 : 1500);
+    }, Math.max(0,(mode === 5 ? 900 : 1500) - (performance.now()-ghosts[0].born)));
   };
 
   field.addEventListener('pointerdown', (e) => {
     if (!running || paused) return;
-    if (e.target.closest('.pause-ov')) return;
+    if (e.target.closest('.pause-ov,.range-pause') || e.button !== 0 || !e.isPrimary) return;
+    if (!ENDLESS(mode) && performance.now() >= deadline) { end(); return; }
     e.preventDefault();
     pointer.down = true;
     updatePointer(e);
     if (TRACKY(mode)) return;                  // 跟枪类不吃点击
     if (plOn) {
       // 锁定模式：按虚拟准星到靶心的距离判定
-      const g = ghosts.find((x) => Math.hypot(cx - x.x, cy - x.y) <= x.el.offsetWidth / 2 + 5);
+      const g = ghosts.find((x) => !x.el.hidden && Math.hypot(cx - x.x, cy - x.y) <= x.el.offsetWidth / 2 + 5);
       if (g) hitGhost(g, e);
       else missShot(cx, cy);
       return;
@@ -540,7 +601,7 @@
     const p = aimPos();
     const on = Math.hypot(p.x - g.x, p.y - g.y) <= 32;
     g.el.classList.toggle('lock', on);
-    if (on) { contactMs += dt; renderHud(); }
+    if (on) { contactMs += dt; score = Math.round(contactMs / 50); renderHud(); }
     rafId = requestAnimationFrame(tickTrack);
   };
 
@@ -550,12 +611,20 @@
   $('playerName').value = localStorage.getItem('aim-name') || randomName();
   $('randomName').addEventListener('click', () => { $('playerName').value = randomName(); });
 
+  function syncMode() {
+    const current = document.querySelector('.aim-mode.on');
+    $('aimRule').textContent = current.querySelector('span').textContent;
+    for (const button of $('modeGrid').children) button.setAttribute('aria-pressed', String(button === current));
+    $('optTarget').closest('label').hidden = mode === 7;
+  }
   $('modeGrid').addEventListener('click', (e) => {
     const b = e.target.closest('.aim-mode');
     if (!b) return;
     document.querySelectorAll('.aim-mode').forEach((x) => x.classList.toggle('on', x === b));
     mode = Number(b.dataset.mode);
+    syncMode();
   });
+  syncMode();
 
   $('startBtn').addEventListener('click', () => {
     localStorage.setItem('aim-name', playerName());
@@ -577,7 +646,11 @@
         : '<li class="empty">这张靶还没人上榜，等你开张。</li>';
     }).catch(() => { $('rankList').innerHTML = '<li class="empty">排行榜暂时联系不上</li>'; });
   };
-  $('rankBtn').addEventListener('click', () => { $('rankModal').showModal(); loadRank(mode); syncTabs(mode); });
+  $('rankBtn').addEventListener('click', () => {
+    if (running) pauseRound();
+    const tab = mode > 5 ? 1 : mode;
+    $('rankModal').showModal(); loadRank(tab); syncTabs(tab);
+  });
   $('rankClose').addEventListener('click', () => $('rankModal').close());
   const syncTabs = (m) => document.querySelectorAll('#rankTabs button').forEach((b) =>
     b.classList.toggle('on', Number(b.dataset.mode) === m));

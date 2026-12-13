@@ -15,43 +15,6 @@
   scroll-margin-top: 74px;
 }
 
-/* 网页全屏：铺满浏览器视口（非系统全屏），Esc 或按钮退出 */
-body.ddz-max { overflow: hidden; }
-
-body.ddz-max .ddz-window {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  margin: 0;
-  border: none;
-  border-radius: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-body.ddz-max .ddz-table { flex: 1; display: flex; }
-
-body.ddz-max .felt { flex: 1; min-height: 0; }
-
-body.ddz-max .ddz-lobby, body.ddz-max .ddz-room { flex: 1; }
-
-body.ddz-max .pcard { width: 78px; height: 110px; }
-
-body.ddz-max .pcard i { font-size: 22px; }
-
-body.ddz-max .pcard em { font-size: 22px; }
-
-body.ddz-max .hand .pcard:not(:first-child) { margin-left: -46px; }
-
-body.ddz-max .hand { min-height: 128px; }
-
-body.ddz-max .opp { top: 110px; width: 200px; }
-
-body.ddz-max .trick.left { left: 246px; top: 150px; }
-
-body.ddz-max .trick.right { right: 246px; top: 150px; }
-
-body.ddz-max .trick.mine { top: -190px; }
 
 .ddz-bar {
   display: flex;
@@ -71,20 +34,20 @@ body.ddz-max .trick.mine { top: -190px; }
   background: var(--bg);
   color: var(--text-2);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 11px;
   border-radius: 999px;
   transition: color .15s, border-color .15s;
 }
 
-.ddz-bar .bar-pill:hover { color: var(--brand); border-color: var(--brand); }
+.ddz-bar .bar-pill:not(.on):hover { color: var(--brand); border-color: var(--brand); }
 
-.ddz-bar .conn { margin-left: auto; font-size: 11.5px; font-weight: 600; }
+.ddz-bar .conn { margin-left: auto; font-size: 12px; font-weight: 600; }
 
-.ddz-bar .conn.ok { color: #00832a; }
+.ddz-bar .conn.ok { color: var(--game-green); }
 
-.ddz-bar .conn.bad { color: #c22f2f; }
+.ddz-bar .conn.bad { color: var(--game-red); }
 
 .ddz-note { color: var(--text-3); font-size: 12.5px; margin-top: 12px; }
 
@@ -109,44 +72,6 @@ body.ddz-max .trick.mine { top: -190px; }
 .chat-btn { display: flex; align-items: center; justify-content: center; }
 
 .chat-btn .icn { width: 20px; height: 20px; }
-
-/* ---------- 声音总台：点按钮静音，悬停出滑块 ---------- */
-.snd-wrap { position: relative; display: inline-flex; }
-
-.snd-pop {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding-top: 8px;      /* 悬停走廊：按钮到面板之间不断触 */
-  display: none;
-  z-index: 95;
-}
-
-.snd-wrap:hover .snd-pop,
-.snd-wrap:focus-within .snd-pop { display: block; }
-
-.snd-pop-in {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-float);
-  padding: 12px 14px;
-  display: grid;
-  gap: 10px;
-}
-
-.snd-pop label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.snd-pop input[type="range"] { width: 96px; accent-color: var(--brand); }
 
 /* ---------- 出牌倒计时挂件 ---------- */
 .cd {
@@ -183,20 +108,6 @@ body.ddz-max .trick.mine { top: -190px; }
 }
 
 .felt-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); transform: translateY(-1px); }
-
-.felt-btn:disabled { opacity: .45; }
-
-.felt-btn.primary {
-  background: linear-gradient(180deg, #ffc94d, #f5a623);
-  border-color: #e09a1e;
-  color: #5b3a00;
-  text-shadow: 0 1px 0 rgba(255,255,255,.4);
-  box-shadow: 0 2px 0 #c9871a;
-}
-
-.felt-btn.primary:hover:not(:disabled) { color: #5b3a00; border-color: #e09a1e; filter: brightness(1.05); }
-
-.felt-btn.primary:active { transform: translateY(1px); box-shadow: none; }
 
 .felt-btn.dim { background: none; border-color: transparent; color: var(--text-3); }
 
@@ -273,7 +184,7 @@ body.ddz-max .trick.mine { top: -190px; }
 }
 
 .join-row .code-input::placeholder {
-  color: color-mix(in srgb, var(--brand) 45%, transparent);
+  color: var(--brand);
   font-size: 14px;
   letter-spacing: .1em;
   font-weight: 700;
@@ -295,7 +206,7 @@ body.ddz-max .trick.mine { top: -190px; }
   background: var(--bg);
 }
 
-.join-row .join-go:hover { background: var(--brand); color: #fff; transform: none; }
+.join-row .join-go:hover { background: var(--brand); color: var(--bg); transform: none; }
 
 .lobby-tip { color: var(--text-3); font-size: 12.5px; margin-top: 20px; line-height: 2; }
 
@@ -312,7 +223,7 @@ body.ddz-max .trick.mine { top: -190px; }
 .opt-check input { accent-color: var(--brand); width: 15px; height: 15px; }
 
 .opt-soon {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   border: 1px dashed var(--border);
   border-radius: 999px;
@@ -365,15 +276,15 @@ body.ddz-max .trick.mine { top: -190px; }
   transition: color .15s, border-color .15s, background .15s;
 }
 
-.mode-pill:hover:not(:disabled):not(.soon) { border-color: var(--brand); color: var(--brand); }
+.mode-pill:hover:not(:disabled,.on,.soon) { border-color: var(--brand); color: var(--brand); }
 
-.mode-pill.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.mode-pill.on { background: var(--brand); border-color: var(--brand); color: var(--bg); }
 
-.mode-pill:disabled { opacity: .75; }
+.ch-purple .ddz-room .mode-pill.on:disabled { color: var(--brand); border: 1px solid var(--brand); background: var(--brand-light); }
 
 .mode-pill.soon { border-style: dashed; color: var(--text-3); pointer-events: none; }
 
-.bar-pill.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.bar-pill.on { background: var(--brand); border-color: var(--brand); color: var(--bg); }
 
 .room-code {
   font: inherit;
@@ -408,7 +319,7 @@ body.ddz-max .trick.mine { top: -190px; }
 
 .seat b { display: block; font-size: 14.5px; margin-bottom: 4px; }
 
-.seat span { color: var(--text-3); font-size: 11.5px; }
+.seat span { color: var(--text-3); font-size: 12px; }
 
 .seat.mine { border-color: var(--brand); background: var(--brand-light); }
 
@@ -424,7 +335,7 @@ body.ddz-max .trick.mine { top: -190px; }
   min-height: 580px;
   padding: 14px 14px 18px;
   background:
-    radial-gradient(120% 90% at 50% 0%, #3f9a63 0%, #2e7d4e 55%, #22623c 100%);
+    radial-gradient(ellipse at top, color-mix(in srgb,var(--felt) 54%,var(--felt-base)),var(--felt-base));
   display: flex;
   flex-direction: column;
   user-select: none;      /* 桌面文字不给选 */
@@ -449,21 +360,20 @@ body.ddz-max .trick.mine { top: -190px; }
 
 .felt-mark b { font-size: 21px; font-weight: 800; letter-spacing: .5em; text-indent: .5em; }
 
-/* 左下人员 / 右下战报：低调半透明，悬停才醒 */
+/* 左下人员 / 右下战报 */
 .side-card {
   position: absolute;
   bottom: 12px;
   width: 158px;
-  background: rgba(0, 0, 0, .16);
-  border-radius: 10px;
+  background: var(--felt-base);
+  border-radius: var(--radius);
   padding: 8px 11px;
   font-size: 11px;
   line-height: 1.7;
-  color: rgba(223, 243, 230, .78);
+  color: var(--play-fg);
   display: grid;
   gap: 1px;
-  opacity: .55;
-  transition: opacity .2s, background .2s;
+  transition: background .2s;
   z-index: 3;
 }
 
@@ -485,7 +395,7 @@ body.ddz-max .trick.mine { top: -190px; }
   white-space: nowrap;
 }
 
-.side-card i { color: rgba(223, 243, 230, .5); }
+.side-card i { color: var(--play-accent); }
 
 .sc-left { left: 12px; }
 
@@ -493,6 +403,7 @@ body.ddz-max .trick.mine { top: -190px; }
 
 /* 右下角聊天钮：圆形深底，压在战报卡上方 */
 .chat-btn {
+  color: var(--play-fg);
   position: absolute;
   right: 16px;
   bottom: 118px;
@@ -555,13 +466,13 @@ body.ddz-max .trick.mine { top: -190px; }
 
 .opp-card b { display: block; font-size: 13.5px; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.opp-meta { font-size: 11.5px; color: #bcd9c6; }
+.opp-meta { font-size: 12px; color: #bcd9c6; }
 
 .opp-meta em { font-style: normal; color: #ffd76a; font-weight: 700; }
 
 .thinking { display: block; margin-top: 5px; font-size: 11px; color: #ffd76a; animation: think 1.2s ease-in-out infinite; }
 
-@keyframes think { 50% { opacity: .4; } }
+@keyframes think { 50% { opacity: .85; } }
 
 /* 座位气泡 */
 .bubble {
@@ -680,6 +591,7 @@ body.ddz-max .trick.mine { top: -190px; }
 .wait-tip { color: #bcd9c6; font-size: 13px; }
 
 .hand {
+  --corner: 25px;
   display: flex;
   justify-content: center;
   min-height: 110px;
@@ -767,7 +679,7 @@ body.ddz-max .trick.mine { top: -190px; }
   cursor: default;
 }
 
-.pcard.red { color: #d43f3f; }
+.pcard.red { color: var(--card-red); }
 
 .pcard.joker i {
   writing-mode: vertical-rl;
@@ -793,13 +705,20 @@ body.ddz-max .trick.mine { top: -190px; }
   right: 4px;
   font-size: 9px;
   font-weight: 800;
-  color: #fff;
-  background: linear-gradient(180deg, #ffce54, #eda921);
+  color: var(--play-bg);
+  background: var(--sun);
   border-radius: 4px;
   padding: 1px 3px;
   line-height: 1.2;
 }
 
+/* 叠放时，点数和花色都在露出的左栏，10 和癞子标记不被下一张牌遮住。 */
+.hand .pcard:not(.joker) i, .hand .pcard:not(.joker) em {
+  left: 0; width: var(--corner); text-align: center;
+}
+.hand .pcard:not(.joker) em { top: 1.45em; bottom: auto; line-height: 1; }
+.hand .pcard:not(:last-child)::before { display: none; }
+.hand .pcard.wild::after { inset: auto auto 5px 4px; }
 .pcard.mini.wild::after, .pcard.tiny.wild::after { font-size: 7px; padding: 0 2px; top: 1px; right: 2px; }
 
 .wild-txt { color: #ffd76a; }
@@ -897,9 +816,9 @@ body.ddz-max .trick.mine { top: -190px; }
 
 /* ---------- 排行榜 / 档案弹窗 ---------- */
 /* 排行榜类弹窗全站统一版式：固定宽 + 固定高列表，一条记录和五十条一个身材 */
-.ddz-wide { width: min(560px, 94vw); }
+.ddz-end.ddz-wide { width: min(560px, 94vw); }
 
-.dim-note { color: var(--text-3); font-size: 11.5px; font-weight: 400; }
+.dim-note { color: var(--text-3); font-size: 12px; font-weight: 400; }
 
 .rank-wrap {
   height: min(46vh, 430px);
@@ -921,7 +840,7 @@ body.ddz-max .trick.mine { top: -190px; }
   position: sticky; top: 0;
   background: var(--bg-soft);
   color: var(--text-3);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
   padding: 8px 10px;
@@ -937,10 +856,6 @@ body.ddz-max .trick.mine { top: -190px; }
 .ddz-rank-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .ddz-rank-table .r-no { text-align: center; color: var(--text-3); }
-
-.ddz-rank-table tr.r1 td { background: #fff6de; }
-.ddz-rank-table tr.r2 td { background: #f2f4f8; }
-.ddz-rank-table tr.r3 td { background: #fdf0e3; }
 
 .ddz-rank-table .rank-empty { text-align: center; padding: 34px 12px; color: var(--text-3); white-space: normal; }
 
@@ -989,7 +904,7 @@ body.ddz-max .trick.mine { top: -190px; }
 
 .id-import button:hover { color: var(--brand); border-color: var(--brand); }
 
-.id-msg { min-height: 1.4em; font-size: 11.5px; color: var(--text-3); text-align: left; margin-bottom: 8px; }
+.id-msg { min-height: 1.4em; font-size: 12px; color: var(--text-3); text-align: left; margin-bottom: 8px; }
 
 /* 战绩条 */
 .pf-stats {
@@ -1024,22 +939,20 @@ body.ddz-max .trick.mine { top: -190px; }
   border: 1px solid var(--border-light);
   border-radius: 10px;
   padding: 8px 10px;
-  opacity: .45;
-  filter: grayscale(1);
+  background: var(--bg-soft);
 }
 
 .ach.on {
-  opacity: 1;
-  filter: none;
-  border-color: #f0d290;
-  background: #fffaf0;
+  border-color: var(--game-gold);
+  background: color-mix(in srgb,var(--sun) 12%,var(--bg));
 }
 
+.ach:not(.on) i { opacity: .65; filter: grayscale(1); }
 .ach i { grid-row: 1 / 3; font-style: normal; font-size: 20px; text-align: center; }
 
 .ach b { font-size: 12px; }
 
-.ach span { font-size: 10.5px; color: var(--text-3); }
+.ach span { font-size: 12px; color: var(--text-3); }
 
 /* ---------- 桌内结算面板（不糊全屏，横屏模式跟桌同转） ---------- */
 .end-panel {
@@ -1137,16 +1050,22 @@ body.ddz-max .trick.mine { top: -190px; }
 
 .ddz-end .primary:hover { color: #5b3a00; border-color: #e09a1e; filter: brightness(1.05); }
 
-.good { color: #00a32a; }
+.good { color: var(--game-green); }
 
-.bad { color: #d43f3f; }
+.bad { color: var(--game-red); }
 
 /* ---------- 移动端：开局即横屏舞台 ----------
    body.stage-on 由 JS 在「小屏 + 对局中」时打上：
    设备横屏 → 牌桌直接全屏铺满；
    设备竖屏 → 整个牌桌旋转 90°（iOS 无法锁横屏，旋转是全兼容方案） */
 @media (max-width: 920px) {
+  html:has(body.stage-on) { scrollbar-gutter: auto; }
   body.stage-on { overflow: hidden; }
+  .ddz-bar .en { display: none; }
+  body:not(.stage-on) .ddz-bar { flex-wrap: wrap; }
+  body.stage-on .ddz-bar { white-space: nowrap; gap: 6px; }
+  body.stage-on .ddz-bar .bar-pill { padding-inline: 8px; }
+  body.stage-on .side-card { display: none; }
 
   body.stage-on .ddz-window {
     position: fixed;
@@ -1182,7 +1101,9 @@ body.ddz-max .trick.mine { top: -190px; }
   body.stage-on .pcard { width: 44px; height: 62px; }
   body.stage-on .pcard i { font-size: 12px; }
   body.stage-on .pcard em { font-size: 12px; }
-  body.stage-on .hand { min-height: 70px; flex-wrap: nowrap; }
+  body.stage-on .hand { min-height: 70px; flex-wrap: nowrap; --corner: 17px; }
+  body.stage-on .hand .pcard.joker i { left: 2px; }
+  body.stage-on .hand .pcard.wild::after { left: 1px; padding-inline: 2px; }
   body.stage-on .hand .pcard:not(:first-child) { margin-left: -26px; }
   body.stage-on .pcard.sel { transform: translateY(-12px); }
   body.stage-on .actions { min-height: 38px; margin-bottom: 4px; gap: 8px; }
@@ -1209,6 +1130,14 @@ body.ddz-max .trick.mine { top: -190px; }
   }
   /* 顶层元素（dialog）不吃祖先 transform，单独转 */
   body.stage-on .ddz-end { transform: rotate(90deg); }
+  body.stage-on .game-settings {
+    inset: calc(100dvh - max(12px,env(safe-area-inset-bottom))) auto auto calc(100vw - var(--right));
+    transform: rotate(90deg) translateX(-100%); transform-origin: 0 0;
+    width: min(680px,100dvh - var(--pad) - max(12px,env(safe-area-inset-bottom)));
+    max-height: calc(100vw - var(--right) - max(12px,env(safe-area-inset-left)));
+    padding: 8px 18px 12px;
+  }
+  body.stage-on .game-settings:has(.settings-body[hidden]) { width: min(362px,90dvh); }
   body.stage-on .phrase-pop {
     position: fixed;
     left: 50% !important;
@@ -1241,4 +1170,170 @@ body.ddz-max .trick.mine { top: -190px; }
   .room-code { font-size: 26px; letter-spacing: .25em; padding-left: 26px; }
   .seat-row { grid-template-columns: 1fr; }
   .side-card { display: none; } /* 小屏牌桌寸土寸金，人员/战报卡收起 */
+}
+
+.game-modal.solo { width: min(750px,calc(100vw - 20px)); padding: clamp(12px,2.5vw,24px); }
+.solo-felt {
+  background: radial-gradient(ellipse at center, color-mix(in srgb,var(--play-accent) 19%,transparent),transparent),var(--play-bg);
+  color: var(--play-fg); text-align: center;
+  padding: clamp(12px,3vw,30px) 10px;
+  border-radius: var(--radius-lg); margin: 16px 0;
+}
+.solo-felt p { font-size: 14px; color: var(--play-accent); margin-bottom: 10px; }
+.solo-row { display: flex; justify-content: center; gap: 6px; min-height: 88px; }
+.solo-row button { background: none; padding: 0; border: 0; }
+.solo-row .pcard { width: clamp(42px,8vw,64px); height: clamp(64px,11vw,90px); }
+#soloRival .pcard { cursor: default; }
+#soloStatus { display: block; padding: 14px 0 30px; font-size: 15px; min-height: 72px; }
+.solo-controls { display: flex; gap: 8px; justify-content: center; }
+.solo-controls button {
+  background: var(--bg-soft); color: var(--text); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px clamp(9px,2vw,24px); font: inherit; font-size: 14px;
+}
+.solo-controls button:enabled:hover { border-color: var(--brand); }
+#soloPlay:enabled, #soloNext:enabled { background: var(--brand); color: var(--bg); }
+.ddz-lobby .lobby-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.ddz-lobby .lobby-actions button { font: inherit; font-size: 15px; font-weight: 650; padding: 11px 6px; border-radius: var(--radius); }
+.ddz-lobby .join-row { grid-column: 1/-1; }
+.ddz-lobby .join-row input { min-width: 0; }
+.ddz-lobby .join-row .join-go { padding-inline: 24px; }
+.pcard:not(.mini,.tiny,.joker,.back)::before {
+  content: attr(data-suit); position: absolute; inset: 0; display: grid; place-items: center;
+  opacity: .38; font: 32px Georgia,serif;
+}
+@media (max-width: 680px) {
+  .solo-row { gap: 2px; min-height: 64px; }
+  .solo-row .pcard { width: min(calc((100vw - 100px) / 8),50px); }
+  .solo-row:not(:has(:nth-child(7))) .pcard { width: min(calc((100vw - 100px) / 6),50px); }
+  .solo-row .pcard i { font-size: 14px; left: 4px; top: 5px; }
+  .solo-row .pcard em { font-size: 14px; right: 4px; bottom: 4px; }
+  .solo-row .pcard::before { display: none !important; }
+  .ddz-bar { gap: 6px; padding-inline: 8px; }
+  .ddz-bar .en { display: none; }
+  .ach { grid-template-columns: 22px 1fr; column-gap: 5px; padding: 8px 5px; }
+  .ach i { font-size: 16px; }
+}
+
+/* 山居牌局。牌桌下半部留给手牌，上半部留给远景与出牌区。 */
+body.game-ddz { --beam: var(--dk-game-gold); --scene-hue: var(--felt); --night: var(--felt-base); }
+.game-ddz .world::after { background: linear-gradient(transparent 35%,var(--shade) 85%); }
+.game-ddz:has(.game-start[hidden]) .world::after { background: linear-gradient(var(--shade), var(--veil) 53%, var(--shade)); }
+.arena .ddz-lobby {
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(136px,1fr) auto;
+  align-items: center; justify-items: center; gap: 0;
+  padding: 0 16px clamp(28px,8vh,105px);
+}
+.ddz-lobby .game-logo { margin: 0; position: relative; z-index: 1; }
+.ddz-lobby .game-logo::before {
+  content: ""; position: absolute; z-index: -1; inset: -42% 0; pointer-events: none;
+  transform: scaleX(1.48);
+  background: radial-gradient(ellipse,var(--night) 12%,var(--veil) 44%,transparent 71%);
+}
+.ddz-lobby .game-logo h1 {
+  color: var(--beam); margin: 0; font: 1000 clamp(68px,12dvh,140px)/1.18 "STKaiti","KaiTi","Songti SC",serif;
+  letter-spacing: .04em;
+  -webkit-text-stroke: .04em var(--night); paint-order: stroke fill;
+  text-shadow: 0 .046em var(--night),0 .08em var(--night),0 6px 30px var(--night);
+}
+.ddz-lobby .stage-prop { position: relative; width: auto; height: 100%; max-height: min(43dvh,460px,72vw); }
+.ddz-lobby .launch { width: min(100%,478px); }
+.ddz-lobby .launch .name-row { max-width: 100%; }
+.ddz-lobby .launch .lobby-actions { margin: 0; width: 100%; max-width: none; gap: 15px; }
+.ddz-lobby .lobby-actions .felt-btn { border-radius: var(--radius); margin: 0; padding: 14px 6px; font-size: clamp(16px,1.5vw,22px); }
+.ddz-lobby .lobby-actions #soloBtn { color: var(--night); background: var(--play-fg); border: 0; box-shadow: 0 4px var(--edge); }
+.ddz-lobby .lobby-actions #soloBtn:hover { background: var(--play-accent); }
+.ddz-lobby .join-row .code-input {
+  width: 58%; flex: 1; background: var(--veil); color: var(--beam);
+  border: 1px solid var(--edge); border-radius: var(--radius);
+  padding-block: 7px;
+}
+.ddz-lobby .join-row .join-go { flex: none; font-size: 15px; border: 1px solid var(--edge); padding: 8px 20px; color: var(--play-fg); background: var(--veil); }
+.ddz-lobby .join-row .join-go:hover { background: var(--beam); color: var(--night); }
+.game-ddz .game-bar .conn { order: -1; }
+.game-ddz .game-bar .conn:not(:empty) { color: var(--play-accent); background: var(--veil); border-radius: var(--radius); padding: 6px; }
+.game-ddz .game-bar .conn.bad { color: var(--dk-game-red); }
+.game-ddz:has(#lobbyView[hidden]) .ddz-bar :is(#rankBtn,#profileBtn) { display: none; }
+.arena .ddz-room {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: safe center; color: var(--play-fg); overflow: auto; padding: 14px 12px 36px;
+}
+.ddz-room .room-leave { display: none; }
+.ddz-room .room-hint, .ddz-room .room-label, .ddz-room .mode-label { color: var(--play-fg); text-shadow: 0 1px 5px var(--night); font-size: 15px; }
+.ddz-room .room-code { color: var(--beam); border: 1px dashed var(--beam); background: var(--veil); }
+.ddz-room .mode-row { margin: 8px 0 20px; }
+.ddz-room .seat-row { width: min(700px,100%); }
+.ddz-room .seat { min-width: 0; color: var(--text); background: var(--bg); overflow-wrap: anywhere; }
+.ddz-room .seat.mine { background: var(--brand-light); }
+.ddz-room .room-actions { margin-top: 18px; }
+.game-ddz .felt-btn.primary:enabled { background: var(--beam); border-color: var(--beam); color: var(--night); }
+.game-ddz .ddz-table { flex: 1; min-height: 0; display: flex; overflow: auto; }
+.game-ddz .ddz-table .felt { flex: 1; min-height: min(490px,100%); background: transparent; }
+.game-ddz .felt-mark { display: none; }
+.game-ddz .table-top .mult-info, .game-ddz .opp-card, .game-ddz .opp-card.lord { background: var(--veil); }
+.game-ddz .ddz-toast { color: var(--play-fg); background: var(--veil); }
+.game-ddz .solo {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  color: var(--play-fg); text-align: center; padding: 0 3vw max(5dvh,18px); overflow: auto;
+}
+.solo .game-modal-head { justify-content: center; }
+.solo .game-modal-head strong, .solo .game-modal-head .en { font-size: 18px; color: var(--play-fg); }
+.solo .game-close { width: auto; padding: 0 15px; margin-left: 12px; }
+.solo .solo-felt {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  gap: clamp(12px,3vh,35px); padding: 0; margin-block: 16px; background: transparent;
+}
+.solo .solo-felt p { margin: 0; font-weight: 700; color: var(--play-fg); text-shadow: 0 1px 6px var(--night); }
+.solo .solo-row { gap: min(.75vw,12px); align-items: center; min-height: 0; }
+.solo .solo-row .pcard { width: min(10.6vw,14vh,116px); height: auto; aspect-ratio: 5/7; border-radius: var(--radius); }
+.solo .solo-row :is(.pcard i,.pcard em) { font-size: clamp(15px,2.2vw,30px); }
+.solo .solo-row .pcard.sel { box-shadow: 0 4px 0 var(--beam),0 12px 26px var(--shade); border: 2px solid var(--sun); }
+.solo #soloStatus {
+  padding: 9px 24px; background: var(--veil); color: var(--play-fg);
+  border-radius: var(--radius-round); align-self: center; margin-bottom: 14px;
+  font-size: clamp(15px,1.52vw,23px); min-height: auto; text-wrap: balance;
+}
+.solo .solo-controls button { padding: 12px clamp(12px,2.4vw,38px); font-weight: 700; font-size: clamp(14px,1.2vw,18px); }
+.solo #soloPlay:enabled, .solo #soloNext:enabled { background: var(--beam); border-color: var(--beam); color: var(--night); }
+@media (prefers-reduced-motion:no-preference) {
+  .solo-row .pcard, .hand .pcard { transition: transform .18s var(--ease); }
+  .solo-row button { animation: deal-in .36s var(--ease) backwards; }
+  .solo-row button:nth-child(even) { animation-delay: .05s; }
+  @keyframes deal-in { from { opacity: 0; translate: 35px -8px; rotate: 8deg; } }
+}
+@media (max-width: 920px) {
+  body.stage-on .arena .game-bar { padding: 5px 10px; flex-wrap: nowrap; }
+  body.stage-on .arena .game-bar button { height: 31px; font-size: 12px; }
+  body.stage-on .ddz-bar .conn { margin-right: auto; }
+  body.stage-on .ddz-table .felt { min-height: 0; }
+  .arena .ddz-bar .conn { order: -1; margin: 0; }
+  .arena .ddz-bar .conn:not(:empty) { font-size: 12px; }
+  .ddz-lobby .game-logo h1 { font-size: min(19vw,11vh); }
+}
+@media (max-width: 620px) {
+  .arena .ddz-lobby { padding-bottom: 6dvh; }
+  .arena .ddz-bar { flex-wrap: nowrap; }
+  .solo .solo-row:not(:has(:nth-child(7))) .pcard { width: min(14vw,16vh); }
+  .solo .solo-controls { gap: 6px; }
+  .game-ddz:not(.stage-on) .ddz-bar:has(#barLeave:not([hidden])) .conn { display: none; }
+  .ddz-room .seat-row { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  .ddz-room .seat { padding: 10px 4px; }
+  .ddz-room .room-hint { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .arena .ddz-bar { gap: 3px; padding-inline: 5px; }
+  .arena .ddz-bar .mini-link { padding-inline: 5px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .arena .ddz-lobby { grid-template-columns: 36% 1fr; grid-template-rows: auto 1fr; padding: 0 5vw 18px; gap: 8px; }
+  .ddz-lobby .game-logo h1 { font-size: 11dvh; }
+  .ddz-lobby .stage-prop { height: 40dvh; }
+  .ddz-lobby .launch { grid-column: 2; grid-row: 1/3; }
+  .solo .solo-felt { display: grid; grid-template-columns: 1fr; justify-items:center; gap: 6px; margin-block: 6px; }
+  .solo .solo-felt p { display: none; }
+  .solo .solo-row .pcard { width: 12dvh; }
+  .solo #soloStatus { padding-block: 4px; margin: 0; }
+  .solo .solo-controls button { padding-block: 6px; }
+  .solo .solo-row .pcard.sel { transform: translateY(-6px); }
+  .solo .solo-row .pcard::before { display: none; }
+  .solo .solo-row :is(.pcard i,.pcard em) { font-size: 13px; }
 }

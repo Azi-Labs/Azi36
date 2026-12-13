@@ -1,312 +1,423 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Great Fusion · Azi36</title>
-  <meta name="description" content="15 / 30 / 60 天，从一身高利贷到暴富或暴毙——2019 年易语言原作的 Web 复刻版。">
+  <meta name="color-scheme" content="dark light">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>地摊经济大亨 · The Great Fusion · Azi36</title>
+  <meta name="description" content="灯河夜市开张了。逛摊进货，接街坊订单，开柜迎客，赚下第一桶金。">
   <link rel="canonical" href="https://azi36.com/games/tgf/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azi36">
-  <meta property="og:title" content="The Great Fusion · Azi36">
-  <meta property="og:description" content="15 / 30 / 60 天，从一身高利贷到暴富或暴毙——2019 年易语言原作的 Web 复刻版。">
+  <meta property="og:title" content="地摊经济大亨 · The Great Fusion · Azi36">
+  <meta property="og:description" content="灯河夜市开张了。逛摊进货，接街坊订单，开柜迎客，赚下第一桶金。">
   <meta property="og:url" content="https://azi36.com/games/tgf/">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=38">
-  <link rel="stylesheet" href="tgf.css?v=3">
+  <link rel="stylesheet" href="../../assets/style.css?v=46">
+  <link rel="stylesheet" href="../scene.css?v=3">
+  <link rel="stylesheet" href="tgf.css?v=13">
+  <link rel="stylesheet" href="street.css?v=6">
+  <link rel="stylesheet" href="places.css?v=5">
+  <link rel="preload" href="ma-shan-zheng.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="opening.css?v=3">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../../assets/site.js?v=17" defer></script>
-  <script src="../../assets/player.js?v=2" defer></script>
-  <script src="tgf.js?v=2" defer></script>
+  <script src="../../assets/site.js?v=22" defer></script>
+  <script src="../scene.js?v=5" defer></script>
+  <script src="market.js?v=4" defer></script>
+  <script src="../../assets/player.js?v=5" defer></script>
+  <script src="tgf.js?v=13" defer></script>
   <link rel="icon" href="../../assets/favicon.svg">
 </head>
-<body class="ch-purple">
+<body class="ch-purple in-game game-tgf" data-world="tgf">
+  <div class="world" aria-hidden="true">
+    <img class="world-art" src="../../assets/img/market-arrival.webp" alt="" fetchpriority="high">
+    <canvas class="world-fx"></canvas>
+  </div>
+  <main class="arena" aria-label="地摊经济大亨">
+    <div class="tgf-window pre">
+      <header class="game-bar tgf-bar">
+        <button id="backTo" type="button" hidden><span></span></button>
+        <span id="barName"><span></span></span>
+        <button id="rankBtn" aria-label="排行榜" title="排行榜">排行榜</button>
+        <button id="settingsBtn" type="button" aria-label="设置" title="设置" aria-haspopup="dialog" aria-controls="channelMenu" aria-expanded="false"></button>
+      </header>
 
-  <header class="site-header">
-    <div class="container">
-      <a class="site-logo" href="../../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
-      <nav class="site-nav">
-        <a href="../../">首页</a>
-        <a href="../../blog/">博客</a>
-        <a href="../../products/">产品</a>
-        <a href="../" class="active">游戏</a>
-        <a href="../../music/">音乐</a>
-      </nav>
-      <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
-        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
-          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <a class="back-link" href="../">← 返回游戏频道</a>
-    <div class="kicker">站内小游戏 · № 001</div>
-    <h1>The Great Fusion</h1>
-    <p class="page-desc">
-      一身高利贷，一座物价疯狂的城市，限定天数内暴富或暴毙。
-      2019 年易语言原作的 Web 复刻版——祝你比当年的尼古拉斯·狗蛋走运。
-    </p>
-
-    <!-- ===== 游戏主窗口 ===== -->
-    <div class="tgf-window">
-      <div class="tgf-bar">
-        🪙 The Great Fusion <span class="en" id="barDays">TRADE · SURVIVE</span>
-        <button class="bar-rank" id="rankBtn">🏆 排行榜</button>
-        <span class="snd-wrap">
-          <button class="bar-rank" id="sndBtn"></button>
-          <div class="snd-pop">
-            <div class="snd-pop-in">
-              <label>音效 <input type="range" id="volSfx" min="0" max="100" step="5"></label>
-              <label>音乐 <input type="range" id="volBgm" min="0" max="100" step="5"></label>
+      <section class="tgf-start game-start" id="startPanel">
+        <div class="standing"><div class="actor" aria-hidden="true"></div></div>
+        <div class="launch">
+          <h1 class="title-mark"><img src="../../assets/img/market-title.webp" alt="地摊经济大亨" fetchpriority="high"></h1>
+          <div class="charter">
+            <div class="identity">
+              <div id="casting" aria-label="选择掌柜">
+                <button data-role="hero" aria-label="男掌柜" title="男掌柜" aria-pressed="true"></button>
+                <button data-role="heroine" aria-label="女掌柜" title="女掌柜" aria-pressed="false"></button>
+              </div>
+              <div class="name-row">
+                <input type="text" id="playerName" maxlength="12" placeholder="掌柜名号" aria-label="掌柜名号" autocomplete="off">
+                <button id="randomName" aria-label="随机名字" title="随机名字"><i class="miniature" aria-hidden="true"></i></button>
+              </div>
             </div>
-          </div>
-        </span>
-        <span class="tgf-player" id="barName"></span>
-      </div>
-
-      <!-- HUD：天数 / 钱包四格 / 状态条 -->
-      <div class="tgf-hud">
-        <div class="hud-day">
-          <b id="statDay">1</b>
-          <span>/ <span id="statDayMax">30</span> 天</span>
-        </div>
-        <div class="hud-tiles">
-          <div class="tile"><span>现金</span><b id="statCash">0</b></div>
-          <div class="tile"><span>存款 <button class="tile-btn" id="bankBtn">银行</button></span><b id="statDeposit">0</b></div>
-          <div class="tile"><span>欠债 <button class="tile-btn warn" id="repayBtn">还债</button></span><b id="statDebt">0</b></div>
-          <div class="tile worth"><span>净资产（含存货折现）</span><b id="statWorth">0</b></div>
-        </div>
-        <div class="hud-bars">
-          <div class="bar-row">
-            <span>健康</span>
-            <div class="hbar"><i id="healthBar"></i></div>
-            <em id="statHealth">100</em>
-            <button class="tile-btn" id="healBtn">治疗</button>
-          </div>
-          <div class="bar-row">
-            <span>仓储</span>
-            <div class="hbar cap"><i id="capBar"></i></div>
-            <em id="statCap">0/100</em>
-            <button class="tile-btn" id="whBtn">租仓</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 开局面板：选难度、报名号 -->
-      <section class="tgf-start" id="startPanel">
-        <h3>🪙 开始闯荡</h3>
-        <p class="sub">选一种活法，报上名号。高利贷日息 10%，债主的耐心和天数一样长。</p>
-        <p class="start-stats" id="startStats" hidden></p>
-        <div class="name-row">
-          <input type="text" id="playerName" maxlength="12" placeholder="你的江湖名号">
-          <button id="randomName">🎲 随机狗蛋</button>
-        </div>
-        <div class="mode-grid">
-          <button class="mode-card" data-mode="15">
-            <b>快闪局</b><i>15 天</i>
-            <span>现金 8,000<br>欠债 10,000<br>高压快节奏</span>
-          </button>
-          <button class="mode-card on" data-mode="30">
-            <b>经典局</b><i>30 天</i>
-            <span>现金 2,000<br>欠债 5,000<br>原味浮生</span>
-          </button>
-          <button class="mode-card" data-mode="60">
-            <b>马拉松</b><i>60 天</i>
-            <span>现金 500<br>欠债 8,000<br>赤贫开局</span>
-          </button>
-        </div>
-        <button id="startBtn" class="gate-btn">开始闯荡 →</button>
-      </section>
-
-      <!-- 智能提醒条 -->
-      <div class="tgf-notice" id="noticeBar" hidden></div>
-
-      <!-- 页签：致敬 2019 原版的栏目结构 -->
-      <nav class="tgf-tabs">
-        <button class="tgf-tab on" data-tab="market">交易市场</button>
-        <button class="tgf-tab" data-tab="black">地下黑市</button>
-        <button class="tgf-tab" data-tab="casino">澳门皇家</button>
-        <button class="tgf-tab" data-tab="community">社区服务</button>
-      </nav>
-
-      <!-- 交易市场 -->
-      <section class="tgf-panel" id="tab-market">
-        <table class="tgf-market">
-          <thead><tr><th>商品</th><th class="num">现价</th><th class="num">货源</th><th class="num">持仓</th><th class="ops">交易</th></tr></thead>
-          <tbody id="marketBody"></tbody>
-        </table>
-      </section>
-
-      <!-- 地下黑市 -->
-      <section class="tgf-panel" id="tab-black" hidden>
-        <!-- 验资拦截：通过后本局永久放行 -->
-        <div class="tgf-gate" id="blackGate">
-          <p>🌑 一个戴金链子的门房横在巷口：<br>「生面孔？黑市只做有头有脸的人的生意——<b>净资产 50,000</b> 起步。」</p>
-          <p class="gate-msg" id="blackGateMsg"></p>
-          <button class="gate-btn" id="blackVerify">🪙 亮出家底（验资）</button>
-        </div>
-        <div id="blackFloor" hidden>
-          <!-- 风声条：每天一掷，决定被抓概率；可花钱打点压一级 -->
-          <div class="heat-strip" id="heatStrip">
-            <span class="heat-label">今夜风声</span>
-            <b id="heatState">…</b>
-            <span class="heat-odds" id="heatOdds"></span>
-            <button id="bribeBtn">🥃 打点治安队</button>
-          </div>
-          <table class="tgf-market">
-            <thead><tr><th>黑货</th><th class="num">现价</th><th class="num">货源</th><th class="num">持仓</th><th class="ops">交易</th></tr></thead>
-            <tbody id="blackBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 澳门皇家 -->
-      <section class="tgf-panel" id="tab-casino" hidden>
-        <div class="tgf-gate" id="casinoGate">
-          <p>🎰 穿西装的门卫抱着手臂打量你：<br>「本店只接待<b>资产为正</b>的客人，穷鬼与倒霉蛋恕不招待。」</p>
-          <p class="gate-msg" id="casinoGateMsg"></p>
-          <button class="gate-btn" id="casinoVerify">🎩 验资入场</button>
-        </div>
-        <div id="casinoFloor" hidden>
-          <div class="casino-strip">
-            <span>🎩 贵宾厅战绩</span><span id="casinoPL">未开张</span>
-            <em class="strip-note">十赌九输，第十把梭哈</em>
-          </div>
-          <div class="casino-grid">
-            <div class="casino-card c-race">
-              <h4><i>🏇</i>皇家马场 <em class="pay">按赔率</em></h4>
-              <div id="horseList"></div>
-              <p class="dim">上局冠军：<span id="raceLast">—</span></p>
-              <div class="bet-row"><input id="raceBet" type="number" min="1" placeholder="下注额"><button id="raceGo" class="primary">开跑</button></div>
+            <div class="mode-grid" aria-label="选择经营模式">
+              <button class="mode-card" aria-pressed="false" data-mode="15">
+                <i class="miniature" aria-hidden="true"></i>
+                <b>快闪局</b><span>15 夜</span>
+              </button>
+              <button class="mode-card on" aria-pressed="true" data-mode="30">
+                <i class="miniature" aria-hidden="true"></i>
+                <b>经典局</b><span>30 夜</span>
+              </button>
+              <button class="mode-card" aria-pressed="false" data-mode="60">
+                <i class="miniature" aria-hidden="true"></i>
+                <b>马拉松</b><span>60 夜</span>
+              </button>
             </div>
-            <div class="casino-card c-dice">
-              <h4><i>🎲</i>比大小 <em class="pay">1.95×</em></h4>
-              <p>1-3 为小，4-6 为大。近十把路子：</p>
-              <div class="beads" id="diceHist"></div>
-              <div class="bet-row"><input id="diceBet" type="number" min="1" placeholder="下注额"><button id="diceSmall">押小</button><button id="diceBig">押大</button></div>
+            <div class="starting-funds" aria-live="polite">
+              <i class="miniature" aria-hidden="true"></i>
+              <span>本钱 <b id="openingCash">2,000</b></span>
+              <span>欠款 <b id="openingDebt">500</b></span>
             </div>
-            <div class="casino-card c-num">
-              <h4><i>🔢</i>猜数字 <em class="pay">9×</em></h4>
-              <p>猜中 0-9 任意一个数字。近十把开出：</p>
-              <div class="beads" id="numHist"></div>
-              <div class="bet-row"><input id="numGuess" type="number" min="0" max="9" placeholder="0-9"><input id="numBet" type="number" min="1" placeholder="下注额"><button id="numGo" class="primary">开</button></div>
-            </div>
+            <label class="order-option">
+              <i class="miniature" aria-hidden="true"></i>
+              <span><b>街坊订单</b>每三夜一单，备齐可交货，单独记榜</span>
+              <input type="checkbox" id="orderMode">
+            </label>
+            <button id="startBtn" class="gate-btn start-key">开摊营业</button>
           </div>
         </div>
       </section>
 
-      <!-- 社区服务 -->
-      <section class="tgf-panel" id="tab-community" hidden>
-        <div class="casino-strip">
-          <span>🏘️ 社区服务中心</span>
-          <em class="strip-note">游戏人间，也要记得做个好人</em>
-        </div>
-        <div class="casino-grid">
-          <div class="casino-card c-scratch">
-            <h4><i>🎫</i>刮刮乐 <em class="pay">20/张</em></h4>
-            <p>最高奖 100,000，概率感人。刮的不是奖，是心跳。</p>
-            <div class="bet-row"><button id="scratchBtn" class="primary">刮一张</button></div>
+      <section class="market-board" data-leave-note="离开后，本局进度会丢失。" aria-label="灯河夜市" hidden>
+        <div class="pan" id="pan">
+          <div class="river" id="river">
+            <img alt="" draggable="false">
+            <div id="shopfront"></div>
+            <div id="neighbors" hidden></div>
+            <i class="steam" aria-hidden="true"></i>
           </div>
-          <div class="casino-card c-lotto">
-            <h4><i>🎟️</i>幸运彩票 <em class="pay">2/注</em></h4>
-            <p>选三位数（000-999）次日开奖，猜中赢 2,000/注。</p>
-            <p class="dim">已购：<span id="lottoHeld">无</span> · 昨日开奖：<span id="lottoLast">—</span></p>
-            <div class="bet-row">
-              <input id="lottoNum" type="text" maxlength="3" placeholder="号码" inputmode="numeric">
-              <input id="lottoQty" type="number" min="1" max="50" value="1" placeholder="注数">
-              <button id="lottoBuy" class="primary">购买</button>
+        </div>
+        <div class="skybar">
+          <div class="wallet">
+            <span class="moon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11ZM18 2v6M15 5h6"/></svg>第 <b id="statDay"></b> 夜 <small id="statDayMax"></small></span>
+            <button data-place="ledger" aria-label="查看现金与账本"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20Z M12 7l5 5-5 5-5-5z"/></svg><b id="statCash"></b></button>
+          </div>
+          <nav id="district" aria-label="商业街">
+            <button data-block="0" aria-label="灯河西街" aria-pressed="true"><span>灯河</span>西街</button>
+            <button data-block="1" aria-label="花桥东街" aria-pressed="false"><span>花桥</span>东街</button>
+          </nav>
+          <header class="shop-title">
+            <button id="shopPrev" aria-label="前一摊"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <h2 id="shopName"></h2>
+            <button id="shopNext" aria-label="后一摊"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
+          </header>
+          <button id="bulletin" class="headline" type="button"></button>
+        </div>
+        <div id="walk" aria-label="逛夜市">
+          <button id="walkLeft" aria-label="向左逛"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button id="walkRight" aria-label="向右逛"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
+          <div id="mapStops"></div>
+        </div>
+
+        <div id="shopInterior" aria-hidden="true"></div>
+        <section class="counter" id="counter" hidden aria-label="摊位">
+          <aside id="keeper">
+            <div class="portrait" aria-hidden="true"></div>
+            <div class="talk"><strong id="keeperName"></strong><p id="keeperLine" aria-live="polite"></p></div>
+          </aside>
+          <div class="display-stand" id="displayStand">
+          <div id="stallGoods" class="shelf"></div>
+          <div id="counterReply" class="inline-guest" hidden></div>
+          <section id="tradeDesk" class="trade-desk" aria-label="进货">
+            <div class="price-info">
+              <h3><span id="itemName"></span><span id="delta"></span><span id="curve"></span></h3>
+              <p id="itemStock"></p>
+            </div>
+            <div class="trade-terms">
+              <b id="unitCost"></b>
+              <label id="listChoice"><input type="checkbox" id="listOnBuy" checked><span id="listText">进货后上架</span></label>
+            </div>
+            <div class="quantity">
+              <button id="popLess" aria-label="减少一件">−</button>
+              <input type="number" inputmode="numeric" id="popQty" min="1" value="1" aria-label="数量">
+              <button id="popMore" aria-label="增加一件">＋</button>
+              <button id="popMax">最大</button>
+            </div>
+            <button id="popOk"></button>
+            <p id="dealNote"></p>
+            <button id="counterAction" hidden></button>
+            <button id="toStock" data-place="inventory" hidden>查看存货</button>
+          </section>
+          </div>
+        </section>
+
+        <div class="night-hud">
+          <nav class="destinations" aria-label="夜市去处">
+            <button data-place="inventory"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 3h18v18H3zM3 12h18M12 12v9M9 7h6M7 16h1M16 16h1"/></svg>库存 <small id="statCap"></small></button>
+            <button data-place="own"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>小店</button>
+            <button data-place="ledger"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 3h15v16H6q-2 0-2 2V5q0-2 2-2z M4 21h16 M9 3v16 M12 8h5 M12 12h3"/></svg>账本</button>
+            <button data-place="community"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 8l2-5h14l2 5q0 5-4.5 2-2 3-4.5 0-2 3-4.5 0Q3 13 3 8Z M5 12v9h14v-9M10 21v-6h4v6"/></svg>街坊巷</button>
+            <button data-place="black"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.5 9.5 0 1 0 11 11ZM18 2v6M15 5h6"/></svg>后巷</button>
+          </nav>
+          <div id="orderStrip" hidden>
+            <button id="seekOrder"><b id="orderTitle"></b><span id="orderText"></span></button>
+            <button id="deliverBtn" hidden>交货</button>
+          </div>
+          <button id="nextDayBtn">下一夜</button>
+        </div>
+
+        <nav id="laneNav" hidden aria-label="街坊巷">
+          <button data-place="bank">钱庄</button>
+          <button data-place="warehouse">仓库</button>
+          <button data-place="casino">游艺厅</button>
+        </nav>
+        <div class="side-street" id="sideStreet" hidden>
+          <div class="night-book">
+            <header><h2 id="bookTitle"></h2></header>
+            <div class="book-pages">
+              <section class="tgf-panel" id="tab-inventory" hidden>
+                <div id="stockRoom">
+                  <div class="capacity">
+                    <strong id="capacityNote"></strong>
+                    <button id="whBtn" data-place="warehouse">去仓库 ›</button>
+                    <button id="sheds" hidden>换仓库</button>
+                  </div>
+                  <p id="sellingNote"></p>
+                  <div id="stockReply" class="inline-guest" hidden></div>
+                  <div id="outgoing" hidden>
+                    <div><b id="sellName"></b><p id="sellValue"></p></div>
+                    <div class="quantity">
+                      <button id="sellLess" aria-label="少卖一件">−</button>
+                      <input type="number" inputmode="numeric" id="sellQty" min="1" value="1" aria-label="出售数量">
+                      <button id="sellMore" aria-label="多卖一件">＋</button>
+                      <button id="sellMax">全部</button>
+                    </div>
+                    <button id="stockAction" class="primary" hidden></button>
+                    <button id="sellOk"></button>
+                  </div>
+                  <div id="cabinet"></div>
+                  <button id="emptyStock">去进货 ›</button>
+                </div>
+              </section>
+              <section class="tgf-panel" id="tab-warehouse" hidden>
+                <div id="shedsView">
+                  <p id="warehouseHint"></p>
+                  <div id="whList"></div>
+                  <button id="stockAtDock">清点库存与出货</button>
+                </div>
+              </section>
+              <section class="tgf-panel" id="tab-own" hidden>
+                <div id="sites">
+                  <h3>在哪里开店？</h3>
+                  <p>本地人偏爱的商品更容易卖出，标价提高 8%。选好即营业，随时可免费迁店。</p>
+                  <div id="siteChoices"></div>
+                  <button id="cancelSite">暂不搬迁</button>
+                </div>
+                <div id="myStore" hidden>
+                  <div class="store-head">
+                    <button id="relocate">迁店</button><b id="patrons"></b>
+                    <button id="openShop"></button>
+                    <button id="finishShop">收摊过夜</button>
+                  </div>
+                  <div id="shopDialogue">
+                    <section id="guestPanel" aria-label="小店接客">
+                      <div class="store-stage">
+                        <div class="actor" aria-hidden="true"></div>
+                        <div class="talk"><strong id="speaker"></strong><p id="proposal" aria-live="polite"></p><small id="offerValue" hidden></small></div>
+                        <i id="visitor" hidden aria-hidden="true"></i>
+                      </div>
+                      <div id="bargain" hidden>
+                        <button id="later">稍后</button>
+                        <button data-reply="decline">谢客</button>
+                        <button data-reply="bargain">还价</button>
+                        <button data-reply="accept">成交</button>
+                      </div>
+                    </section>
+                  </div>
+                  <div id="stockDesk">
+                    <div id="supplyNav">
+                      <button id="prevSource" aria-label="上一家供货商">‹</button>
+                      <select id="supplier" aria-label="选择供货商"></select>
+                      <button id="nextSource" aria-label="下一家供货商">›</button>
+                    </div>
+                    <button id="restock">进货</button>
+                    <button id="greet">招呼客人</button>
+                    <button id="shopOrder" hidden></button>
+                  </div>
+                  <div id="shopSupply" hidden></div>
+                  <div id="storeShelf" class="shelf"><div id="stockDisplay"></div></div>
+                </div>
+              </section>
+              <section class="tgf-panel" id="tab-bank" hidden>
+                <div class="book-line">现金 <b id="bankCash"></b></div>
+                <div class="book-line">存款 <b id="bankSaved"></b></div>
+                <div class="book-line">欠款 <b id="bankDebt"></b></div>
+                <p id="bankRates">每过一夜，存款生息 0.15%，欠款计息 0.4%。</p>
+                <div class="coin-actions" id="bankActions" aria-label="办理业务">
+                  <button id="bankIn" data-bank="in">存入</button>
+                  <button id="bankOut" data-bank="out">取出</button>
+                  <button id="bankRepay" data-bank="repay">还款</button>
+                </div>
+                <div class="coin-actions" id="amountRow">
+                  <input type="number" id="bankAmount" inputmode="numeric" min="1" placeholder="输入金额" aria-label="金额">
+                  <button id="bankHalf">一半</button><button id="bankMax">全部</button>
+                </div>
+                <p id="bankPreview" aria-live="polite"></p>
+                <button class="primary" id="bankConfirm">确认</button>
+              </section>
+              <section class="tgf-panel" id="tab-ledger" hidden>
+                <div class="accounts">
+                <div class="book-line">现金 <b id="cashHere"></b></div>
+                <div class="book-line">货值（按回收价）<b id="stockWorth"></b></div>
+                <div class="book-line">净资产<b id="statWorth"></b></div>
+                <div class="book-line">存款 <b id="statDeposit"></b><button id="bankBtn">存取款</button></div>
+                <div class="book-line">欠款 <b id="statDebt"></b><button id="repayBtn">还款 ›</button></div>
+                <div class="book-line">体力 <b id="statHealth"></b><button id="healBtn">休整</button></div>
+                <p id="closePreview"></p>
+                <p id="noticeBar" hidden></p>
+                <button id="cashHelp" hidden></button>
+                </div>
+                <div class="ledger-entries"><h3>交易流水</h3>
+                <div class="tgf-log" id="gameLog" aria-label="经营记录"></div></div>
+              </section>
+              <!-- 灯河游艺厅 -->
+              <section class="tgf-panel" id="tab-casino" hidden>
+                <div id="casinoFloor">
+                  <div class="casino-strip">
+                    <span>本局盈亏</span><span id="casinoPL">未开张</span>
+                    <em class="strip-note">量力而行</em>
+                  </div>
+                  <nav id="gamesAtHall" aria-label="选择玩法">
+                    <button data-game="race" aria-pressed="true">赛马</button>
+                    <button data-game="dice" aria-pressed="false">骰子</button>
+                    <button data-game="num" aria-pressed="false">猜数字</button>
+                  </nav>
+                  <div class="casino-grid" data-game="race">
+                    <div class="casino-card c-race">
+                      <h4><i>🏇</i>皇家马场 <em class="pay">按赔率</em></h4>
+                      <div id="horseList"></div>
+                      <p class="dim">上局冠军：<span id="raceLast">—</span></p>
+                      <div class="bet-row"><input id="raceBet" type="number" min="1" placeholder="下注额"><button id="raceGo" class="primary">开跑</button></div>
+                    </div>
+                    <div class="casino-card c-dice">
+                      <h4><i>🎲</i>比大小 <em class="pay">1.95×</em></h4>
+                      <p>1-3 为小，4-6 为大。近十把路子：</p>
+                      <div class="beads" id="diceHist"></div>
+                      <div class="bet-row"><input id="diceBet" type="number" min="1" placeholder="下注额"><button id="diceSmall">押小</button><button id="diceBig">押大</button></div>
+                    </div>
+                    <div class="casino-card c-num">
+                      <h4><i>🔢</i>猜数字 <em class="pay">9×</em></h4>
+                      <p>猜中 0-9 任意一个数字。近十把开出：</p>
+                      <div class="beads" id="numHist"></div>
+                      <div class="bet-row"><input id="numGuess" type="number" min="0" max="9" placeholder="0-9"><input id="numBet" type="number" min="1" placeholder="下注额"><button id="numGo" class="primary">开</button></div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 在街坊巷的四个店面分别接单、选票、听消息、捐赠 -->
+              <section class="tgf-panel" id="tab-service" hidden>
+                <div class="visits">
+                  <div class="casino-card c-work">
+                    <h4>跑腿接单 <em class="pay" id="wage"></em></h4>
+                    <p>「劳驾，把这趟急件送到桥对岸。每晚一趟，消耗 6 点体力，过夜恢复 4 点。」</p>
+                    <div class="bet-row"><button id="workBtn" class="primary">去送货</button></div>
+                  </div>
+                  <div class="casino-card c-scratch">
+                    <h4><i>🎫</i>刮刮乐 <em class="pay">20/张</em></h4>
+                    <p>每晚一张，最高奖 1,000。</p>
+                    <div class="bet-row"><button id="scratchBtn" class="primary">刮一张</button></div>
+                  </div>
+                  <div class="casino-card c-lotto">
+                    <h4><i>🎟️</i>幸运彩票 <em class="pay">2/注</em></h4>
+                    <p>选三位数（000-999）次夜开奖，猜中赢 2,000/注。</p>
+                    <p class="dim">已购：<span id="lottoHeld">无</span> · 昨夜开奖：<span id="lottoLast">—</span></p>
+                    <div class="bet-row">
+                      <input id="lottoNum" aria-label="三位数号码" type="text" maxlength="3" placeholder="号码" inputmode="numeric">
+                      <input id="lottoQty" aria-label="注数" type="number" min="1" max="50" value="1" placeholder="注数">
+                      <button id="lottoBuy" class="primary">购买</button>
+                    </div>
+                  </div>
+                  <div class="casino-card c-tea">
+                    <h4><i>☕</i>茶馆 · 包打听 <em class="pay" id="teaPrice"></em></h4>
+                    <p>「喝口热茶，听听哪样货明晚会涨跌。消息有七成五的机会影响报价。」</p>
+                    <p class="dim">今夜 · <span id="teaNote">未买</span></p>
+                    <div class="bet-row"><button id="teaBtn" class="primary">买消息</button></div>
+                  </div>
+                  <div class="casino-card c-donate">
+                    <h4><i>❤️</i>慈善捐款 <em class="pay">积德</em></h4>
+                    <p><span id="charityRule"></span></p>
+                    <p class="dim">累计善心：<span id="karmaVal">0</span></p>
+                    <div class="bet-row"><input id="donateAmt" aria-label="捐赠金额" type="number" min="1" placeholder="金额"><button id="donateBtn" class="primary">捐</button></div>
+                  </div>
+                </div>
+              </section>
             </div>
           </div>
-          <div class="casino-card c-tea">
-            <h4><i>☕</i>茶馆 · 包打听 <em class="pay">500/次</em></h4>
-            <p>请茶博士透个明日行情的口风，灵验率七成五，每天限一次。</p>
-            <p class="dim">今日：<span id="teaNote">未买</span></p>
-            <div class="bet-row"><button id="teaBtn" class="primary">买消息</button></div>
-          </div>
-          <div class="casino-card c-blood">
-            <h4><i>🩸</i>献血站 <em class="pay">+800</em></h4>
-            <p>献血 400cc 领营养补贴，健康 -12。护士说一天只能来一次。</p>
-            <div class="bet-row"><button id="bloodBtn" class="primary">挽起袖子</button></div>
-          </div>
-          <div class="casino-card c-donate">
-            <h4><i>❤️</i>慈善捐款 <em class="pay">积德</em></h4>
-            <p>江湖传闻：善人被抓时，罚单都开得客气些（每 1 万善心罚款减 10%，至多减半）。</p>
-            <p class="dim">累计善心：<span id="karmaVal">0</span></p>
-            <div class="bet-row"><input id="donateAmt" type="number" min="1" placeholder="金额"><button id="donateBtn" class="primary">捐</button></div>
-          </div>
         </div>
+        <output id="saleSlip" role="status" hidden><i aria-hidden="true"></i><span></span><b></b></output>
+        <output id="receipt" role="status" hidden></output>
       </section>
 
-      <div class="tgf-actions">
-        <button id="nextDayBtn" class="primary">睡一觉，下一天 →</button>
-      </div>
-
-      <div class="tgf-log" id="gameLog"></div>
+      <section class="market-end tgf-dialog" id="endModal" hidden aria-live="polite">
+        <div id="endFinance">
+          <h3 id="endTitle"></h3>
+          <div id="endDetail"></div>
+        </div>
+        <div id="endScores">
+          <p id="endRankNote" class="tgf-ranknote"></p>
+          <ol id="endRank"></ol>
+        </div>
+        <div class="row">
+          <button id="restartBtn" class="primary">再开一局</button>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- 银行弹窗 -->
-  <dialog class="tgf-dialog" id="bankModal">
-    <h3>🏦 城郊互助社</h3>
-    <p>存款日息 <b class="good">+0.5%</b> · 高利贷日息 <b class="bad">+10%</b>（先还债，再理财）</p>
-    <p>现金 <b id="bankCash">0</b> · 存款 <b id="bankSaved">0</b></p>
-    <input type="number" id="bankAmount" min="1" placeholder="金额">
-    <div class="row">
-      <button id="bankAllIn">全存</button>
-      <button id="bankAllOut">全取</button>
-      <button id="bankIn">存入</button>
-      <button id="bankOut">取出</button>
-      <button class="tgf-close primary">完事</button>
+  <dialog class="game-settings" id="channelMenu" aria-labelledby="settingsTitle">
+    <header>
+      <h2 id="settingsTitle">设置</h2>
+      <button id="closeSettings" type="button" aria-label="关闭设置" autofocus></button>
+    </header>
+    <div class="settings-body">
+      <section class="preferences" aria-label="游戏偏好">
+        <button type="button" id="sndBtn" aria-pressed="true">游戏声音</button>
+        <label>音效<input type="range" id="volSfx" min="0" max="100" step="5"><output for="volSfx"></output></label>
+        <label>音乐<input type="range" id="volBgm" min="0" max="100" step="5"><output for="volBgm"></output></label>
+        <button class="theme-toggle" type="button">深色模式</button>
+        <button id="fullView" type="button" aria-pressed="false" hidden>全屏显示</button>
+      </section>
+      <section class="channels" aria-label="站点导航">
+        <h3>站点导航</h3>
+        <nav class="site-nav">
+          <a href="../" class="arcade-link" aria-label="游戏厅"><span>游戏</span>厅</a>
+          <a href="../../">首页</a>
+          <a href="../../blog/">博客</a>
+          <a href="../../products/">产品</a>
+          <a href="../../music/">音乐</a>
+        </nav>
+      </section>
     </div>
   </dialog>
 
-  <!-- 仓库弹窗 -->
-  <dialog class="tgf-dialog" id="whModal">
-    <h3>🏪 仓库租赁处</h3>
-    <p>租金每天从现金里扣，付不起会记进欠债（利滚利，慎租）。</p>
-    <div id="whList"></div>
-    <div class="row"><button class="tgf-close">关闭</button></div>
-  </dialog>
-
-  <!-- 交易 Popover（就地弹出，不糊全屏） -->
-  <div class="trade-pop" id="tradePop" hidden>
-    <h4 id="popTitle">交易</h4>
-    <div class="pop-meta" id="popMeta"></div>
-    <div class="pop-qty">
-      <input type="number" id="popQty" min="1" value="1">
-      <button id="popMax">最大</button>
-    </div>
-    <div class="pop-total" id="popTotal"></div>
-    <div class="row">
-      <button id="popCancel">算了</button>
-      <button id="popOk" class="primary">成交</button>
-    </div>
-  </div>
 
   <!-- 排行榜弹窗：分难度全球榜 + 本机记录 -->
   <dialog class="tgf-dialog rank-dialog" id="rankModal">
     <h3>🏆 排行榜 <span class="rank-sub">同一 IP 只计最高战绩 · 前 50 名</span></h3>
+    <p class="start-stats" id="startStats" hidden></p>
     <nav class="rank-tabs">
       <button data-rank="15">快闪 15 天</button>
       <button data-rank="30" class="on">经典 30 天</button>
       <button data-rank="60">马拉松 60 天</button>
-      <button data-rank="local">💾 本机</button>
+      <button data-rank="local">本机</button>
+      <button data-rank="orders">订单</button>
     </nav>
     <div class="rank-scroll">
       <table class="rank-table">
@@ -316,25 +427,5 @@
     </div>
     <div class="row"><button class="tgf-close">关闭</button></div>
   </dialog>
-
-  <!-- 结算弹窗 -->
-  <dialog class="tgf-dialog" id="endModal">
-    <h3 id="endTitle"></h3>
-    <p id="endDetail"></p>
-    <p id="endRankNote" class="tgf-ranknote"></p>
-    <ol id="endRank"></ol>
-    <div class="row">
-      <button class="tgf-close">离开</button>
-      <button id="restartBtn" class="primary">再来一轮</button>
-    </div>
-  </dialog>
-
-  <footer class="site-footer">
-    <div class="container footer-meta" style="padding-top: 20px;">
-      <span>© 2026 Azi36 · 原作 Carlo（2019 · 易语言）· 谨以复刻纪念那些年的地摊经济学</span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-  </footer>
-
 </body>
 </html>

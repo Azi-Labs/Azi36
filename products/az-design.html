@@ -1,258 +1,151 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark light">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Az-design 设计工具 · Azi36</title>
-  <meta name="description" content="Az-design：给一个主色，推出色阶、状态色、语义色，浅深两套同时校对比度（WCAG 2.1 + APCA），导出九种框架能直接粘的写法；外加中文排版体检。全在浏览器本地算完，不注册不上传。">
+  <meta name="description" content="用 Az-design 生成 OKLCH 色阶，检查深浅主题对比度与中文排版，导出 CSS 变量。">
   <link rel="canonical" href="https://azi36.com/products/az-design.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Azi36">
   <meta property="og:title" content="Az-design 设计工具 · Azi36">
-  <meta property="og:description" content="Az-design：给一个主色，推出色阶、状态色、语义色，浅深两套同时校对比度（WCAG 2.1 + APCA），导出九种框架能直接粘的写法；外加中文排版体检。全在浏览器本地算完，不注册不上传。">
+  <meta property="og:description" content="用 Az-design 生成 OKLCH 色阶，检查深浅主题对比度与中文排版，导出 CSS 变量。">
   <meta property="og:url" content="https://azi36.com/products/az-design.html">
   <meta property="og:image" content="https://azi36.com/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../assets/style.css?v=38">
+  <link rel="stylesheet" href="../assets/style.css?v=46">
+  <link rel="stylesheet" href="studio.css?v=2">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../assets/site.js?v=17" defer></script>
-  <script src="../assets/player.js?v=2" defer></script>
+  <script src="../assets/site.js?v=22" defer></script>
+  <script src="experiments.js?v=2" defer></script>
+  <script src="../assets/player.js?v=5" defer></script>
   <link rel="icon" href="../assets/favicon.svg">
 </head>
-<body>
+<body class="ch-studio tool" data-p="design">
 
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
+        <a href="../">首页</a>
+        <a href="../blog/">博客</a>
+        <a href="../products/" class="active" aria-current="location">产品</a>
+        <a href="../games/">游戏</a>
+        <a href="../music/">音乐</a>
+      </nav>
+      <div class="nav-side">
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
+        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        </button>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../assets/img/avatar.png" width="34" height="34" alt=""></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container studio">
+    <a class="back-products" href="./#design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg> 全部产品</a>
+    <section class="lab">
+      <div class="lab-copy">
+        <p class="edition"><span>№ 03</span>设计工具</p>
+        <h1>Az-design</h1>
+        <p class="product-title">配色与排版</p>
+        <p class="summary">选一个主色，看看它和黑白文字的对比度。点一下色阶，就能复制对应色值。</p>
+        <div class="product-actions">
+          <a class="launch" href="https://design.azi36.com/" target="_blank" rel="noopener">开始配色 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a href="https://github.com/Azi36/Az-design-tools" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1C5.93 1 1 5.93 1 12c0 4.86 3.15 8.98 7.52 10.44.55.1.75-.24.75-.53v-2.05c-3.07.66-3.7-1.3-3.7-1.3-.5-1.29-1.22-1.63-1.22-1.63-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.97 1.68 2.56 1.19 3.18.91.1-.7.38-1.19.7-1.46-2.45-.27-5.02-1.22-5.02-5.44 0-1.2.43-2.19 1.14-2.96-.11-.27-.49-1.4.11-2.92 0 0 .92-.29 3.02 1.13a10.48 10.48 0 0 1 5.5 0c2.1-1.42 3.02-1.13 3.02-1.13.6 1.52.22 2.65.11 2.92.71.77 1.14 1.76 1.14 2.96 0 4.23-2.58 5.16-5.03 5.43.39.34.74 1.01.74 2.04v3.03c0 .29.2.63.76.53A11.01 11.01 0 0 0 23 12C23 5.93 18.07 1 12 1Z"/></svg> 源码</a>
+        </div>
+        <p class="factline">OKLCH · 11 档色阶 · 9 种导出</p>
+      </div>
+      <div class="demo swatch-demo" aria-label="色阶与文字对比度">
+        <div class="demo-top">
+          <label class="color-field">主色<input type="color" id="pigment" value="#016c73" aria-label="选择主色"><output for="pigment" id="hexCode">#016C73</output></label>
+          <button type="button" class="copy-palette"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg> 复制 CSS</button>
+        </div>
+        <div class="type-study">
+          <div><b>墨 Aa</b><span>黑字 <strong id="inkRatio"></strong></span></div>
+          <div><b>墨 Aa</b><span>白字 <strong id="paperRatio"></strong></span></div>
+        </div>
+        <div class="ramp" aria-label="色阶，点选复制色号"></div>
+        <div class="scale-note"><span>浅</span><output id="swatchNote" role="status">11 档色阶</output><span>深</span></div>
+      </div>
+      <noscript>交互示例需要 JavaScript，仍可通过上方链接打开产品或查看源码。</noscript>
+    </section>
+    <section class="guide">
+      <div>
+        <h2>配色工作流</h2>
+        <p>从第一档色阶到组件状态，把一组颜色落到真实界面里。</p>
+      </div>
+      <div class="guide-list">
+        <details open>
+          <summary><span class="ordinal">01</span><strong>建立主色和色阶</strong><small>OKLCH</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>色阶以输入的主色为锚点，在感知颜色空间中调整明度与色度，保留主色的精确色值。上方可以先试选主色，再复制一套 CSS 变量。</p>
+        </details>
+        <details>
+          <summary><span class="ordinal">02</span><strong>同时验证深浅主题</strong><small>WCAG · APCA</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>在完整工具中，九类语义角色的深浅主题会一起计算。对照 WCAG 对比度和 APCA 指标，找出较难阅读的组合。</p>
+        </details>
+        <details>
+          <summary><span class="ordinal">03</span><strong>生成交互状态</strong><small>悬停、按下、焦点</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>沿色阶生成悬停和按下色，禁用态降低色度。焦点环单独与页面底色对照，危险、警告、成功和信息色各自保留语义。</p>
+        </details>
+        <details>
+          <summary><span class="ordinal">04</span><strong>与常用色板比较</strong><small>8 套设计体系</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>对比 Tailwind、shadcn/ui 常用色，看看主色和它们的距离。还可以查阅 Ant Design、TDesign、WeUI、Arco、Semi、Element Plus、NutUI 和 Vant 色板与来源。</p>
+        </details>
+      </div>
+    </section>
+    <section class="guide">
+      <div>
+        <h2>文字与导出</h2>
+        <p>以中文正文的实际阅读效果检验你的方案。</p>
+      </div>
+      <div class="guide-list">
+        <details>
+          <summary><strong>检查中文排版</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>查看字号、行高、每行字数、字距、字体栈和断行设置。工具还会提示引号、破折号、省略号及全角空格等标点问题。</p>
+        </details>
+        <details>
+          <summary><strong>带入项目或交给 AI</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>完整工具提供九种导出方式，包括适合复制到 AI 对话中的配色约束。仓库还提供可离线使用的命令行技能包，与网页共用配色引擎。</p>
+        </details>
+        <details>
+          <summary><strong>颜色数据保存在哪里？</strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+          <p>配色在浏览器内计算。需要留存时可先导出色值或 CSS 变量，使用工具无需注册。</p>
+        </details>
+      </div>
+    </section>
+
+    <nav class="related" aria-label="更多产品">
+      <a href="./#design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg> 全部产品</a>
+      <a href="az-chain.html"><small>下一件</small> Az-chain <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <a class="site-logo" href="../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
         <a href="../">首页</a>
         <a href="../blog/">博客</a>
         <a href="../products/">产品</a>
         <a href="../games/">游戏</a>
         <a href="../music/">音乐</a>
-      </nav>
-      <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
-        <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
-          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
-          <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-        </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../assets/img/avatar.png" alt="Azi36"></a>
+      </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.</span>
       </div>
     </div>
-  </header>
-
-  <main class="container">
-    <div class="article-layout">
-    <article class="article">
-      <a class="back-link" href="../">← 返回首页</a>
-      <div class="kicker">产品 № 003</div>
-      <h1>Az-design 设计工具</h1>
-      <div class="article-meta">网页版 · 免费 · 开源 MIT · 网址：<a href="https://design.azi36.com" target="_blank" rel="noopener">design.azi36.com</a></div>
-
-      <p>
-        配色工具挑完色不校对比度，检查工具校完不给你色阶，两边都不管深色模式要重来一遍。
-        中间那几步，一直靠复制粘贴在几个标签页之间来回倒腾。
-      </p>
-      <p>
-        Az-design 接的就是那几步：<strong>给一个主色，走到能粘进项目的 CSS 变量。</strong>
-        写出来的每个数都能被引擎重算，也都有测试盯着；引擎一改，对不上的地方就报错。
-      </p>
-
-      <h2>配色工作台</h2>
-      <p>
-        色阶按 OKLCH 生成。HSL 的 L 是数学中点，不是人眼看到的亮度，
-        同样 L=50% 的黄和蓝看上去差一大截，拿它生成阶梯会一深一浅乱跳。
-        OKLab 感知均匀，固定明度换色相才是同一档深浅。
-      </p>
-      <p>
-        你给的那个色本身就在阶梯里。色阶会整体挪一点去锚定它，
-        不给你一个色号相近、其实已经换了颜色的近似色。
-      </p>
-
-      <figure class="figure">
-        <div class="mock">
-          <div class="mock-head">主色 #016c73 → 十一档色阶</div>
-          <div class="mock-body">
-            <div class="pbp-ramp" aria-hidden="true" style="border-radius:6px;overflow:hidden">
-              <i style="background:#f1f9fa"></i><i style="background:#e1f4f5"></i><i style="background:#c5e9ec"></i>
-              <i style="background:#a1dadf"></i><i style="background:#73c7ce"></i><i style="background:#47b3bc"></i>
-              <i style="background:#1a9ea7"></i><i style="background:#00858d"></i><i style="background:#016c73"></i>
-              <i style="background:#0b5459"></i><i style="background:#063437"></i>
-            </div>
-            <div class="mock-sub">第 9 档就是你输入的那个色，不是近似值</div>
-          </div>
-        </div>
-        <figcaption>色阶按 OKLCH 生成，并锚定输入色本身。</figcaption>
-      </figure>
-
-      <h2>浅色深色一起校</h2>
-      <p>
-        九个语义角色、两套主题，十八个组合一屏之内判完，改任何一格两边同时重算。
-        深色模式不是等浅色做完再说的事，它跟浅色是同一个决定的两面。
-      </p>
-      <p>
-        判定给两个数。WCAG 2.1 是现行规范，验收和法规认它；
-        APCA 是 WCAG 3 的草案算法，把明暗极性算了进去，深色下更贴近实际观感。
-        两个数一起给，打架的地方标出来。
-      </p>
-      <p>
-        本站旧主色就栽在这儿：深色模式下 WCAG 算 6.07:1，看着挺宽裕，APCA 只给 Lc 43。
-        亮字压暗底会产生光晕。公式是对称的，人眼不是。
-        现在这套青色，是那次查出来之后换的。
-      </p>
-
-      <h2>状态色和语义色</h2>
-      <p>
-        悬停、按下在同一条色阶上挪档，浅色往深里走，深色往浅里走，两边都朝对比更强的方向。
-        禁用态是先砍色度再拉向背景；光调淡只会变成另一个浅色按钮。
-      </p>
-      <p>
-        焦点环对的是页面底，不是按钮底。WCAG 2.2 要求焦点指示跟相邻颜色有 3:1，
-        而环画在按钮外面、中间留一圈页面底的缝，相邻的就是页面底。
-        所以导出的 CSS 里<strong>那句 <code>outline-offset</code> 删不得</strong>，缝没了就不合规。
-      </p>
-      <p>
-        语义色的色相锁死：危险 25°、警告 75°、成功 150°、信息 250°。
-        跟主色和谐靠的是把明度和色度向主色看齐，不是转色相。
-        跟着主色转一圈，用户就分不清这是个操作，还是这件事出了结果。
-      </p>
-
-      <h2>别撞衫</h2>
-      <p>
-        Tailwind 和 shadcn/ui 的默认主色在 OKLCH 里挤在色相 260°–304°，
-        AI 生成的界面绝大多数是这个色。
-      </p>
-      <p>
-        蓝紫本身是好色，Stripe、Linear、Discord 都在这一带，用得很漂亮。
-        麻烦的是直接拿 <code>#6366f1</code> 当主色 —— 跟几十万个页面撞的是同一个色号，不是同一个色系。
-        所以量的是你离那六个默认值在 OKLab 里有多远。
-        留在这一带、把色调成自己的，一样算过。
-      </p>
-      <p>
-        撞上了给两条出路。一条不换色系：压深、降纯、墨感、偏冷、偏暖、提亮。
-        这一带比看上去密，indigo-500 往冷转 26° 就正好落在 blue-500 上，
-        所以每条都沿着那个方向一直走，走到真拉开为止，走了多少也写出来。
-        另一条换色相，按分量排：换掉的只有色相，原来那个色的明度和色度尽量保住。
-      </p>
-
-      <h2>中文排版体检</h2>
-      <p>
-        大部分中文网页的排版问题不是审美问题，是参数抄错了。
-        行高 1.5、每行 45–75 字符、字距收紧，这些数是照着拉丁字母的形状调的，
-        搬到方块字上，前提全都不成立。
-      </p>
-      <p>
-        拉丁小写字母主体只占 em 框的一半左右，剩下的半格天然是行间留白；
-        汉字要把格子填满，字面约占 0.86。同样 1.5 的行高，实际留白从 0.98em 掉到 0.64em。
-        要跟拉丁 1.5 一样宽裕，中文得给到 <strong>1.84</strong>。
-        这个数是算出来的，正好落在中文排版一贯的经验区间里。
-      </p>
-      <p>
-        每行 45–75 说的是 character。拉丁一个词平均五六个字母，45–75 字符只有十来个词；
-        套成 45–75 个汉字，信息量差好几倍。
-        汉字就是 1em 宽，所以 <code>max-width: 36em</code> 里的数字直接就是每行字数，
-        拉丁只能用 <code>ch</code> 近似。
-      </p>
-      <p>
-        字体栈顺序、负字距、细字重、<code>break-all</code>、标点挤压一并查。
-        标点本身也查：省略号写成三个句点、破折号写成一个短横、直引号、全角空格。
-        AI 生成的中文里，这几样几乎必现。
-      </p>
-
-      <h2>中国设计体系色板</h2>
-      <p>
-        Ant Design、TDesign、WeUI、Arco、Semi、Element Plus、NutUI、Vant 八套的官方主色与色阶。
-        色值不是手抄的，脚本从各家源文件里直接解析，每条都带出处链接，可以自己点过去核。
-      </p>
-      <p>
-        <strong>八套里有五套的主色，配字达不到 WCAG AA。</strong>数字就在那儿，自己看。
-      </p>
-      <p>
-        只收有公开源文件的。淘宝橙、B 站粉这类营销色找不到可核对的出处，一条没收，
-        混进来整张表就不可信了。
-      </p>
-
-      <h2>还有一份给 AI 用的</h2>
-      <p>
-        九种导出里最后一种不是代码，是一段能直接粘进 AI 对话的约束：
-        色值、硬规矩、不许用的那六个色号，一次说清。
-      </p>
-      <p>
-        整套引擎还打包成一个能离线跑的命令行 skill，扔进项目的 <code>.claude/skills/</code> 就能用，
-        让它自己去算，别凭印象挑颜色。它不是第二份实现，引擎从网页那三个源文件打包出来，
-        测试核对命令行与网页算出的结果逐字节相同。
-      </p>
-
-      <h2>不上传，不注册，不埋点</h2>
-      <p>
-        全在你的浏览器里算完，关掉页面就什么都不剩。没有账号，没有试用期，没有导出次数。
-        源码在 <a href="https://github.com/Azi36/Az-design-tools" target="_blank" rel="noopener">GitHub</a>，MIT。
-      </p>
-
-      <div class="dim">
-        <a class="btn btn-primary" href="https://design.azi36.com" target="_blank" rel="noopener">去 design.azi36.com<span class="btn-arrow">→</span></a>
-        <a class="btn btn-ghost" href="https://github.com/Azi36/Az-design-tools" target="_blank" rel="noopener">看源码</a>
-      </div>
-    </article>
-
-    <!-- 右侧粘性栏：目录由 site.js 自动生成 -->
-    <aside class="article-aside">
-      <div class="aside-box">
-        <div class="aside-title"><svg class="t-icon" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>本文目录</div>
-        <nav class="toc-list"></nav>
-      </div>
-      <div class="aside-box">
-        <div class="aside-title"><svg class="t-icon" style="width:15px;height:15px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>接下来</div>
-        <a class="aside-link" href="https://design.azi36.com" target="_blank" rel="noopener">前往 design.azi36.com</a>
-        <a class="aside-link" href="https://github.com/Azi36/Az-design-tools" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a class="aside-link" href="az-term.html">№ 002 Az-term 终端工具</a>
-        <a class="aside-link" href="az-im.html">№ 001 Az-im 图像工具</a>
-        <a class="aside-link" href="../">← 返回首页</a>
-      </div>
-    </aside>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="../">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
-        <div class="footer-social">
-          <a href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub">
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="../">首页</a>
-          <a href="../blog/">博客</a>
-          <a href="../products/">产品</a>
-          <a href="../games/">游戏</a>
-          <a href="../music/">音乐</a>
-        </div>
-      </div>
-    </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.</span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
   </footer>
 
 </body>
