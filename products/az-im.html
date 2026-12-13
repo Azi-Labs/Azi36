@@ -20,12 +20,12 @@
   <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="stylesheet" href="../assets/style.css?v=46">
-  <link rel="stylesheet" href="studio.css?v=2">
+  <link rel="stylesheet" href="studio.css?v=3">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
   <script src="../assets/site.js?v=22" defer></script>
-  <script src="experiments.js?v=2" defer></script>
+  <script src="experiments.js?v=3" defer></script>
   <script src="../assets/player.js?v=5" defer></script>
   <link rel="icon" href="../assets/favicon.svg">
 </head>
@@ -92,19 +92,19 @@
       <div class="guide-list">
         <details open>
           <summary><span class="ordinal">01</span><strong>压缩、转换与裁剪</strong><small>WebAssembly</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <p>可拖入文件夹或直接粘贴，支持 JPEG、PNG、WebP、GIF、SVG、AVIF 和 HEIC / HEIF 输入。JPEG、PNG、WebP、AVIF 可互转。支持裁剪、缩放、预设和 ZIP 打包，能筛选压缩后反而变大的图片。</p>
+          <p>可拖入文件夹或直接粘贴，支持 JPEG、PNG、WebP、GIF、SVG、AVIF 和 HEIC / HEIF 输入。JPEG、PNG、WebP、AVIF 可互转。支持裁剪、缩放和预设。单张可在对比时直接保存，批量可仅打包体积变小的结果。 <a class="direct-tool" href="https://im.azi36.com/" target="_blank" rel="noopener">批量压缩 <span aria-hidden="true">↗</span></a></p>
         </details>
         <details>
           <summary><span class="ordinal">02</span><strong>移除背景</strong><small>U2-Netp · Silueta</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <p>日常可用约 4.4 MB 的快速模型，边缘复杂时换用约 42 MB 的高质量模型。用格纹、白底或黑底检查边缘，再导出透明 PNG。</p>
+          <p>日常可用约 4.4 MB 的快速模型，边缘复杂时换用约 42 MB 的高质量模型。用格纹、白底或黑底检查边缘，再导出透明 PNG。 <a class="direct-tool" href="https://im.azi36.com/matting/" target="_blank" rel="noopener">打开抠图工具 <span aria-hidden="true">↗</span></a></p>
         </details>
         <details>
           <summary><span class="ordinal">03</span><strong>放大图片</strong><small>2× / 4×</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <p>Real-ESRGAN 分块重建细节，适用于长边不超过 2,000 像素的原图。更大的图可先调整尺寸。</p>
+          <p>Real-ESRGAN 分块重建细节，适用于长边不超过 2,000 像素的原图。更大的图可先调整尺寸。 <a class="direct-tool" href="https://im.azi36.com/upscale/" target="_blank" rel="noopener">放大图片 <span aria-hidden="true">↗</span></a></p>
         </details>
         <details>
           <summary><span class="ordinal">04</span><strong>局部修复与去水印</strong><small>OpenCV</small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <p>在自己的图片上涂抹要修复的小块文字、杂物或水印。画笔支持 8–80 像素，可撤销笔画和修复操作，或直接还原原图。</p>
+          <p>在自己的图片上涂抹要修复的小块文字、杂物或水印。画笔支持 8–80 像素，可撤销笔画和修复操作，或直接还原原图。 <a class="direct-tool" href="https://im.azi36.com/inpaint/" target="_blank" rel="noopener">打开修复工具 <span aria-hidden="true">↗</span></a></p>
         </details>
       </div>
     </section>

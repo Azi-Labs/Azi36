@@ -101,6 +101,7 @@
       const l = luminance(rgb);
       const pivot = Math.min(10,Math.max(0,Math.round(10 * (1 - Math.cbrt(l)))));
       $('#hexCode').textContent = base;
+      $('.product-actions .launch').href = 'https://design.azi36.com/tools/contrast/?c=' + base.slice(1).toLowerCase();
       $('.type-study').style.setProperty('--pigment',base);
       $('#inkRatio').textContent = ((l + .05) / .05).toFixed(2) + '∶1';
       $('#paperRatio').textContent = (1.05 / (l + .05)).toFixed(2) + '∶1';
@@ -134,12 +135,12 @@
   function term() {
     // 只读写此示例的内存数据，不执行系统命令或访问主机。
     const hosts = {
-      studio:{ files:['index.html','studio.css','app.js'], history:[], port:false },
-      notes:{ files:['ideas.md','todo.txt'], history:[], port:false }
+      studio:{ files:['index.html','studio.css','app.js'], history:[], port:false, draft:'' },
+      notes:{ files:['ideas.md','todo.txt'], history:[], port:false, draft:'' }
     };
     const local = ['cover.webp','hello.txt'];
     const line = $('#line'), screen = $('.screen');
-    let current = 'studio';
+    let current = 'studio', pane = 'terminal';
     const path = () => '/home/' + current;
     function print() {
       $('#cmd label').textContent = current + ' ~ $';
@@ -192,6 +193,7 @@
       $('#forward').textContent = open ? '已模拟连接 · 关闭' : '模拟开启转发';
     }
     function tab(key) {
+      pane = key;
       document.querySelectorAll('[data-pane]').forEach(button => {
         const shown = key === button.dataset.pane;
         button.setAttribute('aria-pressed',shown);
@@ -206,10 +208,11 @@
     }
     document.querySelectorAll('[data-pane]').forEach(b => b.onclick = () => tab(b.dataset.pane));
     document.querySelectorAll('[data-host]').forEach(b => b.onclick = () => {
+      hosts[current].draft = line.value;
       current = b.dataset.host;
       document.querySelectorAll('[data-host]').forEach(el => el.setAttribute('aria-pressed',el===b));
-      line.value = '';
-      tab('terminal');
+      line.value = hosts[current].draft;
+      tab(pane);
       if (!hosts[current].history.length) run('ls');
     });
     document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => { tab('terminal'); run(b.dataset.cmd); });

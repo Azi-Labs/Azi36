@@ -345,6 +345,12 @@ body.ch-studio {
 .guide h2 { font-size: clamp(26px,2.6vw,38px); margin: 0 0 12px; line-height: 1.35; }
 .guide p { max-width: 48em; color: var(--muted); font-size: 16px; line-height: 1.92; text-wrap: pretty; }
 .guide p a { text-decoration: underline; text-underline-offset: 4px; }
+.guide-list p a.direct-tool {
+  display: block; width: fit-content; margin-top: 9px;
+  color: var(--prod-accent); font-weight: 600; text-decoration: none;
+}
+.guide-list .direct-tool span { display:inline-block; transition:transform .22s var(--ease); }
+.guide-list .direct-tool:is(:hover,:focus-visible) span { transform:translate(2px,-2px); }
 .guide-list details + details { border-top: 1px solid var(--rule); }
 .guide-list summary {
   list-style: none;
@@ -391,6 +397,8 @@ body.ch-studio {
 .demo button:disabled,.demo [aria-disabled] { cursor: default; opacity:.48; }
 .demo button:enabled:active { transform:scale(.97); }
 @media (prefers-reduced-motion:no-preference) {
+  @keyframes present { from { opacity:0; transform:translateY(12px) scale(.986); } }
+  @keyframes arrive { from { opacity:0; transform:translateY(7px); } }
   .demo { animation: present .55s var(--ease); }
   .lab-copy { animation: arrive .5s var(--ease); }
   .guide-list details[open] p { animation: arrive .3s var(--ease); }
