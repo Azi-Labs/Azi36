@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,36 +9,33 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#101116" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="stylesheet" href="../../assets/style.css?v=38">
+  <link rel="stylesheet" href="../../assets/style.css?v=46">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous" defer></script>
-  <script src="../../assets/site.js?v=17" defer></script>
-  <script src="../../assets/player.js?v=2" defer></script>
+  <script src="../../assets/site.js?v=22" defer></script>
+  <script src="../../assets/player.js?v=5" defer></script>
   <link rel="icon" href="../../assets/favicon.svg">
 </head>
 <body class="ch-green">
 
   <header class="site-header">
     <div class="container">
-      <a class="site-logo" href="../../">
-        <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-        <span class="wordmark">Azi<b>36</b></span>
-      </a>
+      <a class="site-logo" href="../../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
       <nav class="site-nav">
         <a href="../../">首页</a>
         <a href="../../blog/">博客</a>
-        <a href="../../products/" class="active">产品</a>
+        <a href="../../products/" class="active" aria-current="location">产品</a>
         <a href="../../games/">游戏</a>
         <a href="../../music/">音乐</a>
       </nav>
       <div class="nav-side">
-        <span class="nav-status"><em class="nav-emo">😊</em>Keep Smile ~</span>
+        <a class="github-link" href="https://github.com/Azi36" target="_blank" rel="noopener" aria-label="GitHub（新窗口）"></a>
         <button class="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
           <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
-        <a class="nav-gh" href="https://github.com/Azi36" aria-label="GitHub"><img src="../../assets/img/avatar.png" alt="Azi36"></a>
+        <button class="nav-gh" type="button" aria-label="戳一戳 Azi36" title="戳一戳，也可以拖动"><img src="../../assets/img/avatar.png" width="34" height="34" alt=""></button>
       </div>
     </div>
   </header>
@@ -87,6 +84,7 @@
     <section class="dl-sec dl-archive">
       <h2>往期<small>每天一期，留最近 30 期</small></h2>
       <div class="daily-arch">
+        <a href="2026-12-14.html">2026-12-14</a>
         <a href="2026-12-13.html">2026-12-13</a>
         <a href="2026-12-12.html">2026-12-12</a>
         <a href="2026-12-11.html">2026-12-11</a>
@@ -116,7 +114,6 @@
         <a href="2026-11-16.html">2026-11-16</a>
         <a href="2026-11-15.html" class="on">2026-11-15</a>
         <a href="2026-11-14.html">2026-11-14</a>
-        <a href="2026-11-13.html">2026-11-13</a>
       </div>
       <p class="dl-empty">来源都是免费公开接口，内容与链接归原作者所有；中文为机器翻译，以原文为准，点「显示原文」可对照。</p>
     </section>
@@ -124,28 +121,19 @@
 
   <footer class="site-footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="site-logo" href="../../">
-          <span class="logo-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 34 24 13l10 21" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.5" cy="13.5" r="3.4" fill="#ffb02e"/></svg></span>
-          <span class="wordmark">Azi<b>36</b></span>
-        </a>
-        <p class="footer-tag">把灵感慢慢掏出来，别急！</p>
+      <a class="site-logo" href="../../" aria-label="Azi36 首页"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="currentColor"><path d="M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z"/><circle cx="33.7" cy="7.9" r="3.3"/></svg></span><span class="wordmark">Azi<b>36</b></span></a>
+      <div class="footer-col mystery">
+        <a href="../../">首页</a>
+        <a href="../../blog/">博客</a>
+        <a href="../../products/">产品</a>
+        <a href="../../games/">游戏</a>
+        <a href="../../music/">音乐</a>
       </div>
-      <div class="footer-cols">
-        <div class="footer-col mystery">
-          <a href="../../">首页</a>
-          <a href="../../blog/">博客</a>
-          <a href="../../products/">产品</a>
-          <a href="../../games/">游戏</a>
-          <a href="../../music/">音乐</a>
-        </div>
+      <div class="footer-actions"><a class="footer-github" href="https://github.com/Azi36" target="_blank" rel="noopener">GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="meta-top" href="#" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></div>
+      <div class="footer-meta">
+        <span>© 2026 Azi36 · No Rights Reserved.</span>
       </div>
     </div>
-    <div class="container footer-meta">
-      <span>© 2026 Azi36 · No Rights Reserved.</span>
-      <a class="meta-top" href="#">回到顶部 ↑</a>
-    </div>
-    <div class="footer-ghost" aria-hidden="true">AZI36</div>
   </footer>
 
 </body>
