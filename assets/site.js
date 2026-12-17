@@ -34,7 +34,6 @@
     return t === 'dark' ? true : t === 'light' ? false : prefersDark();
   };
   const root = document.documentElement;
-  // 旧日报没有预设主题，和新页面使用相同的默认值。
   if (!root.hasAttribute('data-theme')) root.dataset.theme = 'dark';
   const updateThemeUI = () => {
     const color = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -193,22 +192,6 @@
         el.hidden = false;
       });
     }).catch(() => { /* 后端未就绪时保持隐藏 */ });
-  }
-
-  /* 日报页「显示原文」：整页切一个 class，选择记在本地 */
-  const origBtn = document.querySelector('[data-toggle-orig]');
-  if (origBtn) {
-    const apply = (on) => {
-      document.body.classList.toggle('show-orig', on);
-      origBtn.setAttribute('aria-pressed', String(on));
-      origBtn.textContent = on ? '隐藏原文' : '显示原文';
-    };
-    apply(store.get('azi-daily-orig') === '1');
-    origBtn.addEventListener('click', () => {
-      const on = !document.body.classList.contains('show-orig');
-      store.set('azi-daily-orig', on ? '1' : '0');
-      apply(on);
-    });
   }
 
   /* ---------- 6.9 文章阅读统计 + 点赞 ----------

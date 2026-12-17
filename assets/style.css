@@ -759,13 +759,13 @@ h2 { font-size: 22px; letter-spacing: -.01em; margin: 48px 0 18px; }
 }
 .home-section a { margin-left: auto; }
 .home-section a:hover, .prod-foot a:hover { color: var(--brand); }
-.home-section a svg, .posts svg, .daily-pair svg {
+.home-section a svg, .posts svg {
   width: 18px; height: 18px;
   transition: transform .3s var(--ease);
 }
-.home-section a:hover svg, .posts a:hover svg, .daily-pair a:hover svg { transform: translateX(4px); }
+.home-section a:hover svg, .posts a:hover svg { transform: translateX(4px); }
 
-.showcase, .prod-grid, .daily-pair {
+.showcase, .prod-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
   gap: clamp(16px,1.6vw,24px);
@@ -864,11 +864,8 @@ h2 { font-size: 22px; letter-spacing: -.01em; margin: 48px 0 18px; }
 .posts :is(span,time), .roadmap .plan > span { font: 14px var(--mono); color: var(--muted); }
 .posts strong { font-weight: 550; }
 .posts a:hover, .posts svg { color: var(--brand); }
-.roadmap h3, .daily-pair h3 { font-size: 18px; margin: 0; }
-.daily-pair .card { padding: 24px; border-radius: var(--radius-panel); background: var(--surface); }
-.daily-pair h3 { display: flex; align-items: center; justify-content: space-between; }
-.daily-pair svg { color: var(--brand); }
-.roadmap p, .daily-pair p { font-size: 14px; line-height: 1.75; color: var(--text-2); margin-top: 8px; }
+.roadmap h3 { font-size: 18px; margin: 0; }
+.roadmap p { font-size: 14px; line-height: 1.75; color: var(--text-2); margin-top: 8px; }
 
 @media (max-width: 1000px) {
   .showcase .prod { min-height: 190px; padding: 19px 16px 12px; }
@@ -881,7 +878,7 @@ h2 { font-size: 22px; letter-spacing: -.01em; margin: 48px 0 18px; }
   .prod-type { font-size: 13px; }
 }
 @media (max-width: 700px) {
-  .showcase, .prod-grid, .daily-pair { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .showcase, .prod-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
   .showcase { margin-bottom: 32px; }
   .home-section h2, .directory .section-title { font-size: 21px; padding-block: 0; }
   .home-section { padding: 22px 0 14px; }
@@ -2004,115 +2001,15 @@ body { position: relative; }
   .nav-gh { display: none; }
 }
 
-/* ---------- 日报页：tools/daily.mjs 生成，这里只管长相 ----------
-   一页就是几个来源各一节；条目要密但别糊成一团，靠序号和分割线断句。 */
-.daily-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-.daily h1 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.daily h1 time { font-size: .55em; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.daily-switch { display: flex; gap: 6px; margin-bottom: 10px; }
-.daily-switch a {
-  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
-  font-size: 13px; color: var(--text-2); text-decoration: none; background: var(--bg);
-  transition: border-color .2s, color .2s;
-}
-.daily-switch a:hover { border-color: var(--brand); color: var(--brand); }
-.daily-switch a.on { background: var(--brand); border-color: var(--brand); color: #fff; }
-
-.dl-sec { margin-top: 40px; }
-.dl-sec h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 19px; margin: 0 0 12px; }
-.dl-sec h2 small { font-size: 12.5px; font-weight: 400; color: var(--text-3); }
-
-.dl { list-style: none; margin: 0; padding: 0; counter-reset: dl; border-top: 1px solid var(--border-light); }
-.dl-item {
-  position: relative; padding: 12px 0 12px 34px;
-  border-bottom: 1px solid var(--border-light);
-  counter-increment: dl;
-}
-.dl-item::before {
-  content: counter(dl, decimal-leading-zero);
-  position: absolute; left: 0; top: 14px;
-  font-size: 12px; color: var(--text-3);
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-}
-.dl-title { font-size: 15px; font-weight: 600; color: var(--text); text-decoration: none; }
-.dl-title:hover { color: var(--brand); }
-.dl-meta { display: block; margin-top: 3px; font-size: 12px; color: var(--text-3); }
-.dl-meta a { color: inherit; }
-.dl-meta a:hover { color: var(--brand); }
-.dl-sum { margin: 6px 0 0; font-size: 13.5px; line-height: 1.65; color: var(--text-2); }
-.dl-empty { font-size: 13px; color: var(--text-3); margin: 8px 0 0; }
-
-/* 行情表 */
-.mk-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.mk { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.mk th, .mk td { padding: 9px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border-light); }
-.mk th { font-size: 12px; font-weight: 600; color: var(--text-3); background: var(--bg-soft); }
-.mk td:first-child, .mk th:first-child { text-align: left; color: var(--text-3); width: 32px; }
-.mk td:nth-child(2), .mk th:nth-child(2) { text-align: left; }
-.mk td:nth-child(2) span { color: var(--text-3); font-size: 12.5px; margin-left: 4px; }
-.mk tr:last-child td { border-bottom: 0; }
+/* 涨跌颜色 */
 .up { color: #1f7a4d; }
 .down { color: #b3261e; }
-
-.mk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.mk-stats div { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px; display: grid; gap: 2px; }
-.mk-stats em { font-style: normal; font-size: 12px; color: var(--text-3); }
-.mk-stats b { font-size: 20px; font-variant-numeric: tabular-nums; }
-.mk-stats span { font-size: 12.5px; }
-
-/* 恐贪指数：一条从红到绿的尺子，游标停在今天 */
-.fng { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 16px 12px; }
-.fng-bar { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #d9480f, #e8a33c 50%, #2f9e5d); }
-.fng-bar i {
-  position: absolute; top: 50%; width: 16px; height: 16px; margin-left: -8px;
-  border-radius: 50%; background: var(--bg); border: 3px solid var(--text);
-  transform: translateY(-50%);
-}
-.fng-row { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; }
-.fng-row b { font-size: 26px; font-variant-numeric: tabular-nums; }
-.fng-row span { font-size: 14px; color: var(--text-2); }
-.fng-row small { margin-left: auto; font-size: 12px; color: var(--text-3); }
-
-/* 今日要点：一块底色压住，跟下面的全表区分开 */
-.dl-brief { margin-top: 28px; padding: 18px 22px 8px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-soft); }
-.brief { list-style: none; margin: 0; padding: 0; counter-reset: br; }
-.brief li { position: relative; padding: 10px 0 12px 36px; border-top: 1px solid var(--border-light); counter-increment: br; }
-.brief li:first-child { border-top: 0; }
-.brief li::before { content: counter(br); position: absolute; left: 0; top: 10px; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: #fff; background: var(--brand); }
-.brief b { font-size: 15.5px; }
-.brief p { margin: 4px 0 6px; font-size: 14px; line-height: 1.7; color: var(--text-2); }
-.brief small { display: flex; flex-wrap: wrap; gap: 6px; }
-.brief small a { font-size: 12px; color: var(--text-3); text-decoration: none; padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; }
-.brief small a:hover { color: var(--brand); border-color: var(--brand); }
-/* 原文默认收起，按钮切开；标题的原文是一行小字，摘要的原文是第二段 */
-.daily-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.daily-tools .daily-switch { margin-bottom: 0; }
-.orig-toggle { padding: 6px 12px; border: 1px dashed var(--border); border-radius: 999px; background: none; font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; transition: border-color .2s, color .2s; }
-.orig-toggle:hover, .orig-toggle[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); border-style: solid; }
-.dl-orig { display: none; }
-.show-orig .dl-orig { display: block; }
-.dl-orig-title { margin-top: 2px; font-size: 13px; color: var(--text-3); }
-.show-orig .dl-sum.dl-orig { color: var(--text-3); }
-
-.daily-arch { display: flex; flex-wrap: wrap; gap: 6px; }
-.daily-arch a {
-  font-size: 12.5px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid var(--border); color: var(--text-2); text-decoration: none;
-  font-variant-numeric: tabular-nums;
-}
-.daily-arch a:hover { border-color: var(--brand); color: var(--brand); }
-.daily-arch a.on { background: var(--brand-light); border-color: transparent; color: var(--brand); font-weight: 600; }
 
 :root[data-theme="dark"] .up { color: #7ddba6; }
 :root[data-theme="dark"] .down { color: #ff9d94; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .up { color: #7ddba6; }
   :root:not([data-theme="light"]) .down { color: #ff9d94; }
-}
-
-@media (max-width: 720px) {
-  .daily-head { align-items: flex-start; }
-  .dl-item { padding-left: 28px; }
 }
 
 /* 阅读频道：暖色纸张与衬线标题。 */
@@ -2133,10 +2030,6 @@ body.ch-orange::before, .notebook::before {
 .journal .posts a { font-size: clamp(18px,2vw,24px); padding-block: 20px; }
 .journal .posts a:first-child { padding-top: 10px; }
 .journal .posts strong { line-height: 1.55; }
-.journal .daily-pair { border-top: 1px solid var(--rule); }
-.journal .daily-pair .card { border: 0; border-radius: 0; background: transparent; padding-inline: 0; }
-.journal .daily-pair .card:hover { box-shadow: none; }
-.journal .daily-pair h3, .journal .daily-pair svg { color: var(--accent); }
 .ch-orange .article p { line-height: 1.95; font-size: 16px; }
 .ch-orange .article h1 { font-size: clamp(30px,3.45vw,46px); line-height: 1.35; }
 .ch-orange .article h2 { font-size: 24px; }
@@ -2146,8 +2039,6 @@ body.ch-orange::before, .notebook::before {
   .journal .section-title { margin-top: 24px; padding-top: 12px; }
   .journal .journal-head { gap: 16px 36px; }
   .journal .posts a { padding-block: 13px; }
-  .journal .daily-pair { gap: 0; }
-  .journal .daily-pair .card { padding: 14px 0; }
 }
 
 /* 产品展台与可操作的工具预览 */

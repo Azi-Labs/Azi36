@@ -1,16 +1,11 @@
 name: 发布
 
-# Pages 的部署来源是「GitHub Actions」而不是分支：main 只放手写的源码，
-# 日报产物在 daily-data 分支，这里把两边合起来发出去。
-# 这么绕一道是为了让 main 的历史只留人写的提交——日报每天一条，很快就把它淹了。
-#
 # 体检是发布闸门：不过就不上线，线上维持上一版。
 on:
   push:
     branches: [main]
     paths-ignore:
       - '**.md'          # 只改文档不必重新发布
-  workflow_call:         # 日报生成完之后调这里发布
   workflow_dispatch:
 
 permissions:
@@ -35,20 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # daily-data 是孤立分支，里面只有 ai/ 和 crypto/ 两个目录
-      - name: 取回日报产物
-        uses: actions/checkout@v7
-        with:
-          ref: daily-data
-          path: daily
-      - name: 去掉日报目录里的 .git
-        run: rm -rf daily/.git
-
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: 同步日报归档的共享资源版本
-        run: node tools/daily.mjs --sync-assets
 
       - name: 体检（发布闸门）
         run: node tools/check.mjs

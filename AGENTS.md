@@ -20,13 +20,10 @@ node tools/check.mjs
 
 加了新页面：在 `tools/check.mjs` 的 `PAGES` 里补一行，其余检查自动覆盖。
 
-本地跑的时候日报页会跳过（产物不在 main，见下），CI 里取回日报之后跑的那次才是全量。
-
 ## 两条最容易犯的错
 
 1. **改了 `assets/style.css` 或 `site.js`，就得把所有页面引用它的 `?v=` 一起加一**，
-   所有页面必须完全一致——漏一个，那一页会拿到旧缓存。（日报页由 `tools/daily.mjs` 生成，
-   版本号从 `index.html` 读，首页加一它自动跟上。）
+   所有页面必须完全一致——漏一个，那一页会拿到旧缓存。
 
 2. **深色模式的规则必须成对写**，而且两条内容逐行一致：
    ```css
@@ -49,9 +46,3 @@ node tools/check.mjs
 每个产品的「脸」（`.prod-face`）各长各的：色阶、终端、图片、区块链。加新产品就在
 `.prod[data-p="xx"]` 里给一组 `--prod-accent` / `--dk-prod-accent`，再给它写一张自己的脸。
 首页只放最新三个（`.showcase`），全部清单和访问量在 `products/`。
-
-日报（`daily/ai`、`daily/crypto`）由 `.github/workflows/daily.yml` 每天 08:30 跑 `tools/daily.mjs`
-生成，**产物不在 main**：它推到 `daily-data` 这个孤立分支，发布时才被取回 `daily/` 合进站点。
-不这么绕的话一天一条提交，main 的历史很快就只剩日报了。
-所以本地 `daily/` 是空的（已 gitignore），想看长什么样自己跑一次 `node tools/daily.mjs all`。
-别手改生成物；要改长相改 `style.css` 的「日报页」块，要改内容改脚本。
