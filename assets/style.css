@@ -22,7 +22,7 @@
   --blob-a: #bee9ed;        /* 极光背景三团光的颜色 */
   --blob-b: #cceafa;
   --blob-c: #dbe9fe;
-  --sun: #ffb02e;            /* 标志里的小太阳 */
+  --sun: #ffb02e;            /* 暖色点缀 */
   --radius: 8px;
   --radius-panel: 16px;
   --radius-round: 999px;
@@ -331,9 +331,7 @@ main.container { padding-top: 44px; padding-bottom: 96px; }
   gap: 9px;
 }
 .wordmark b { font-weight: inherit; }
-.site-logo .logo-mark { display: grid; width: 36px; height: 36px; color: var(--brand); }
-.logo-mark svg { width: 100%; height: 100%; }
-.logo-mark circle { fill: var(--text); }
+.site-logo .logo-mark { flex: none; width: 36px; height: 36px; }
 .site-logo:is(:hover,:focus-visible) .logo-mark { transform: translateY(-2px); }
 .site-nav {
   display: flex;

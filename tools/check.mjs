@@ -18,7 +18,7 @@ const SITE = 'https://azi36.com';
 const CHANNELS = ['首页', '博客', '产品', '游戏', '音乐'];
 
 /* 全站共享的资源：版本号必须所有页面完全一致，否则 CDN 会缓存出两份 */
-const SHARED = ['assets/style.css', 'assets/site.js', 'assets/player.js'];
+const SHARED = ['assets/style.css', 'assets/site.js', 'assets/player.js', 'assets/favicon.svg'];
 
 /* 页面清单：文件 · 相对前缀 · 线上路径（null = 不进索引） */
 const PAGES = [
@@ -88,7 +88,13 @@ for (const [file, rel, canon] of PAGES) {
   /* 2. head 里的必备项 */
   if (!/<title>[^<]+<\/title>/.test(s)) fail(file, '缺 <title>');
   if (!/<meta name="description" content="[^"]{10,}">/.test(s)) fail(file, '缺 description（或太短）');
-  if (!s.includes(`<link rel="icon" href="${rel}assets/favicon.svg">`)) fail(file, `favicon 应为 ${rel}assets/favicon.svg`);
+  const icon = live.match(/<link rel="icon" href="([^"?]+\?v=\d+)">/)?.[1];
+  if (icon?.split('?')[0] !== `${rel}assets/favicon.svg`) {
+    fail(file, `favicon 应为 ${rel}assets/favicon.svg 并带版本号`);
+  }
+  for (const [, logo] of live.matchAll(/<a class="site-logo"[^>]*>([\s\S]*?)<\/a>/g)) {
+    if (!logo.includes(`<img class="logo-mark" src="${icon}"`)) fail(file, '站标应与 favicon 使用同一张徽章');
+  }
   if (!s.includes('rel="preconnect"')) fail(file, '缺 preconnect');
   if (!/<meta name="theme-color"/.test(s)) fail(file, '缺 theme-color');
   if (!s.includes('localStorage.getItem("azi-theme")')) fail(file, 'head 缺防白闪的主题内联脚本');

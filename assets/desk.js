@@ -1,8 +1,11 @@
 /* Azi36 的小电脑。以屏幕为正面，Y 轴向上。圆角矩形沿 Z 轴放样。
    零件共用网格，顶点着色器负责相机、机壳分解与键程，片元着色器绘制 CRT。 */
-(() => {
+(async () => {
   let canvas = document.querySelector('#desk');
   if (!canvas) return;
+  // 两条渲染路径都只采样一次机身贴图，先等页眉徽章就绪。加载失败时保留文字。
+  const badge = document.querySelector('.site-header .logo-mark');
+  await badge?.decode().catch(() => {});
   const stage = canvas.parentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -291,13 +294,9 @@
   label.width=512; label.height=160;
   const ctx = label.getContext('2d');
   ctx.fillStyle='#fff8e9'; ctx.fillRect(0,0,512,160);
-  ctx.fillStyle='#03716e'; ctx.beginPath(); ctx.roundRect(10,12,136,136,34); ctx.fill();
-  ctx.save();
-  ctx.translate(18,20); ctx.scale(3,3); ctx.fillStyle='white';
-  ctx.fill(new Path2D('M1 34 15.8 6h7.1L9 34zm14.6 0 4.5-8.5h5.5l-3.9-7.6 4.1-7.7L38 34z'));
-  ctx.beginPath(); ctx.arc(33.7,7.9,3.3,0,PI*2); ctx.fill();
-  ctx.restore();
-  ctx.font='bold 118px Arial';ctx.fillStyle='#282f2f'; ctx.fillText('Azi36',178,121);
+  if (badge?.naturalWidth) ctx.drawImage(badge,10,12,136,136);
+  ctx.font='bold 118px Arial'; ctx.fillStyle='#282f2f';
+  ctx.fillText('Azi36',badge?.naturalWidth ? 178 : 100,121);
   shell([-.89,-1.015,1.122],[[.81,.253,.03,0,PI/2,white,3]]);
 
   // 键盘

@@ -356,7 +356,7 @@
   pointer-events: none;
 }
 
-.felt-mark svg { width: 118px; height: 118px; }
+.felt-mark img { width: 118px; height: 118px; }
 
 .felt-mark b { font-size: 21px; font-weight: 800; letter-spacing: .5em; text-indent: .5em; }
 
