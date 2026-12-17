@@ -1,6 +1,6 @@
 # 独立产品各自有仓库，主站只放站点本身
-# Az-term → Azi36/Az-terminal-tools
-# Az-im  → Azi36/Az-image-tools
+# Az-term → Azi-Labs/Az-terminal-tools
+# Az-im  → Azi-Labs/Az-image-tools
 
 # 系统 / 编辑器垃圾
 .DS_Store

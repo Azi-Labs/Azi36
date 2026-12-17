@@ -5,7 +5,7 @@
 **体检不过就不发布**，线上维持上一版。所以推 main 就是发布，别把半成品推上来。
 
 产品各有各的仓库，主站只放站点本身：
-Az-term → `Azi36/Az-terminal-tools`，Az-im → `Azi36/Az-image-tools`。
+Az-term → `Azi-Labs/Az-terminal-tools`，Az-im → `Azi-Labs/Az-image-tools`。
 
 ## 提交前必跑
 
