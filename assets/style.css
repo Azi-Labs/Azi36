@@ -773,6 +773,7 @@ h2 { font-size: 22px; letter-spacing: -.01em; margin: 48px 0 18px; }
 :is(.prod, .pick, .ch-studio)[data-p="chain"]  { --prod-accent: #216da7; --dk-prod-accent: #71caff; }
 :is(.prod, .pick, .ch-studio)[data-p="term"]   { --prod-accent: #5749af; --dk-prod-accent: #aca1ff; }
 :is(.prod, .pick, .ch-studio)[data-p="im"]     { --prod-accent: #a1436d; --dk-prod-accent: #e49acb; }
+:is(.prod, .pick, .ch-studio)[data-p="screen"] { --prod-accent: #335ada; --dk-prod-accent: #8bbaff; }
 :root[data-theme="dark"] .prod { --prod-accent: var(--dk-prod-accent, var(--dark-brand)); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .prod { --prod-accent: var(--dk-prod-accent, var(--dark-brand)); }

@@ -71,14 +71,19 @@ body.cover::before, body.cover::after { content: none; }
 
 /* 产品集合及单品工程线稿 */
 .card-products .title { font-weight: 730; letter-spacing: -.018em; }
-.card-products .visual { left: 73%; display: grid; grid-template-columns: 255px 255px; transform: translate(-50%,-50%) rotate(-10deg); }
-.card-products .visual > img { width: 316px; margin: -30px; }
-.card-products .visual > img:nth-child(even) { transform: translateY(13px); }
+.card-products .visual { left: 73%; width: 580px; height: 572px; transform: translate(-50%,-50%) rotate(-8deg); }
+.card-products .visual > img { position: absolute; width: 259px; }
+.card-products .visual > img:nth-child(1) { top: -10px; left: 20px; }
+.card-products .visual > img:nth-child(2) { top: 0; right: 0; }
+.card-products .visual > img:nth-child(3) { bottom: 0; left: 4px; }
+.card-products .visual > img:nth-child(4) { bottom: 0; right: 0; }
+.card-products .visual > img:nth-child(5) { width: 294px; left: 143px; top: 137px; }
 .cover.product { --key: var(--dk-prod-accent); }
 .product .title { font-size: 126px; letter-spacing: -.024em; font-weight: 730; }
 .product .visual > img { width: 538px; }
 .card-az-im .visual > img { width: 615px; }
 .card-az-design .title { font-size: 111px; }
+.card-az-screen .title { font-size: 108px; }
 .blueprint {
   width: 684px; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
   color: var(--key); opacity: .55; stroke-width: 1.8;

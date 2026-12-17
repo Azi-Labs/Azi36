@@ -39,6 +39,7 @@ const PAGES = [
   ['products/az-term.html', '../', '/products/az-term.html'],
   ['products/az-design.html', '../', '/products/az-design.html'],
   ['products/az-chain.html', '../', '/products/az-chain.html'],
+  ['products/az-screen.html', '../', '/products/az-screen.html'],
 ];
 
 /* 不该出现在成品里的占位文案 */

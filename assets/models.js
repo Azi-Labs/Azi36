@@ -86,6 +86,10 @@
         n.yz=turn(.18)*n.yz;
       }
       if(group==46.) p.y+=.147*sin(2.65*t)+.1*hit;
+      // Az-Screen 的取景框合焦，图钉沿针轴落下。
+      if(group==50.) p.xy*=1.+.014*sin(1.5*t)-.075*hit;
+      if(group==51.) p+=vec3(.71,.48,.52)*(.052+.047*sin(1.5*t)-.09*hit);
+      if(group==52.) p.y-=.05*hit;
       mat2 yaw=turn(view.x),pitch=turn(view.y),roll=turn(view.z);
       p.xz=yaw*p.xz; n.xz=yaw*n.xz;
       p.yz=pitch*p.yz; n.yz=pitch*n.yz;
@@ -119,6 +123,12 @@
       if(kind==3.) base=tint*1.2+vec3(.13)*key;
       if(kind==4.) base=tint*(.86+.32*key)+.06*softbox;
       if(kind==5.) base=tint*(.46+.54*key)+vec3(.06,.12,.19)*edge;
+      if(kind==8.) {
+        vec3 enamel=mix(vec3(.15,.24,.80),vec3(.26,.65,1.),clamp(.22+uv.y*.71-uv.x*.32,0.,1.));
+        float gleam=1.-smoothstep(.0,.8,abs(uv.x-.18+.38*(1.-uv.y)));
+        base=enamel*(.65+.48*key)+.15*gleam*vec3(.32,.70,1.)+.15*bar*top+.28*edge;
+        base*=1.-.28*exp(-6.*length(uv-vec2(.715,.218)));
+      }
       if(kind==6.) {
         vec3 pixels=texture(lcd,clamp(uv,vec2(.001),vec2(.999))).rgb;
         base=pixels*(.97+.03*sin(uv.y*603.))+.11*bar+.05*top;
@@ -424,6 +434,58 @@
       box(0,0,0,.44,.44,.44,.06,0x52e7ff,3);
       return [.68,.49,-.03,1.94];
     },
+    screen() {
+      // 两层铝壳、磨砂背板、蓝色釉面和独立悬起的白色取景标记。
+      group=0;
+      box(-.07,0,-.11,2.48,2.36,.64,.42,0x2542a9,1);
+      box(-.07,0,-.384,2.42,2.31,.13,.39,0x366ff0);
+      box(-.07,0,-.449,2.14,2.04,.034,.32,0x2237a0);
+      for(let j=0;j<5;j++) box(-.07,.22-j*.11,-.48,.66,.048,.03,.024,0x122769);
+      box(-.07,0,.141,2.49,2.37,.095,.42,0x162b80);
+      box(-.07,0,.221,2.51,2.39,.144,.43,0x78b9ff,1);
+      box(-.07,0,.291,2.405,2.286,.114,.389,0x3b71fc,8);
+      for(let j=0;j<4;j++) box(1.174,-.52+j*.13,-.12,.324,.063,.023,.028,0x112472,0,0,'x');
+      box(-.66,1.183,-.11,.67,.36,.08,.084,0x15216a,0,0,'y');
+      group=52;
+      box(-.66,1.235,-.11,.515,.28,.113,.075,0x62edff,1,0,'y');
+      group=50;
+      for(const x of [-1,1]) for(const y of [-1,1]){
+        const a=-.07+x*.91,b=y*.855;
+        box(a-x*.182,b,.369,.466,.123,.05,.055,0x1744b2);
+        box(a,b-y*.18,.373,.123,.46,.053,.055,0x1744b2);
+        box(a-x*.182,b,.421,.482,.127,.11,.061,0xf4fbff,4);
+        box(a,b-y*.18,.423,.127,.48,.112,.061,0xf4fbff,4);
+      }
+      group=0;
+      // 符号按桌面应用的 A 字折线制作，右下角的圆点由橘红色图钉代替。
+      for(const [z,dy,c,m] of [[.378,-.039,0x1b41b2,0],[.443,0,0xf8fcff,4]]){
+        box(-.32,.004+dy,z,.196,1.27,.13,.098,c,m,-.439);
+        box(.137,.16+dy,z+.002,.196,.924,.13,.098,c,m,.48);
+        box(.14,-.163+dy,z+.004,.49,.192,.13,.096,c,m);
+      }
+      group=51;
+      // 在局部坐标里旋出金属针、收腰的钉身与高光帽，再将整组倾斜安装。
+      const begin=vertices.length;
+      disc(0,0,.26,.045,.658,0xdce5ff,2);
+      disc(0,0,.596,.294,.12,0xd12f14);
+      disc(0,0,.65,.28,.089,0xff582e,1);
+      disc(0,0,.81,.15,.345,0xf6361d,1);
+      disc(0,0,.98,.194,.096,0xe5351c);
+      disc(0,0,1.062,.252,.157,0xff5839,1);
+      orb(0,0,1.127,.217,.217,.045,0xff7654,1);
+      const a=.663,b=1.194;
+      for(let i=begin;i<vertices.length;i+=11){
+        for(const j of [i,i+3]){
+          const u=vertices[j],v=vertices[j+1],w=vertices[j+2];
+          const x=u*cos(b)+w*sin(b);
+          vertices[j]=x*cos(a)-v*sin(a)+(i===j?.394:0);
+          vertices[j+1]=x*sin(a)+v*cos(a)-(i===j?.535:0);
+          vertices[j+2]=w*cos(b)-u*sin(b)+(i===j?.344:0);
+        }
+      }
+      group=0;
+      return [.38,.25,.14,1.84];
+    },
     term() {
       group=0;
       box(0,0,-.13,2.48,2.14,.74,.26,0x554099);
@@ -591,7 +653,8 @@
     face.classList.add('interactive');
     face.tabIndex = 0;
     face.setAttribute('role','group');
-    face.setAttribute('aria-label', 'Az-' + card.dataset.p + ' 三维模型，可拖动或用方向键旋转，回车复位');
+    const label=card.dataset.p==='screen'?'Az-Screen':'Az-'+card.dataset.p;
+    face.setAttribute('aria-label', label+' 三维模型，可拖动或用方向键旋转，回车复位');
     face.addEventListener('pointerdown', e => {
       if (!e.isPrimary || e.button !== 0) return;
       face.setPointerCapture(e.pointerId);
