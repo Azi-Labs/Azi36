@@ -210,7 +210,7 @@ for (const f of ['robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/img/
 if (process.argv.includes('--write-sitemap')) {
   const urls = PAGES.filter(p => p[2]).map(p => `  <url><loc>${SITE}${p[2]}</loc></url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<!-- 由 tools/check.mjs --write-sitemap 生成，别手改 -->\n` +
+    `<!-- 由 tools/check.mjs 自动生成，请勿手动编辑 -->\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml);
   console.log(`已写入 sitemap.xml（${urls.length} 条）`);
