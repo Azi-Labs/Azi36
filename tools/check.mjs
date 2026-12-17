@@ -112,6 +112,19 @@ for (const [file, rel, canon] of PAGES) {
     const desc = (s.match(/name="description" content="([^"]+)"/) || [])[1];
     const ogDesc = (s.match(/property="og:description" content="([^"]+)"/) || [])[1];
     if (desc && ogDesc && desc !== ogDesc) fail(file, 'description 和 og:description 不一致');
+
+    // 首页保留原有地址，频道和内容页按规范网址的末段取图。
+    const card = canon === '/' ? 'assets/img/og.png' : `assets/img/share/${path.posix.basename(canon, '.html')}.jpg`;
+    const image = live.match(/property="og:image" content="([^"]+)"/)?.[1];
+    const alt = live.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+    if (image?.split('?')[0] !== `${SITE}/${card}`) fail(file, `分享图应使用 ${card}`);
+    if (!fs.existsSync(path.join(ROOT, card))) fail(file, `缺分享图 ${card}`);
+    if (!alt?.trim()) fail(file, '分享图缺少替代文字');
+    if (!live.includes('property="og:image:width" content="1200"') ||
+        !live.includes('property="og:image:height" content="630"')) fail(file, '分享图尺寸应标为 1200 × 630');
+    if (!live.includes('name="twitter:card" content="summary_large_image"') ||
+        !live.includes(`name="twitter:image" content="${image}"`) ||
+        !live.includes(`name="twitter:image:alt" content="${alt}"`)) fail(file, 'Twitter 大图或替代文字与分享图不一致');
   }
 
   /* 4. 导航与页脚：五个频道一个都不能少（v1.3 加音乐时 404 页就漏过） */
@@ -208,7 +221,7 @@ for (const [asset, byVer] of Object.entries(versions)) {
 }
 
 /* ---------- 11. 辅助文件 ---------- */
-for (const f of ['robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'assets/img/og.png', 'CNAME', '.nojekyll']) {
+for (const f of ['robots.txt', 'sitemap.xml', 'assets/favicon.svg', 'CNAME', '.nojekyll']) {
   if (!fs.existsSync(path.join(ROOT, f))) problems.push(`缺文件：${f}`);
 }
 

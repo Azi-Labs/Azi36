@@ -1,0 +1,113 @@
+/* 仅用于离线输出 1200 × 630 的链接封面，继承主站的字体、主题和各产品色。 */
+html { scrollbar-gutter: auto; }
+body.cover {
+  --key: var(--accent);
+  --fog: color-mix(in srgb, var(--key) 24%, var(--bg));
+  --paper: color-mix(in srgb, var(--text) 86%, var(--text-2));
+  --display: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --serif: "Noto Serif SC", "Source Han Serif CN", serif;
+  --lift: drop-shadow(0 25px 20px color-mix(in srgb, var(--bg) 50%, transparent));
+  width: 1200px;
+  height: 630px;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 56% 88% at 76% 44%, var(--fog), transparent 94%), var(--bg);
+  font-family: var(--display);
+}
+body.cover::before, body.cover::after { content: none; }
+.cover *, .cover *::before, .cover *::after { animation: none; transition: none; }
+.texture, .scene, .scene::after { position: absolute; inset: 0; }
+.texture {
+  background: radial-gradient(circle, var(--key) 1.35px, transparent 1.65px) 0 0 / 26px 26px;
+  mask-image: radial-gradient(ellipse 49% 85% at 80% 49%, var(--bg), transparent);
+  opacity: .32;
+}
+.signature {
+  position: absolute;
+  left: 72px;
+  top: 67px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 36px;
+  letter-spacing: -.035em;
+}
+.signature svg { width: 60px; height: 60px; }
+.signature span { display: flex; align-items: center; gap: 19px; font-size: 27px; font-weight: 580; color: var(--key); }
+.signature span::before { content: ""; width: 2px; height: 26px; transform: skew(-18deg); background: currentColor; opacity: .65; margin-left: 5px; }
+.copy { position: absolute; top: 54%; left: 72px; transform: translateY(-50%); white-space: nowrap; }
+.title { margin-left: -.04em; font-size: 119px; line-height: 1.14; font-weight: 880; letter-spacing: -.035em; }
+.line { margin-top: 36px; font-size: 35px; font-weight: 500; color: var(--paper); letter-spacing: .01em; }
+.subject { font-size: 58px; font-weight: 760; letter-spacing: .02em; line-height: 1.28; margin-top: 12px; color: var(--key); }
+.subject + .line { font-size: 31px; margin-top: 28px; }
+.visual { position: absolute; left: 74%; top: 50%; transform: translate(-50%,-50%); }
+.visual > img { display: block; width: 510px; filter: var(--lift); }
+
+/* 首页的光标和小电脑 */
+.card-home .signature b { font: 600 31px var(--mono); letter-spacing: -.03em; }
+.card-home .title { font-size: 163px; letter-spacing: -.022em; font-weight: 750; }
+.card-home .title::after { content: ""; display: inline-block; width: .43em; height: .085em; margin-left: .09em; background: var(--key); }
+.card-home .line { font-size: 34px; margin-top: 23px; }
+.card-home .visual { left: 73%; }
+.card-home .visual > img { width: 788px; filter: none; }
+
+/* 手记与教程 */
+.journal .texture {
+  background: repeating-linear-gradient(-8deg, transparent 0 40px, var(--key) 41px, transparent 42px);
+  opacity: .21;
+}
+.journal .title, .journal .subject { font-family: var(--serif); }
+.card-blog .title { font-size: 148px; letter-spacing: .055em; }
+.card-blog .line { color: var(--key); font-size: 42px; }
+.card-blog .visual > img { width: 475px; }
+.story .title { font-family: var(--display); font-size: 94px; font-weight: 730; }
+.story .subject { font-size: 65px; }
+.card-github-pages .visual > img { width: 528px; }
+.card-github-pages .visual { left: 75%; }
+.card-cloudflare-cdn .visual > img { width: 468px; }
+.card-fable .title, .card-fable .subject { font: 900 89px/1.16 var(--serif); }
+.card-fable .visual > img { width: 540px; }
+
+/* 产品集合及单品工程线稿 */
+.card-products .title { font-weight: 730; letter-spacing: -.018em; }
+.card-products .visual { left: 73%; display: grid; grid-template-columns: 255px 255px; transform: translate(-50%,-50%) rotate(-10deg); }
+.card-products .visual > img { width: 316px; margin: -30px; }
+.card-products .visual > img:nth-child(even) { transform: translateY(13px); }
+.cover.product { --key: var(--dk-prod-accent); }
+.product .title { font-size: 126px; letter-spacing: -.024em; font-weight: 730; }
+.product .visual > img { width: 538px; }
+.card-az-im .visual > img { width: 615px; }
+.card-az-design .title { font-size: 111px; }
+.blueprint {
+  width: 684px; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  color: var(--key); opacity: .55; stroke-width: 1.8;
+  mask-image: linear-gradient(90deg, transparent 3%, var(--bg) 22% 87%, transparent 99%);
+}
+.blueprint .thread { stroke-dasharray: 6 8; }
+.blueprint .points { fill: var(--bg); }
+
+/* 游戏按场景构图，给背景里的光源、桌面和月亮留出位置。 */
+.card-games .visual > img { width: 566px; }
+.card-games .title, .card-ghost .title { transform: skew(-7deg); text-shadow: 0 7px var(--play-violet); }
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.scene::after { content: ""; background: linear-gradient(90deg,var(--bg),color-mix(in srgb,var(--bg) 80%,transparent) 32%,transparent 77%); }
+.game .line { font-size: 34px; }
+.cover.card-aim { --key: var(--play-accent); }
+.card-aim .visual { left: 77%; top: 41%; }
+.card-aim .visual > img { width: 345px; transform: rotate(6deg); }
+.card-aim .title { transform: skew(-8deg); text-shadow: 0 6px var(--play-key); }
+.card-ghost .visual { left: 70%; top: 55%; }
+.card-ghost .visual > img { width: 438px; transform: rotate(-12deg); }
+.cover.card-ddz, .cover.card-tgf { --key: var(--game-gold); }
+.card-ddz .title { font: 900 140px/1.2 var(--serif); color: var(--key); }
+.card-ddz .visual { left: 73%; top: 62%; }
+.card-ddz .visual > img { width: 465px; transform: rotate(9deg); }
+.card-tgf .copy > img { width: 617px; display: block; margin-left: -22px; }
+.card-tgf .scene::after { background: linear-gradient(90deg,var(--bg),color-mix(in srgb,var(--bg) 70%,transparent) 37%,transparent 76%); }
+
+/* 电台沿用音乐页的唱机，唱片中心是站标。 */
+.card-music .visual { left: 72.5%; }
+.card-music .deck { width: 528px; transform: rotate(-10deg); --angle: 26deg; --plate: var(--radio-metal); --radio-print: var(--radio-slate); }
+.card-music .title { font-size: 105px; }
+.card-music .line { color: var(--key); }
