@@ -1,45 +1,80 @@
-/* 共用的截图演示。界面跟随宿主页面的字体、主题与间距。 */
+/* Az-Screen 的贴图演示共用主站控件、色彩与阴影。 */
+.shot-example {
+  position: relative;
+  width: min(100%,640px);
+  min-width: 0;
+  padding-bottom: 42px;
+}
 .az-demo {
-  width:100%; min-width:0; text-align:left; position:relative;
-  background:var(--surface); color:var(--text); overflow:hidden;
-  border:1px solid var(--border); border-radius:var(--radius-panel); box-shadow:var(--shadow-float);
+  position: relative; padding: 6px; color: var(--text-2); text-align: left;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-display);
+  box-shadow: var(--studio-stage), var(--shadow-card);
 }
-.az-demo [hidden] { display:none !important; }
-.az-demo button {
-  display:inline-flex; align-items:center; justify-content:center; gap:6px;
-  margin:0; border:0; background:none; color:var(--text-2); font:inherit;
-  cursor:pointer; border-radius:var(--radius); padding:0; line-height:1;
+.az-demo button, #demo-replay {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; border-radius: var(--radius); line-height: 1;
+  transition: color .2s, background-color .2s;
 }
-.az-demo button:focus-visible, .az-demo canvas:focus-visible { outline:2px solid var(--prod-accent); outline-offset:-3px; }
-.az-demo button:hover { background:var(--bg-hover); color:var(--text); }
-.az-demo button:disabled { opacity:.38; cursor:default; }
-.az-demo button[aria-pressed="true"] { background:color-mix(in srgb,var(--prod-accent) 15%,transparent); color:var(--prod-accent); }
-.az-demo svg { width:19px; height:19px; flex:none; }
-.az-demo .shot-tools { display:flex; gap:4px; align-items:center; padding:8px 12px; font-size:13px; }
-.shot-tools button { height:36px; min-width:36px; }
-.shot-tools output { margin-left:auto; color:var(--muted); font:12px var(--mono); white-space:nowrap; }
-.shot-tools .stick { margin-left:7px; padding:0 12px; font-weight:600; color:var(--bg); background:var(--prod-accent); }
-.shot-tools .stick:hover { background:var(--prod-accent); color:var(--bg); filter:brightness(1.08); }
-.az-demo .shot-frame { position:relative; aspect-ratio: 960 / 570; isolation:isolate; }
-.shot-frame canvas { display:block; width:100%; height:auto; user-select:none; touch-action:none; outline-offset:-4px; }
-.shot-frame > canvas { cursor:crosshair; }
-.shot-frame .float-shot {
-  position:absolute; z-index:1; min-width:44px; min-height:44px; overflow:hidden; background:var(--bg);
-  border:2px solid white; border-radius:var(--radius); box-shadow:0 10px 33px #101a426b;
+#demo-replay {
+  position: absolute; bottom: 0; right: 6px;
+  color: var(--brand); font-size: 13px; font-weight: 560; min-height: 40px;
 }
-.float-shot canvas { height:100%; object-fit:contain; cursor:grab; }
-.float-shot canvas:active { cursor:grabbing; }
-.az-demo .float-shot button { position:absolute; right:4px; top:4px; width:25px; height:25px; border-radius:50%; color:white; background:#101939b8; }
-.az-demo .float-shot button:hover { background:#101939; color:white; }
-.az-demo .float-shot svg { width:15px; height:15px; }
-.az-demo .hint { color:var(--muted); font-size:13px; margin:0; padding:11px 15px; line-height:1.55; text-align:center; }
-@media (max-width:570px) {
-  .az-demo .shot-tools { gap:1px; padding:6px; }
-  .shot-tools button { height:34px; min-width:31px; }
-  .shot-tools .stick { margin-left:auto; padding:0 9px; }
-  .shot-tools output { display:none; }
-  .az-demo .hint { font-size:12px; padding:9px; }
+#demo-replay:hover { text-decoration: underline; text-underline-offset: 4px; }
+.az-demo button:focus-visible, .az-demo canvas:focus-visible { outline-offset: -3px; }
+.az-demo button:enabled:hover { background: var(--bg-hover); color: var(--text); }
+.az-demo button:disabled { opacity: .38; cursor: default; }
+.az-demo:not([data-playing]) button[aria-pressed="true"],
+.shot-tools[data-step="crop"] [data-tool="crop"],
+.shot-tools[data-step="number"] [data-tool="number"],
+.shot-tools[data-step="arrow"] [data-tool="arrow"] { background: var(--brand-light); color: var(--brand); }
+.az-demo svg {
+  width: 20px; height: 20px; stroke: currentColor;
+  stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; fill: none;
+  transition: transform .2s var(--ease);
 }
-@media (max-width:355px) {
-  .shot-tools .stick { font-size:0; gap:0; }
+.az-demo button:enabled:hover svg { transform: translateY(-1px); }
+.az-demo button:enabled:active svg { transform: scale(.86); }
+.shot-tools { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 2px 3px; }
+.shot-tools button { height: 40px; min-width: 40px; font-size: 14px; }
+.shot-tools .stick { margin-left: 12px; padding: 0 15px; font-weight: 600; }
+.shot-tools .stick, .shot-tools button.stick:enabled:hover { background: var(--grad-brand); color: var(--prism-glass); }
+.shot-frame { position: relative; aspect-ratio: 960 / 570; isolation: isolate; border-radius: var(--radius-panel); overflow: hidden; }
+.shot-frame canvas { display: block; width: 100%; height: auto; user-select: none; touch-action: none; }
+.shot-frame > canvas { cursor: crosshair; }
+.shot-frame canvas:focus-visible { outline-color: var(--studio-paper); }
+.shot-frame output, .az-demo .float-shot button {
+  position: absolute; background: color-mix(in srgb,var(--studio-night) 77%,transparent); color: var(--studio-paper);
+}
+.shot-frame output {
+  font: 550 12px/1.5 var(--mono); padding: 3px 8px; border-radius: var(--radius);
+  pointer-events: none; transform: translateY(calc(-100% - 6px));
+}
+.float-shot {
+  position: absolute; min-width: 52px; min-height: 52px; background: var(--surface);
+  border: 3px solid var(--studio-paper); border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+}
+.float-shot[inert] { pointer-events: none; }
+.float-shot canvas { height: 100%; object-fit: contain; cursor: grab; border-radius: var(--radius); }
+.float-shot canvas:active { cursor: grabbing; }
+.az-demo .float-shot button { right: 4px; top: 4px; width: 32px; height: 32px; border-radius: 50%; }
+.az-demo .float-shot button:hover { background: var(--studio-night); color: var(--studio-paper); }
+.az-demo .float-shot svg { width: 16px; height: 16px; }
+.az-demo .hint { font-size: 13px; padding: 3px 8px 7px; line-height: 1.55; text-align: center; }
+.az-demo[data-playing] .shot-frame::before {
+  content: ""; position: absolute; inset: auto 0 0; height: 3px; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg,var(--prism-indigo),var(--prism-ice) 94%,var(--prism-glass));
+  transform: scaleX(var(--progress,0)); transform-origin: left;
+}
+@media (max-width: 490px) {
+  .shot-tools { padding: 6px 0 0; gap: 1px; justify-content: space-evenly; }
+  .shot-tools button { min-width: 0; width: calc((100% - 75px)/6); }
+  .az-demo svg { width: 18px; height: 18px; }
+  .shot-tools .stick { margin-left: 0; padding: 0 7px; height: 37px; width: auto; font-size: 13px; }
+  .shot-frame output { font-size: 10px; padding: 1px 5px; transform: translateY(calc(-100% - 3px)); }
+  .az-demo .hint { font-size: 12px; padding: 4px 2px; }
+}
+@media (max-width: 355px) {
+  .shot-tools .stick { font-size: 0; gap: 0; }
+  .shot-tools button { width: calc((100% - 39px)/6); }
 }

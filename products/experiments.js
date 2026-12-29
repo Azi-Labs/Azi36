@@ -303,7 +303,7 @@
       original = img;
       source.src = url;
       preview.hidden = true;
-      name = (file.name || 'night-market').replace(/\.[^.]*$/,'');
+      name = (file.name || 'alpenglow').replace(/\.[^.]*$/,'');
       size = file.size;
       quality.disabled = false;
       convert();
@@ -320,11 +320,20 @@
       demo.classList.remove('drag');
       load(e.dataTransfer.files[0]);
     };
-    fetch(source.src).then(r => {
-      if (!r.ok) throw new Error();
-      return r.blob();
-    }).then(blob => { if (!loading) load(blob); }).catch(() => {
-      if (!loading) result.textContent = '可选择一张自己的图片开始试压。';
+    // 与 Az-im 使用同一幅插画，先得到 PNG 静帧，再与用户选图走同一套压缩流程。
+    source.decode().then(() => {
+      if (loading) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = source.naturalWidth;
+      canvas.height = source.naturalHeight;
+      canvas.getContext('2d').drawImage(source, 0, 0);
+      canvas.toBlob(blob => {
+        if (loading) return;
+        if (blob) load(blob);
+        else result.textContent = '可选择自己的图片开始试压。';
+      }, 'image/png');
+    }).catch(() => {
+      if (!loading) result.textContent = '可选择自己的图片开始试压。';
     });
   }
 

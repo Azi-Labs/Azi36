@@ -165,6 +165,12 @@ for (const [file, rel, canon] of PAGES) {
     }
   }
 
+  if (file === 'index.html' || file.startsWith('products/')) {
+    if (live.includes('assets/models.js') || /assets\/img\/(?:desk|im-layers|screen|term|chain|design)\.webp/.test(live)) {
+      fail(file, '首页和产品页需要使用新版产品图标，请检查旧模型或旧图片');
+    }
+  }
+
   /* 8. 占位文案 */
   for (const ph of PLACEHOLDERS) if (s.includes(ph)) fail(file, `还留着占位文案「${ph}」`);
 
@@ -179,6 +185,31 @@ for (const [file, rel, canon] of PAGES) {
     if (actual && Number(claimed) !== actual) {
       fail(file, `「${title.trim()}」计数写着 ${claimed}，实际有 ${actual} 条`);
     }
+  }
+}
+
+/* 产品要与对应站点使用同一款图标。旧模型会在加载后把静态图替换掉。 */
+{
+  const ids = PAGES.map(([file]) => file.match(/^products\/az-([\w-]+)\.html$/)?.[1]).filter(Boolean);
+  const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const verify = (file, html, id) => {
+    if (!html.includes(`assets/img/icons/${id}.webp`)) fail(file, `${id} 缺应用图标`);
+    if (!html.includes(`href="https://${id}.azi36.com/`)) fail(file, `${id} 缺产品站入口`);
+  };
+  for (const [file, expected] of [['index.html', 3], ['products/index.html', ids.length]]) {
+    const html = read(file);
+    const seen = new Set();
+    for (const [card, id] of html.matchAll(/<article\b[^>]*data-p="([\w-]+)"[^>]*>[\s\S]*?<\/article>/g)) {
+      if (!ids.includes(id) || seen.has(id)) fail(file, `产品未登记或重复出现：${id}`);
+      seen.add(id);
+      verify(file, card, id);
+      if (file === 'products/index.html' && !card.includes(`href="az-${id}.html"`)) fail(file, `${id} 缺站内详情入口`);
+    }
+    if (seen.size !== expected) fail(file, `应展示 ${expected} 件产品，实际有 ${seen.size} 件`);
+  }
+  for (const id of ids) {
+    const file = `products/az-${id}.html`;
+    verify(file, read(file), id);
   }
 }
 

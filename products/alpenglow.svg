@@ -1,0 +1,192 @@
+<svg id="motion" xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040">
+  <title>晚霞下的雪峰与湖面</title>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #motion:target .clouds { animation: clouds 17s ease-in-out infinite alternate }
+      #motion:target .light { animation: breathe 5.4s ease-in-out infinite alternate }
+      #motion:target .stars { animation: glint 3s ease-in-out infinite alternate }
+      #motion:target .birds { animation: traverse 18s -5.5s linear infinite }
+      #motion:target .wings { transform-origin: center; transform-box: fill-box; animation: flap 2.6s ease-in-out infinite }
+      #motion:target .waves { animation: ripple 4s ease-in-out infinite alternate }
+      #motion:target .traces { animation: ripple 3.2s -2s ease-in-out infinite alternate-reverse }
+      #motion:target .sail { animation: sail 14s ease-in-out infinite alternate }
+      #motion:target .hull { animation: bob 3.2s ease-in-out infinite alternate }
+      #motion:target .shooting { animation: shooting 9s -1s ease-in-out infinite }
+      @keyframes clouds { from { transform: translateX(-24px) } to { transform: translateX(32px) } }
+      @keyframes breathe { from { opacity: .4 } to { opacity: 1 } }
+      @keyframes glint { 0%, 24% { opacity: .45 } 46%, 100% { opacity: 1 } }
+      @keyframes traverse {
+        0% { transform: translate(-240px, 50px); opacity: 0 }
+        12%, 82% { opacity: 1 }
+        50% { transform: translate(98px, -47px) }
+        100% { transform: translate(470px, -120px); opacity: 0 }
+      }
+      @keyframes flap {
+        0%, 67%, 100% { transform: scaleY(1) }
+        76%, 93% { transform: scaleY(-.48) }
+        85% { transform: scaleY(.98) }
+      }
+      @keyframes ripple {
+        from { transform: translate(-12px,-2px); opacity: .44 }
+        to { transform: translate(17px,5px); opacity: 1 }
+      }
+      @keyframes sail { from { transform: translateX(22px) } to { transform: translateX(-121px) } }
+      @keyframes bob { from { transform: translateY(-2px) rotate(-3deg) } to { transform: translateY(3px) rotate(3deg) } }
+      @keyframes shooting {
+        0%, 12%, 100% { opacity: 0 }
+        1% { transform: translate(170px,-56px) }
+        6% { opacity: 1 }
+        12% { transform: translate(-238px,80px) }
+      }
+    }
+  </style>
+  <defs>
+    <radialGradient id="halo">
+      <stop offset=".31" stop-color="#fffadc" stop-opacity=".76"/>
+      <stop offset=".62" stop-color="#ffd996" stop-opacity=".29"/>
+      <stop offset="1" stop-color="#fffed7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sky" x2=".1" y2=".62">
+      <stop stop-color="#2946db"/>
+      <stop offset=".34" stop-color="#5f8bff"/>
+      <stop offset=".69" stop-color="#b39bff"/>
+      <stop offset="1" stop-color="#ffd5e7"/>
+    </linearGradient>
+    <radialGradient id="dusk">
+      <stop stop-color="#fffabe"/>
+      <stop offset=".24" stop-color="#ffb780" stop-opacity=".94"/>
+      <stop offset=".52" stop-color="#ff8fa7" stop-opacity=".73"/>
+      <stop offset="1" stop-color="#fd68b8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fffbd0"/>
+      <stop offset=".57" stop-color="#ffda59"/>
+      <stop offset="1" stop-color="#ff8045"/>
+    </linearGradient>
+    <linearGradient id="ice" x1=".48" y1="0" x2=".24" y2=".9">
+      <stop stop-color="#62efff"/>
+      <stop offset=".32" stop-color="#3489ff"/>
+      <stop offset=".72" stop-color="#4852de"/>
+      <stop offset="1" stop-color="#5734b1"/>
+    </linearGradient>
+    <linearGradient id="snow" x1=".43" y1="0" x2=".52" y2=".85">
+      <stop stop-color="#fff6e7"/>
+      <stop offset=".56" stop-color="#ffc4ce"/>
+      <stop offset="1" stop-color="#c883ec"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="1" x2=".25" y1="0" y2="1">
+      <stop stop-color="#9f6dff"/>
+      <stop offset=".48" stop-color="#7243e8"/>
+      <stop offset="1" stop-color="#4134b6"/>
+    </linearGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#fff2c7" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffcdeb" stop-opacity=".76"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".03" y2="1">
+      <stop stop-color="#f6b8ff"/>
+      <stop offset=".23" stop-color="#a98af9"/>
+      <stop offset=".65" stop-color="#556bef"/>
+      <stop offset="1" stop-color="#272e98"/>
+    </linearGradient>
+    <linearGradient id="glitter" x2="0" y2="1">
+      <stop stop-color="#ffffbc"/>
+      <stop offset=".35" stop-color="#ff9a81"/>
+      <stop offset="1" stop-color="#ff66c3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cove" x1=".55" y1="0" x2=".33" y2=".96">
+      <stop stop-color="#3d31a3"/>
+      <stop offset=".6" stop-color="#292378"/>
+      <stop offset="1" stop-color="#211e65"/>
+    </linearGradient>
+    <path id="pine" d="m0-112-10 31 6-3-11 24 8-3-14 25 11-3-18 29 25-6v18h6v-18l24 5-15-27 10 3-14-27 8 4L5-84l5 2Z"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(0 7) scale(.72)"/>
+      <use href="#pine" x="26"/>
+      <use href="#pine" transform="translate(46 1) scale(.63)"/>
+      <use href="#pine" transform="translate(68 15) scale(.81)"/>
+      <use href="#pine" transform="translate(93 19) scale(.49)"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="1040" fill="url(#sky)"/>
+  <ellipse cx="1150" cy="413" rx="796" ry="539" fill="url(#dusk)"/>
+  <g class="stars" fill="#fff" opacity=".65">
+    <circle cx="301" cy="146" r="2.3"/>
+    <circle cx="370" cy="82" r="1.5"/>
+    <circle cx="681" cy="122" r="2.4"/>
+    <circle cx="743" cy="63" r="1.5"/>
+    <circle cx="948" cy="206" r="2"/>
+    <circle cx="1518" cy="160" r="2.3"/>
+    <circle cx="1381" cy="209" r="2"/>
+    <path d="M554 90q2 15 11 16-10 2-11 15-2-13-11-15 9-2 11-16M802 209q1 11 8 12-7 1-8 11-1-10-8-11 7-1 8-12"/>
+    <path class="shooting" d="m417 182 188-63-173 61Z" opacity=".63"/>
+  </g>
+  <g class="clouds" fill="#ffebef">
+    <path opacity=".64" d="M0 180q46 4 78 28h38q16 1 24 12h84l55 8H0Zm118 72h176l-23 5H133Z"/>
+    <path opacity=".52" d="M1600 212q-59 1-88 24h-47l-9 9h-104l-30 6h278Z"/>
+    <path opacity=".45" d="M600 292h107l24-8h48l12 3h62l21 7H646Z"/>
+  </g>
+  <g class="light">
+    <circle cx="1132" cy="318" r="354" fill="url(#halo)"/>
+    <g fill="none" stroke="#ffebc2" stroke-width="2">
+      <circle cx="1132" cy="318" r="149" opacity=".4"/>
+      <circle cx="1132" cy="318" r="177" opacity=".25"/>
+    </g>
+  </g>
+  <circle cx="1132" cy="318" r="120" fill="url(#sun)" stroke="#ffffdb" stroke-width="3"/>
+  <path fill="#ffedd3" opacity=".73" d="M1158 329h90q23-14 58-8l32 9h97l21 5h-320Zm-219 53h75l35-7h39l28 7h58l-25 3H906Z"/>
+  <g class="birds" fill="#664699">
+    <path class="wings" d="M850 277q14-4 23 4 9-10 30-9-21 5-30 16-9-9-23-11"/>
+    <path class="wings" style="animation-delay:-.18s" d="M908 257q11-3 17 1 8-8 19-7-14 4-19 12-5-5-17-6"/>
+    <path class="wings" style="animation-delay:-.55s" d="M854 324q10-4 17-1 6-7 19-8-13 4-18 13-9-6-17-4"/>
+  </g>
+
+  <path fill="#c589ef" d="m0 509 120-102 152 43 164-78 201 120 119-66 54 14 86-49 98 56 34-7 45 24 44-8 83 28 96-104 61 19 91-73 152 88v239H0Z"/>
+  <path fill="url(#ice)" d="m0 407 82-57 101 36 62-39 29 6 148-142q12-12 24 0l122 117 35 11 75 66 47-21 109 74 47 7 140 113 92 48H0Z"/>
+  <path fill="#a3f2ff" d="m91 454 154-107 29 6 148-142 11-4-81 114 4-23-59 77 8-27-37 36-14-8-43 38 14-24Z"/>
+  <path fill="url(#snow)" d="m431 206 17 7 120 115 35 11 75 66 47-21 109 74 47 7 140 113-121-80-88-11-87-88 23 38-57-12-9 21-95-92 25 44-62-47-51-79 7 51-42-24-16 16 24-68Z"/>
+  <path fill="#3757db" d="m0 521 206-89 66 24 159-147-82 144 29-11-68 98 125-50 85-114 57 69 49 18 63 102 88-57 135 76 117 32H0Z"/>
+  <path fill="url(#ridge)" d="m1600 279-45 23-96 96-60-30-106 86-33 5-67 52-35-16-99 26-59 55-47 12-159 38h806Z"/>
+  <path fill="#ffbfcd" d="m1600 279-45 23-96 96-60-30-106 86-33 5-67 52 83-39 19 2 74-53 25-40 63 37 36-18-19 35 126-127Z"/>
+  <path fill="url(#haze)" d="M0 468h1600v154H0Z"/>
+  <path fill="#6546cf" d="m1600 421-96 58-39-3-90 51-95 16-137 58-134 11h591Z"/>
+  <path fill="#6548ce" d="m0 415 134 49 96 2 93 49 164-77 137 78 108-11 99 57 69 16 98 37H0Z"/>
+
+  <path fill="url(#water)" d="M0 610h1600v430H0Z"/>
+  <path fill="#7451e3" opacity=".67" d="m1600 610-458 2 125 19-34 4 156 29-72 7 283 71Z"/>
+  <path fill="url(#glitter)" d="M1054 611h147l-41 8 35 6-50 6 76 8-105 13 79 9-40 9 116 12-174 13 126 15-39 6 64 14-137 11 168 34-181 23 117 40-201 4 47-35-122-36 122-35-70-11 108-15-103-12 62-14-47-16 96-17-43-4 40-12-29-4 17-4Z"/>
+  <path class="waves" fill="none" stroke="#fff2ca" stroke-width="4" stroke-linecap="round" opacity=".82" d="M954 611h326m-234 12h83m-24 11h95m-81 12h35m-87 12h76m21 16h40m-92 16h45m-91 19h138m-27 21h35m-118 5h49m-82 25h44m-31 30h98"/>
+  <path class="traces" fill="none" stroke="#dfc9ff" stroke-width="3" stroke-linecap="round" opacity=".52" d="M835 649h171m247 2h70m-37 28h149m-178 23h63m-335 19h68m168 22h182m-461 17h65m281 17h104"/>
+  <g class="sail">
+    <g transform="translate(1290 682)">
+      <g class="hull">
+        <path fill="#482c91" d="M-33-6h69L21 2h-41ZM2-75h3v71H2Z"/>
+        <path fill="#fff7dc" d="M-27-13 0-73v60ZM7-59l22 46H7Z"/>
+      </g>
+      <path fill="#fff2d7" d="M-21 8h38l-27 4 29 5-27 6 15 5-8 4-13-13 4-5Z" opacity=".55"/>
+    </g>
+  </g>
+
+  <path fill="#4634b8" d="M0 412q105 17 166 70l82 20 114 71 128-35 96 9 143 56 83 15 65 1 46 21H0Z"/>
+  <g fill="url(#cove)"><path d="M0 434q185 91 338 136l210 52 127 79 106 12 158 72 126 28 35 62 139-11 361-95v271H0Z"/></g>
+  <path fill="#3c2b9d" d="m1600 560-107 55-171 26h278Z"/>
+  <g fill="#372582">
+    <use href="#grove" transform="translate(1595 712) scale(-1.4 1.4)"/>
+    <use href="#grove" transform="translate(1490 721) scale(-.73 .73)"/>
+    <use href="#grove" transform="translate(1418 739) scale(-.45 .45)"/>
+    <path d="m1600 665-113 20-70 32-77 27-82 8 62 13h280Z"/>
+  </g>
+  <g fill="#201c67">
+    <use href="#grove" transform="translate(28 606) scale(1.9)"/>
+    <use href="#grove" transform="translate(196 632) scale(1.25)"/>
+    <use href="#grove" transform="translate(304 656) scale(.86)"/>
+    <use href="#grove" transform="translate(414 720) scale(.79)"/>
+    <use href="#grove" transform="translate(495 734) scale(.45)"/>
+    <path d="M0 518q189 97 356 119l136 76 88 39 128 24 129 102 91 55 189 107H0Z"/>
+    <use href="#grove" transform="translate(1560 878) scale(-1.57 1.57)"/>
+    <use href="#grove" transform="translate(1436 905) scale(-1.26 1.26)"/>
+    <use href="#grove" transform="translate(1346 924) scale(-.76 .76)"/>
+    <path d="m1600 789-100 60-74 23-116 27-111 59-73 24-184 58h658Z"/>
+  </g>
+</svg>

@@ -44,13 +44,25 @@ body.cover::before, body.cover::after { content: none; }
 .visual { position: absolute; left: 74%; top: 50%; transform: translate(-50%,-50%); }
 .visual > img { display: block; width: 510px; filter: var(--lift); }
 
-/* 首页的光标和小电脑 */
+/* 首页使用网站的同一枚青蓝折带与暖色光点。 */
+.card-home.cover {
+  background: radial-gradient(ellipse 48% 70% at 78% 53%, var(--dark-blob-b), transparent), var(--bg);
+}
 .card-home .signature b { font: 600 31px var(--mono); letter-spacing: -.03em; }
-.card-home .title { font-size: 163px; letter-spacing: -.022em; font-weight: 750; }
-.card-home .title::after { content: ""; display: inline-block; width: .43em; height: .085em; margin-left: .09em; background: var(--key); }
-.card-home .line { font-size: 34px; margin-top: 23px; }
-.card-home .visual { left: 73%; }
-.card-home .visual > img { width: 788px; filter: none; }
+.card-home .title { font-size: 154px; letter-spacing: -.039em; font-weight: 760; }
+.card-home .title::after {
+  content: ""; display: inline-block; width: .14em; height: .14em; margin-left: .07em; border-radius: 50%;
+  background: radial-gradient(circle at 34% 22%, var(--prism-gold), var(--sun) 46%, var(--prism-flame) 90%);
+}
+.card-home .line { font-size: 30px; margin-top: 23px; }
+.card-home .visual { left: 75%; }
+.card-home .visual > img { position: relative; width: 551px; filter: none; }
+.card-home .visual > svg { position: absolute; top: -15%; left: -58%; opacity: .7; }
+.card-home .texture {
+  background: radial-gradient(ellipse 23% 3% at 75% 85%, var(--prism-blue), transparent);
+  mask-image: none;
+}
+
 
 /* 手记与教程 */
 .journal .texture {

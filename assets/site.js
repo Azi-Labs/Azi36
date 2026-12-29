@@ -74,11 +74,11 @@
      自动作用于 main 的直接子元素和所有卡片，
      同一网格里的卡片会依次错开出现 */
   const targets = [];
-  document.querySelectorAll('main > :not(.card-grid, .desk-intro, .showcase, .prod-grid, .posts)').forEach(el => {
+  document.querySelectorAll('main > :not(.card-grid, .hero, .showcase, .posts)').forEach(el => {
     if (el.matches('.page-desc')) el.style.setProperty('--d','90ms');
     targets.push(el);
   });
-  document.querySelectorAll('.card-grid, .prod-grid, .showcase, .posts').forEach(group => {
+  document.querySelectorAll('.card-grid, .showcase, .posts').forEach(group => {
     [...group.children].forEach((el,i) => {
       el.style.setProperty('--d', (i%4)*75+'ms');
       targets.push(el);
@@ -95,7 +95,7 @@
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0 });
+    }, { rootMargin: '0px 0px 90px', threshold: 0 });
     belowFold.forEach(el => {
       el.classList.add('reveal');
       io.observe(el);
@@ -187,8 +187,9 @@
       prodStats.forEach(el => {
         const s = d && d[el.dataset.site];
         if (!s || typeof s.visits !== 'number') return;
-        // 对外的说法：累计 N 人使用 M 次（「访问 / 访客」是后台口径，别露出来）
-        el.innerHTML = '累计 <b>' + (s.visitors || 0).toLocaleString() + '</b> 人使用 <b>' + s.visits.toLocaleString() + '</b> 次';
+        // 产品站记录的是访问，不能据此推算工具的实际使用次数。
+        el.textContent = (typeof s.visitors === 'number' ? s.visitors.toLocaleString() + ' 位访客 · ' : '')
+          + s.visits.toLocaleString() + ' 次访问';
         el.hidden = false;
       });
     }).catch(() => { /* 后端未就绪时保持隐藏 */ });
@@ -329,63 +330,6 @@
       ],{duration: 560+Math.random()*480,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>pixel.remove();
     }
   };
-
-  // 首屏文字与电脑共享同一条彩蛋信号，重复点击替换当前回应。
-  const greeting = document.querySelector('.welcome-egg');
-  if (greeting) {
-    const title = document.querySelector('.name-badge');
-    const line = document.querySelector('.intro-line');
-    const phrases = [line.textContent,'先让它跑起来，再慢慢打磨。','写累了，听首歌，玩局游戏。'];
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const easing = getComputedStyle(root).getPropertyValue('--ease');
-    let i = 0, timer, swap, pulse;
-    document.addEventListener('azi:signal', () => {
-      if (motion.matches) return;
-      clearTimeout(pulse);
-      document.body.classList.add('signaling');
-      pulse = setTimeout(() => document.body.classList.remove('signaling'), 700);
-    });
-    function typeLine(copy) {
-      clearTimeout(swap);
-      if (motion.matches) { line.textContent = copy; return; }
-      const out = line.animate([{opacity:1},{opacity:0,transform:'translateY(-5px)'}],150);
-      swap = setTimeout(() => {
-        out.cancel();
-        line.textContent = copy;
-        line.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:480,easing});
-      },145);
-    }
-    function cycle() {
-      clearTimeout(timer);
-      if (motion.matches || document.hidden) return;
-      timer = setTimeout(() => {
-        if (line.getBoundingClientRect().bottom>0) typeLine(phrases[++i%phrases.length]);
-        cycle();
-      },5400);
-    }
-    function signal(kind,copy,source) {
-      typeLine(copy);
-      cycle();
-      document.dispatchEvent(new CustomEvent('azi:signal',{detail:kind}));
-      if (!motion.matches) {
-        const r=source.getBoundingClientRect();
-        window.aziConfetti(r.left+r.width*.5,r.top+r.height*.5,14);
-      }
-    }
-    title.addEventListener('click',() => {
-      signal('name','读作「矮子」。哎呦喂，轻点！',title);
-      if (motion.matches) return;
-      title.querySelectorAll('span').forEach((el,n) => el.animate([
-        {transform:'none'},{transform:'translateY(-.16em) rotate(-6deg)',color:'var(--brand)'},{transform:'none'}
-      ],{duration:520,delay:n*48,easing}));
-    });
-    greeting.addEventListener('click',() => {
-      signal('hello','你好呀，欢迎光临我的小站。',greeting);
-    });
-    motion.addEventListener('change',cycle);
-    document.addEventListener('visibilitychange',cycle);
-    cycle();
-  }
 })();
 
 /* ---------- 7. header 彩蛋：换脸徽标 + 头像大爆炸 ---------- */

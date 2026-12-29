@@ -1,0 +1,41 @@
+<svg viewBox="0 0 1160 520" width="1160" height="520" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="silk" x1="0" x2="1">
+      <stop stop-color="#4293ff" stop-opacity="0"/>
+      <stop offset=".27" stop-color="#3a7dff" stop-opacity=".62"/>
+      <stop offset=".49" stop-color="#39e7f7"/>
+      <stop offset=".78" stop-color="#638bff"/>
+      <stop offset=".95" stop-color="#9483ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#9483ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2=".15" y2="1">
+      <stop stop-color="#38bcee" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#0085ff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#5c71ff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fibre" d="M0 210C220 227 240 397 537 374S860 154 1160 171"/>
+    <g id="bundle">
+      <use href="#fibre"/>
+      <use href="#fibre" transform="rotate(1 660 330)"/>
+      <use href="#fibre" transform="rotate(2 660 330)"/>
+      <use href="#fibre" transform="rotate(3 660 330)"/>
+      <use href="#fibre" transform="rotate(4 660 330)"/>
+      <use href="#fibre" transform="rotate(5 660 330)"/>
+    </g>
+  </defs>
+  <g stroke="url(#silk)">
+    <g stroke-width=".78">
+      <use href="#bundle" transform="rotate(-9 764 330)" opacity=".24"/>
+      <use href="#bundle" transform="rotate(-3 764 330)" opacity=".35"/>
+      <use href="#bundle" transform="rotate(3 764 330)" opacity=".56"/>
+      <use href="#bundle" transform="rotate(10 764 330)" opacity=".32"/>
+      <use href="#bundle" transform="rotate(18 764 330)" opacity=".19"/>
+    </g>
+    <use href="#fibre" transform="rotate(-4 760 330)" opacity=".65"/>
+    <use href="#fibre" transform="rotate(7 830 389)" opacity=".75"/>
+    <path d="M60 367C313 414 379 239 526 249C825 268 884 488 1156 201" opacity=".38"/>
+    <path d="M13 352C313 419 372 248 526 259C834 284 874 438 1156 215" opacity=".15"/>
+    <path d="M97 286C407 144 496 526 845 361S1086 293 1160 223" opacity=".43"/>
+  </g>
+  <path d="M70 235C307 108 486 494 815 293S1013 164 1150 110C877 224 834 194 667 290S285 114 70 235Z" opacity=".18" fill="url(#mist)"/>
+</svg>

@@ -25,7 +25,7 @@ const deck = read('music/index.html').match(/<div class="deck"[\s\S]*?<\/svg>\s*
 function product(id, name, line) {
   if (!prints.has(id)) throw new Error(`产品页缺少 ${id} 的线稿`);
   return {
-    theme: 'ch-studio product', section: '产品', id, title: id === 'screen' ? 'Az-Screen' : 'Az-' + id, name, line,
+    theme: 'ch-studio product', section: '产品', id, title: ({screen:'Az-Screen', term:'AzTerm'})[id] ?? 'Az-' + id, name, line,
     art: prints.get(id) + image('icons/' + id)
   };
 }
@@ -34,7 +34,7 @@ const game = (id, title, line) => ({
   scene: image('world-' + id), art: id === 'tgf' ? '' : image('toy-' + id)
 });
 const cards = {
-  home: { title: 'Azi36', line: '写代码，做工具，偶尔写写博客。', art: image('desk') },
+  home: { title: 'Azi36', line: '写代码，做工具，偶尔也做点小游戏。', art: read('assets/img/spectrum.svg') + image('prism') },
   blog: { theme: 'ch-orange journal', title: '博客', line: '建站笔记与开发日记', art: image('notebook') },
   'github-pages': {
     theme: 'ch-orange journal story', section: '博客', title: 'GitHub Pages',
