@@ -22,11 +22,11 @@ const deck = read('music/index.html').match(/<div class="deck"[\s\S]*?<\/svg>\s*
   .replace('class="deck"', 'class="deck engaged"')
   .replace('id="coverBox">', 'id="coverBox">' + badge);
 
-function product(id, name, line, art) {
+function product(id, name, line) {
   if (!prints.has(id)) throw new Error(`产品页缺少 ${id} 的线稿`);
   return {
     theme: 'ch-studio product', section: '产品', id, title: id === 'screen' ? 'Az-Screen' : 'Az-' + id, name, line,
-    art: prints.get(id) + image(art)
+    art: prints.get(id) + image('icons/' + id)
   };
 }
 const game = (id, title, line) => ({
@@ -50,13 +50,13 @@ const cards = {
   },
   products: {
     title: 'Az 系列', line: '开源工具与交互实验',
-    art: ['im-layers', 'term', 'design', 'chain', 'screen'].map(image).join('')
+    art: ['im', 'term', 'design', 'chain', 'screen'].map(id => image('icons/' + id)).join('')
   },
-  'az-im': product('im', '图像处理', '在本机批量压缩、转格式、抠图', 'im-layers'),
-  'az-term': product('term', 'SSH 终端', '连接服务器、传文件、建隧道', 'term'),
-  'az-screen': product('screen', '截图与贴图', '圈出重点，贴在桌面上对照', 'screen'),
-  'az-design': product('design', '配色与排版', '从一个主色生成深浅两套配色', 'design'),
-  'az-chain': product('chain', '链上实验室', '动手做 44 个区块链实验', 'chain'),
+  'az-im': product('im', '图像处理', '在本机批量压缩、转格式、抠图'),
+  'az-term': product('term', 'SSH 终端', '连接服务器、传文件、建隧道'),
+  'az-screen': product('screen', '截图与贴图', '圈出重点，贴在桌面上对照'),
+  'az-design': product('design', '配色与排版', '从一个主色生成深浅两套配色'),
+  'az-chain': product('chain', '链上实验室', '动手做 44 个区块链实验'),
   games: { theme: 'ch-purple', title: '游戏厅', line: '自己闯关，或约朋友来一局。', art: image('handheld') },
   aim: game('aim', '幽灵靶场', '七种玩法，练反应和准度。'),
   ghost: game('ghost', '抓幽灵', '30 秒内，你能抓住几只？'),

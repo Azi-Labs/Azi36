@@ -236,7 +236,7 @@ body.ch-studio {
   margin-top: 5px;
   letter-spacing: 0;
 }
-.pick-main svg { width: clamp(24px,2.25vw,34px); height: auto; color: var(--prod-accent); stroke-width:1.65; }
+.pick-main img { flex: none; width: clamp(30px,2.8vw,42px); height: auto; }
 .pick-main:is(:hover,[aria-current]), .pick .pick-go:hover { color: var(--prod-accent); }
 .pick .pick-go {
   display: grid;
@@ -619,7 +619,7 @@ body.ch-studio {
   .pick { padding-inline: 5px; }
   .pick .pick-go { width: 30px; }
   .pick-main { gap: 6px; }
-  .pick-main svg { width: 24px; }
+  .pick-main img { width: 30px; }
 }
 @media (max-width: 940px) {
   .picker .pick-go { display: none; }
