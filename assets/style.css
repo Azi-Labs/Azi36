@@ -1900,6 +1900,21 @@ body { position: relative; }
   .nav-gh { display: none; }
 }
 
+/* 触屏扩大命中区，保留图标尺寸和频道之间的空隙。 */
+@media (pointer: coarse) {
+  .site-nav > a { min-height: 44px; }
+  .site-header :is(.site-logo, .nav-gh, .theme-toggle) { position: relative; }
+  .site-header :is(.site-logo, .nav-gh, .theme-toggle)::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .site-header .site-logo::before { inset-inline: -6px; }
+  .site-header .nav-gh::before { inset-inline: -5px -9px; }
+}
+
 /* 涨跌颜色 */
 .up { color: #1f7a4d; }
 .down { color: #b3261e; }
