@@ -4,7 +4,8 @@
   let canvas = document.querySelector('#desk');
   if (!canvas) return;
   // 两条渲染路径都只采样一次机身贴图，先等页眉徽章就绪。加载失败时保留文字。
-  const badge = document.querySelector('.site-header .logo-mark');
+  // file: 下同一目录的图片也可能污染画布，离线预览只印字。
+  const badge = location.protocol === 'file:' ? null : document.querySelector('.site-header .logo-mark');
   await badge?.decode().catch(() => {});
   const stage = canvas.parentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -371,8 +372,80 @@
   monitor.height = 360;
   const crt = monitor.getContext('2d', {alpha:false, willReadFrequently:!gl});
   const typeface = 'Consolas, "Cascadia Mono", "Microsoft YaHei", monospace';
+  const launchers = [...document.querySelectorAll('.launchers button')];
+  const hint = document.querySelector('.desk-hint');
+  const detail = hint.querySelector('a');
+  const dismiss = hint.querySelector('button');
+  const splitKey = document.querySelector('.split-key');
+  let app = null, started = 0;
+  // 在屏幕纹理上画五个小程序的开场。只在画面变化时上传，静止后复用纹理。
+  function drawApp(key, progress) {
+    const t = 1 - (1 - progress) ** 3;
+    crt.save();
+    crt.fillStyle = '#03151d';
+    crt.fillRect(0,0,512,360);
+    crt.fillStyle = '#e3fffc';
+    crt.font = 'bold 50px ' + typeface;
+    crt.fillText(app.getAttribute('aria-label'), 59, 90);
+    crt.lineWidth = 9;
+    crt.lineCap = 'round';
+    crt.strokeStyle = crt.fillStyle = '#50f5db';
+    if (key === 'design') {
+      ['#ffac8a','#ff81af','#b295ff','#789eff','#50f5db'].forEach((color,i) => {
+        crt.fillStyle = color;
+        crt.fillRect(58 + i*81, 140, 74, 131*Math.min(1,t*(1.8-i*.2)));
+      });
+    } else if (key === 'chain') {
+      crt.fillRect(110,195,292*t,9);
+      for (let i=0;i<3;i++) {
+        const w = Math.min(88,Math.max(0, (t*3-i)*88));
+        crt.fillStyle = '#123658';
+        crt.fillRect(111+i*144-w/2,200-w/2,w,w);
+        if (w) crt.strokeRect(111+i*144-w/2,200-w/2,w,w);
+      }
+    } else if (key === 'im') {
+      crt.beginPath();
+      crt.arc(362,174,37,0,2*PI);
+      crt.fillStyle = '#ffc592';
+      crt.fill();
+      crt.fillStyle = '#799eff';
+      crt.fill(new Path2D('M53 254L183 132L318 254Z'));
+      crt.fillStyle = '#53eedd';
+      crt.fill(new Path2D('M196 254L298 171L449 254Z'));
+      crt.fillRect(56,275,396*t,9);
+    } else if (key === 'screen') {
+      crt.setLineDash([18,12]);
+      crt.strokeRect(66,133,327*t,140*t);
+      crt.setLineDash([]);
+      crt.translate(66+327*t,133+140*t);
+      crt.fillStyle = '#ffb58e';
+      crt.fill(new Path2D('M-14 -23L46 3L21 9L9 34Z'));
+    } else {
+      crt.fillText('> '+ 'ls -a'.slice(0,Math.ceil(progress*9)),60,183);
+      if (progress>.6) crt.fillText('src  docs  _',60,260);
+    }
+    crt.restore();
+  }
   let monitorPixels, textKey, message = 0, brightness = 1, page = 0, reading = 0;
   function updateScreen() {
+    if (app) {
+      const step = reduced.matches ? 18 : Math.min(18,Math.floor((time-started)*16));
+      const key = app.dataset.app + step;
+      if (textKey === key) return;
+      textKey = key;
+      brightness = message = 1;
+      drawApp(app.dataset.app, step/18);
+    } else {
+      if (!drawMessage()) return;
+    }
+    if (gl) {
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,monitor);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    } else {
+      monitorPixels = crt.getImageData(0,0,monitor.width,monitor.height).data;
+    }
+  }
+  function drawMessage() {
     const [cmd,first,second,size] = reaction || messages[page];
     const progress = reduced.matches ? 3 : reading;
     // 先熄灭，再切换内容。两条渲染路径的每一帧只绘制一种内容。
@@ -402,12 +475,7 @@
       if (second) line(second,270,size || 62,'#bafff8');
     }
     crt.shadowBlur = 0;
-    if (gl) {
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,monitor);
-      gl.generateMipmap(gl.TEXTURE_2D);
-    } else {
-      monitorPixels = crt.getImageData(0,0,monitor.width,monitor.height).data;
-    }
+    return true;
   }
 
   // 一些内嵌浏览器禁用 WebGL。沿用同一组顶点、索引与交互，在较小的
@@ -583,6 +651,7 @@
   function setSplit(open, manual) {
     target = Number(open);
     stage.setAttribute('aria-pressed', String(open));
+    splitKey.querySelector('span').textContent = open ? '装回电脑' : '拆开电脑';
     // 从正面看，零件沿视线重叠。分离时稍转向侧面，拖动可随时接管。
     if (open && !split) {
       const a = wrap(yaw);
@@ -599,8 +668,30 @@
     nextChange = Math.max(nextChange,time+10);
   }
 
+  function preview(button) {
+    app = button;
+    started = time;
+    textKey = reaction = null;
+    reading = 0;
+    for (const el of launchers) el.setAttribute('aria-pressed', String(el === app));
+    detail.hidden = dismiss.hidden = !app;
+    hint.querySelector('span').hidden = !!app;
+    if (app) {
+      detail.href = 'products/az-' + app.dataset.app + '.html';
+      detail.textContent = app.getAttribute('aria-label') + ' · ' + app.dataset.task + ' ↗';
+      takeControl();
+      if (target) setSplit(false,false);
+      if (reduced.matches) yaw = .22;
+    }
+    invalidate();
+  }
+
   function animate(dt) {
     time += dt;
+    if (app) {
+      if (!drag) yaw += (.22-wrap(yaw))*(1-Math.exp(-dt*6));
+      return;
+    }
     // 正面缓慢转动，给终端留出阅读时间；背面加速转过。
     const side = Math.min(1,Math.max(0,(Math.abs(wrap(yaw))-.55)/1.45));
     const speed = .16 + 1.15*side*side*(3-2*side);
@@ -684,7 +775,10 @@
       if (e.pointerId!==drag.id) return;
       const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
       if (!moved && Math.hypot(dx,dy)<5) return;
-      if (!moved) takeControl();
+      if (!moved) {
+        if (app) preview(null);
+        takeControl();
+      }
       moved = true;
       reaction = null;
       revealTurn = 0;
@@ -719,6 +813,7 @@
   stage.addEventListener('click', e => {
     if (moved && e.detail) { moved = false; return; }
     moved = false;
+    if (app) preview(null);
     reaction = null;
     takeControl();
     setSplit(!target,true);
@@ -733,6 +828,7 @@
     }
     else return;
     e.preventDefault();
+    if (app) preview(null);
     revealTurn = 0;
     takeControl();
     invalidate();
@@ -740,6 +836,7 @@
 
   document.addEventListener('azi:signal',e => {
     if (!inView || !Object.hasOwn(responses,e.detail) || drag) return;
+    if (app) preview(null);
     reaction = responses[e.detail];
     reading = 1.46;
     takeControl();
@@ -753,6 +850,22 @@
   canvas.hidden = false;
   poster.hidden = true;
   stage.disabled = false;
+  splitKey.hidden = false;
+  splitKey.addEventListener('click', () => stage.click());
+  for (const button of launchers) {
+    button.addEventListener('click', () => preview(app === button ? null : button));
+  }
+  function exitPreview() {
+    app?.focus({preventScroll:true});
+    preview(null);
+  }
+  dismiss.addEventListener('click', exitPreview);
+  document.addEventListener('keydown', e => {
+    // Safari 鼠标点击按钮后焦点可能仍在 body。
+    if (app && e.key === 'Escape' && (e.target === document.body || stage.parentElement.contains(e.target))) {
+      exitPreview();
+    }
+  });
   stage.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home');
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([entry]) => {
@@ -767,6 +880,7 @@
     canvas.hidden = true;
     poster.hidden = false;
     stage.disabled = true;
+    splitKey.hidden = true;
     stage.removeAttribute('aria-keyshortcuts');
   });
 })();

@@ -24,12 +24,12 @@
   <meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
   <script>try{var t=localStorage.getItem("azi-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="stylesheet" href="assets/style.css?v=49">
-  <link rel="stylesheet" href="assets/home.css?v=6">
+  <link rel="stylesheet" href="assets/home.css?v=7">
   <link rel="preconnect" href="https://api.azi36.com" crossorigin>
   <script src="assets/site.js?v=23" defer></script>
   <script src="assets/models.js?v=8" defer></script>
   <script src="assets/player.js?v=5" defer></script>
-  <script src="assets/desk.js?v=6" defer></script>
+  <script src="assets/desk.js?v=7" defer></script>
   <link rel="icon" href="assets/favicon.svg?v=3">
 </head>
 <body class="home">
@@ -63,14 +63,38 @@
         <p class="intro-copy"><span>写代码，做工具，偶尔写写博客。</span><span class="intro-line">把脑子里的想法，一点点做出来。</span></p>
         <div class="desk-actions">
           <a class="btn btn-primary" href="#products">浏览作品<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+          <button class="split-key btn" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="m2 7 10-5 10 5-10 5Z"/><path d="m2 12 10 5 10-5m-20 5 10 5 10-5"/></svg>
+            <span>拆开电脑</span>
+          </button>
         </div>
       </div>
 
       <div class="desk-art">
-        <button type="button" class="computer" aria-label="拆解小电脑" aria-pressed="false" disabled>
+        <svg class="orbits" viewBox="0 0 600 450" fill="none" stroke="currentColor" aria-hidden="true">
+          <path id="orbit" d="M20 239C21 98 129 9 280 9C443 9 575 79 580 229C585 363 467 433 301 433C131 433 16 366 20 239Z"/>
+          <use href="#orbit" class="comet"/>
+          <ellipse cx="300" cy="225" rx="314" ry="200" stroke-dasharray="1 9" transform="rotate(-17 300 225)"/>
+          <ellipse cx="300" cy="365" rx="279" ry="85"/>
+          <ellipse cx="300" cy="365" rx="249" ry="72" stroke-dasharray="3 7"/>
+          <path d="M74 333h14m-7-7v14M146 12h10m-5-5v10m285 47h12m-6-6v12m134 236h14m-7-7v14"/>
+        </svg>
+        <button type="button" class="computer" aria-describedby="desk-tip" aria-label="拆解小电脑" aria-pressed="false" disabled>
           <img class="poster" src="assets/img/desk.webp?v=2" width="1200" height="900" alt="" fetchpriority="high" draggable="false">
           <canvas id="desk" width="1200" height="900" aria-hidden="true" hidden></canvas>
         </button>
+        <div class="launchers" role="group" aria-label="在小电脑上预览产品">
+          <button type="button" data-app="term" data-task="远程终端" aria-label="AzTerm" aria-pressed="false"><img src="assets/img/icons/term.webp" width="64" height="64" alt=""></button>
+          <button type="button" data-app="im" data-task="批量压缩图片" aria-label="Az-im" aria-pressed="false"><img src="assets/img/icons/im.webp" width="64" height="64" alt=""></button>
+          <button type="button" data-app="screen" data-task="截屏与贴图" aria-label="Az-Screen" aria-pressed="false"><img src="assets/img/icons/screen.webp" width="64" height="64" alt=""></button>
+          <button type="button" data-app="design" data-task="配色与排版" aria-label="Az-design" aria-pressed="false"><img src="assets/img/icons/design.webp" width="64" height="64" alt=""></button>
+          <button type="button" data-app="chain" data-task="链上实验室" aria-label="Az-chain" aria-pressed="false"><img src="assets/img/icons/chain.webp" width="64" height="64" alt=""></button>
+        </div>
+        <div class="desk-hint" aria-live="polite">
+          <span id="desk-tip">拖动电脑旋转，点图标切换作品</span>
+          <a hidden></a>
+          <button type="button" hidden aria-label="退出作品预览">×</button>
+        </div>
       </div>
     </section>
 
@@ -83,7 +107,7 @@
         <div class="prod-face" aria-hidden="true"><img src="assets/img/screen.webp" alt="" width="640" height="640" loading="lazy"></div>
         <div class="prod-no" aria-hidden="true">№ 005</div>
         <h3><a href="products/az-screen.html">Az-Screen</a></h3>
-        <p class="prod-type">截图与贴图</p>
+        <p class="prod-type">截图与贴图 · 内测中</p>
         <div class="prod-foot">
           <a href="https://screen.azi36.com/" target="_blank" rel="noopener" aria-label="打开 Az-Screen 官网（新窗口）">产品官网<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
@@ -92,7 +116,7 @@
         <div class="prod-face" aria-hidden="true"><img src="assets/img/chain.webp" alt="" width="384" height="384" loading="lazy"></div>
         <div class="prod-no" aria-hidden="true">№ 004</div>
         <h3><a href="products/az-chain.html">Az-chain</a></h3>
-        <p class="prod-type">链上实验室</p>
+        <p class="prod-type">链上实验室 · 44 个实验</p>
         <div class="prod-foot">
           <a href="https://chain.azi36.com/" target="_blank" rel="noopener" aria-label="进入课程 Az-chain（新窗口）">进入课程<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>

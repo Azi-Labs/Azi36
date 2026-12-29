@@ -19,7 +19,7 @@
   align-items: center;
   position: relative;
   isolation: isolate;
-  padding-block: clamp(24px, 3vw, 46px);
+  padding-block: clamp(64px, 6vw, 90px) clamp(74px, 6.6vw, 102px);
 }
 .desk-copy { position: relative; z-index: 1; width: max-content; max-width: 100%; }
 .greeting { display: flex; }
@@ -127,13 +127,12 @@
 .computer :is(canvas, img) { display: block; width: 100%; height: auto; pointer-events: none; }
 
 @media (max-width: 900px) {
-  .desk-intro { padding-block: 40px; }
   .desk-actions .btn { min-height: 44px; padding-inline: 15px; font-size: 14px; }
   .desk-actions { margin-top: 24px; }
   .intro-copy { font-size: 16px; }
 }
 @media (max-width: 700px) {
-  .desk-intro { display: flex; flex-direction: column; padding: 42px 0 24px; }
+  .desk-intro { display: flex; flex-direction: column; padding:30px 0 64px; gap:56px; }
   .desk-copy h1 { font-size: clamp(72px, 20vw, 92px); margin: 9px 0 15px; }
   .name-badge { margin: auto; }
   .greeting { justify-content: center; }
@@ -141,12 +140,11 @@
   .greeting button { font-size: 12px; }
   .intro-copy { text-align: center; font-size: 16px; line-height: 1.75; }
   .desk-actions .btn { padding-inline: 18px; }
-  .desk-art { width: min(109%, 435px); }
   .home main.container { padding-bottom: 42px; }
 }
 @media (min-width: 1024px) and (max-height: 840px) {
-  .desk-intro { padding-block: 10px 22px; }
-  .desk-art { width: 93%; justify-self: end; }
+  .desk-intro { padding-block:46px 68px; }
+  .desk-art { width:89%; justify-self:center; }
   .desk-copy h1 { font-size: clamp(94px, 8.2vw, 118px); }
   .desk-actions { margin-top: 24px; }
   .home .home-section { padding-block: 22px 16px; }
@@ -154,3 +152,95 @@
 @media (prefers-reduced-motion: reduce) {
   .home *, .home *::before, .home *::after { animation: none; transition: none; }
 }
+
+/* 电脑周围的五个应用共用同一个投影面，转动时仍能点到图标。 */
+.desk-art { isolation:isolate; }
+.desk-art::before, .desk-art::after {
+  content:""; pointer-events:none; position:absolute; z-index:-1; inset:-22% clamp(-20%, 590px - 50vw, -16px);
+  mask-image:radial-gradient(ellipse at center, var(--text) 18%, transparent 71%);
+}
+.desk-art::before {
+  background:radial-gradient(ellipse at 66% 37%, var(--blob-c), transparent 58%),
+    radial-gradient(ellipse at 38% 54%, var(--blob-a), transparent 65%);
+}
+.desk-art::after {
+  background:radial-gradient(circle, var(--brand) .8px, transparent 1px) center/19px 19px;
+  opacity:.28;
+}
+.name-badge span:is(:nth-child(4),:nth-child(5)) {
+  background:linear-gradient(155deg, var(--brand) 4%, var(--text) 102%);
+  background-clip:text; -webkit-background-clip:text;
+  color:transparent; animation-name:letter-rise;
+}
+.desk-actions { gap:14px; }
+.desk-actions .btn-primary { box-shadow:0 6px 26px color-mix(in srgb,var(--brand) 21%,transparent); }
+.split-key {
+  background:var(--header-bg); color:var(--text);
+  border:1px solid color-mix(in srgb,var(--brand) 25%,var(--border)); box-shadow:var(--shadow-card);
+}
+.split-key:is(:hover,:focus-visible) { border-color:var(--brand); color:var(--brand); }
+.orbits { width:100%; overflow:visible; pointer-events:none; position:absolute; color:var(--brand); }
+.orbits :is(path,ellipse) { opacity:.24; }
+.orbits .comet { stroke-dasharray:58 510; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 6px currentColor); }
+.launchers { position:absolute; inset:0; pointer-events:none; }
+.launchers button, .desk-hint button { border:0; background:none; padding:0; cursor:pointer; }
+.launchers button {
+  position:absolute; left:var(--x); top:var(--y); translate:-50% -50%; rotate:var(--angle);
+  width:clamp(44px, 12.5%, 84px); aspect-ratio:1; border-radius:26%; pointer-events:auto;
+}
+.launchers img { width:100%; height:100%; display:block; pointer-events:none; }
+.launchers button::after {
+  content:""; position:absolute; inset:4%; border-radius:inherit; z-index:-1;
+  box-shadow:var(--shadow-float); transition:box-shadow .28s var(--ease);
+}
+.launchers button:is([aria-pressed=true],:focus-visible)::after {
+  box-shadow:0 0 0 3px var(--brand), 0 0 36px color-mix(in srgb,var(--brand) 60%,transparent);
+}
+.launchers [data-app=term]   { --x:3.5%; --y:52%; --angle:-10deg; --order:0; }
+.launchers [data-app=im]     { --x:14.5%; --y:18%; --angle:7deg; --order:1; }
+.launchers [data-app=screen] { --x:45%; --y:-1%; --angle:-6deg; --order:2; }
+.launchers [data-app=design] { --x:82%; --y:11%; --angle:10deg; --order:3; }
+.launchers [data-app=chain]  { --x:96%; --y:45%; --angle:-7deg; --order:4; }
+.desk-hint {
+  position:absolute; inset:calc(100% + 8px) 0 auto; display:flex; align-items:center; justify-content:center;
+  min-height:36px; font-size:13px; letter-spacing:.025em; color:var(--text-2);
+}
+.desk-hint a { color:var(--brand); font-size:14px; font-weight:600; padding:8px 12px; }
+.desk-hint button { color:var(--text-2); font:22px/36px var(--mono); width:38px; }
+.desk-hint a:hover { text-decoration:underline; text-underline-offset:.28em; }
+.desk-hint button:hover { color:var(--brand); }
+.computer:disabled ~ :is(.launchers,.desk-hint) { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .orbits { animation:orbit-in 1.3s var(--ease) both; }
+  .orbits .comet { animation:orbit-run 5.5s linear infinite; }
+  .launchers button { transition:rotate .42s var(--ease), scale .42s var(--ease); }
+  .launchers button:is(:hover,:focus-visible,[aria-pressed=true]) { scale:1.16; rotate:0deg; }
+  .launchers img { animation:launch .88s var(--ease) calc(.12s + var(--order)*.085s) backwards; }
+  .launchers button:active { scale:.97; }
+  .desk-hint a:not([hidden]) { animation:copy-in .42s var(--ease); }
+  .split-key:hover { transform:translateY(-2px); }
+  .split-key:active { transform:translateY(1px); }
+  .split-key svg { transition:transform .36s var(--ease); }
+  .split-key:hover svg { transform:rotateY(180deg); }
+}
+@keyframes orbit-run { to { stroke-dashoffset:-568; } }
+@keyframes orbit-in { from { opacity:0; transform:scale(.75); } }
+@keyframes launch { from { opacity:0; transform:translateY(23%) scale(.52) rotate(-15deg); } }
+@media(max-width:900px) {
+  .desk-actions { gap:9px; }
+  .desk-actions .btn { padding-inline:14px; }
+}
+@media(max-width:700px) {
+  .desk-hint { font-size:12px; inset-block-start:100%; }
+}
+@media (forced-colors:active) {
+  .name-badge span:is(:nth-child(4),:nth-child(5)) { color:var(--text); }
+}
+
+/* 分区短线等标题实际滚入才绘制。 */
+@media(prefers-reduced-motion:no-preference) {
+  .home-section h2::before { animation:none; }
+  .home-section.visible h2::before { animation:draw-rule .76s var(--ease) backwards; }
+  .computer:enabled:active { filter:brightness(1.12); }
+}
+@keyframes draw-rule { from { clip-path:inset(0 100% 0 0); } }
